@@ -16,4 +16,12 @@ let cmd =
        match File.publicodes_path with Some value -> value | None -> ""
      in
      Stdlib.Printf.printf "Environment PUBLICODESPATH \"%s\"\n" publicodes_path ;
+     let publicodes_path =
+       match File.default_publicodes_path with
+       | Some value ->
+           value
+       | None ->
+           ""
+     in
+     Stdlib.Printf.printf "Default PUBLICODESPATH \"%s\"\n" publicodes_path ;
      Cmd.Exit.ok
