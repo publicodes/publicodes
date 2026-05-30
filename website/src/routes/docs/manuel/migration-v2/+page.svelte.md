@@ -127,16 +127,10 @@ L'option "--flatten" du codemod permet de basculer tous les fichiers de règles 
 
 L'étape suivante est de tester la compilation de la base de règles migrée (cf [guide de compilation](https://publi.codes/docs/manuel/compilation)).
 
-En deux mots, il est possible de lancer directement la commande:
+En deux mots, il est possible de lancer directement la commande :
 
 ```bash
-npx publicodes2 compile <path>...
-```
-
-Ou bien, si vous utilisez un package manager js, après avoir installé le package `@publicodes/cli` :
-
-```bash
-pnpm run publicodes2 compile <path>...
+npx @publicodes/cli compile <path>...
 ```
 
 Il existe aussi un dépôt "Bac à sable" qui contient l'environnement complet pour tester la V2. Le plus simple est de le cloner et de remplacer les règles par celles de votre base migrée : https://github.com/publicodes/publicodes-road-to-v2.

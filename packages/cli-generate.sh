@@ -65,5 +65,10 @@ mv "$tmp" ../.changeset/config.json
 targets | while read -r PLATFORM ARCH; do
 	export PLATFORM
 	export ARCH
+	if [ "$PLATFORM" = "win32" ]; then
+		export BIN_NAME="compiler.exe"
+	else
+		export BIN_NAME="compiler"
+	fi
 	generate
 done

@@ -71,6 +71,10 @@ type find_package_error =
 val publicodes_path : string option
 (** [publicodes_path] returns the value for publicodes path. *)
 
+val split_publicodes_path : ?win32:bool -> string -> string list
+(** [split_publicodes_path path] splits a publicodes search path using the
+  platform separator. *)
+
 val find_package : t option -> string -> (t, find_package_error) result
 (** [publicodes_package ~current_package ~path] finds the path to the package
   directory. *)
