@@ -9,16 +9,24 @@ Currently, the best way to use the compiler is via the
 
 ### Using the NPM package
 
-```sh
-# Install the compiler globally
-npm install -g @publicodes/cli
+#### Project based usage
 
+```sh
 # Install the compiler in your local dev dependencies
 npm install --save-dev @publicodes/cli
 
-# Use it directly with npx or bunx
-npx @publicodes/cli init
+# Use the package with npx (or similar tools like pnpm or yarn)
+npx publicodes --help
+```
 
+#### Global usage
+
+```sh
+# Install the compiler globally
+npm install --global @publicodes/cli
+
+# Use the executable
+publicodes --help
 ```
 
 ### Using opam

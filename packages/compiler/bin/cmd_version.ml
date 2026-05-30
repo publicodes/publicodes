@@ -3,17 +3,22 @@ open Cmdliner
 open Utils
 open Cmdliner.Term.Syntax
 
+let verbose =
+  let doc = "Show verbose output, including environment variables." in
+  Arg.(value & flag & info ["v"; "verbose"] ~doc)
+
 let cmd =
-  let doc = "Provides version information for the Publicodes environment." in
+  let doc = "Show version and environment information." in
   let exits =
     Cmd.Exit.info Cli.exit_parsing_err ~doc:"on parsing error"
     :: Cmd.Exit.defaults
   in
   Cmd.v (Cmd.info "version" ~doc ~exits)
-  @@ let+ _ = Term.const () in
-     Stdlib.Printf.printf "Publicodes version \"%s\"\n" Version.version ;
-     let publicodes_path =
-       match File.publicodes_path with Some value -> value | None -> ""
-     in
-     Stdlib.Printf.printf "Environment PUBLICODESPATH \"%s\"\n" publicodes_path ;
-     Cmd.Exit.ok
+  @@
+  let+ verbose = verbose in
+  Stdlib.Printf.printf "publicodes %s\n%!" Version.version ;
+  if verbose then
+    Stdlib.Printf.printf "PUBLICODESPATH: %s\n%!"
+      (Option.value File.publicodes_path ~default:"<not defined>")
+  else () ;
+  Cmd.Exit.ok

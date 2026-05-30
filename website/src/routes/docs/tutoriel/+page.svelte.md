@@ -43,7 +43,7 @@ Nous pouvons maintenant compiler ce modèle, pour construire notre module
 Javascript :
 
 ```shell
-$ npm exec publicodes2 compile basket/
+$ npm exec publicodes compile basket/
 ```
 
 Le compilateur génére notre module `model.publicodes.js` que nous allons
@@ -161,7 +161,7 @@ alors un autre projet peut réutiliser ce modèle "prix" :
 
 ```shell
 $ npm install publicodes-basket
-$ npm exec publicodes2 compile cantine/
+$ npm exec publicodes compile cantine/
 ```
 
 ```publicodes title="./cantine/rules.publicodes"

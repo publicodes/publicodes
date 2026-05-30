@@ -1,4 +1,6 @@
-(** version subcommand to provide information for the Publicodes
-  environment. *)
+(** Version subcommand to provide information about the compiler version and env
+    variables. *)
 
-val cmd : Cmdliner.Cmd.Exit.code Cmdliner.Cmd.t
+open Cmdliner
+
+val cmd : Cmd.Exit.code Cmd.t
