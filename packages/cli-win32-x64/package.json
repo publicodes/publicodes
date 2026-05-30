@@ -15,19 +15,13 @@
 		"directory": "packages/cli-win32-x64"
 	},
 	"bin": {
-		"publicodes2": "./bin/publicodes.js"
+		"publicodes2": "./bin/compiler"
 	},
 	"scripts": {
 		"clean": "rm -rf bin",
-		"build:compiler": "rolldown -c && install -m755 ../compiler/_build/default/bin/main.exe bin/compiler",
-		"dev": "rolldown -c -w"
+		"build:compiler": "mkdir -p bin && install -m755 ../compiler/_build/default/bin/main.exe bin/compiler"
 	},
 	"files": [
 		"bin"
-	],
-	"devDependencies": {
-		"@types/bun": "^1",
-		"bun": "^1.2.22",
-		"rolldown": "1.0.0-beta.36"
-	}
+	]
 }
