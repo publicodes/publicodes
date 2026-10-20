@@ -117,6 +117,8 @@ type find_package_error =
   | Empty_env
   | Invalid_env of string list
 
+let publicodes_path = Stdlib.Sys.getenv_opt "PUBLICODESPATH"
+
 let find_package current_package path =
   let* path =
     match Fpath.of_string path with
@@ -127,7 +129,7 @@ let find_package current_package path =
   in
   let* vendors =
     let* value =
-      match Stdlib.Sys.getenv_opt "PUBLICODESPATH" with
+      match publicodes_path with
       | Some value ->
           Ok value
       | None ->
