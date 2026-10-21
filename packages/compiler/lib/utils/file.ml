@@ -69,6 +69,16 @@ let relativize dir path =
     Some path
   else None
 
+(* Stdlib.Unix.realpath would ENOENT on non-existing path *)
+and fullpath file =
+  match Fpath.segs file with
+  | "" :: _ ->
+      (* already a full path *)
+      file
+  | _ ->
+      let cwd = Stdlib.Sys.getcwd () |> of_string_exn in
+      Fpath.append cwd file
+
 type gather_module_error =
   | Invalid_path of string
   | Not_found of t
