@@ -173,7 +173,9 @@ Missing reference :
      1 │ module missing:
      2 │   importer: module missing
        │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘
-   Hint: le chemin 'module missing' n'existe pas
+   Hint: le chemin
+         '$TESTCASE_ROOT/module
+         missing' n'existe pas
   
   E033 la resource est introuvable [syntax error]
        ╒══  subjects/missing/rules.publicodes:5:13 ══
@@ -189,15 +191,18 @@ Missing reference :
     10 │     paquet: package missing
        │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
    Hint: le dossier n'a pas été trouvé dans aucun des
-         emplacements suivants : 'vendor/package missing'
+         emplacements suivants :
+         '$TESTCASE_ROOT/vendor/package
+         missing'
   
   E033 la resource est introuvable [syntax error]
        ╒══  subjects/missing/rules.publicodes:17:13 ══
     16 │     paquet: package a
     17 │     modèle: vendored missing
        │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
-   Hint: le chemin 'vendor/package a/vendored missing'
-         n'existe pas
+   Hint: le chemin
+         '$TESTCASE_ROOT/vendor/package
+         a/vendored missing' n'existe pas
   
   E017 mécanisme invalide [syntax error]
        ╒══  subjects/missing/rules.publicodes:22:5 ══

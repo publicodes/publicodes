@@ -120,7 +120,8 @@ and parse_import ~pos ~default_to_public ~ctx mapping =
       | Error (Not_found paths) ->
           let code, message = Err.no_file_or_directory in
           let paths =
-            List.map paths ~f:(Stdlib.Format.asprintf "%a" File.pp)
+            List.map paths ~f:File.fullpath
+            |> List.map ~f:(Stdlib.Format.asprintf "%a" File.pp)
             |> String.concat ~sep:", "
           in
           Output.fatal_error ~pos ~code ~kind:`Syntax message
@@ -215,6 +216,7 @@ and parse_import ~pos ~default_to_public ~ctx mapping =
             failwith "unreachable" (* validated before *)
         | Error (Not_found path) ->
             let code, message = Err.no_file_or_directory in
+            let path = File.fullpath path in
             Output.fatal_error ~pos ~code ~kind:`Syntax message
               ~hints:
                 [Stdlib.Format.asprintf "le chemin %a n'existe pas" File.pp path]
