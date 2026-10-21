@@ -51,6 +51,9 @@ val relativize : t -> t -> t option
   path to build a relative directory path. Returns None if the path is
   not a relative (prefix "./") *)
 
+val fullpath : Fpath.t -> Fpath.t
+(** [fullpath file] prefixes [file] with the [cwd] for relative path. *)
+
 type gather_module_error =
   | Invalid_path of string
   | Not_found of t
