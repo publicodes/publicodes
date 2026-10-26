@@ -78,19 +78,19 @@ let%test_unit "parse array" =
         (Mark.mk_pos
            ~pos:
              { start_pos= {index= 0; line= 1; column= 1}
-             ; end_pos= {index= 15; line= 1; column= 16}
+             ; end_pos= {index= 14; line= 1; column= 16}
              ; file }
            (`A
               [ Mark.mk_pos
                   ~pos:
                     { start_pos= {index= 1; line= 1; column= 2}
-                    ; end_pos= {index= 1; line= 1; column= 2}
+                    ; end_pos= {index= 1; line= 0; column= 2}
                     ; file }
                   (`Scalar {value= "a"; style= `Plain})
               ; Mark.mk_pos
                   ~pos:
                     { start_pos= {index= 4; line= 1; column= 5}
-                    ; end_pos= {index= 10; line= 1; column= 11}
+                    ; end_pos= {index= 10; line= 0; column= 11}
                     ; file }
                   (`Scalar {value= "a . b"; style= `Single_quoted})
               ; Mark.mk_pos

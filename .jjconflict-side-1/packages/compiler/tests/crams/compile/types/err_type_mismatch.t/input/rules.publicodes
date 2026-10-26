@@ -1,0 +1,28 @@
+string lit: "Test"
+
+number lit: 12
+
+can't compare string with number:
+  valeur: string lit > number lit
+
+d: string lit = "pas Test"
+
+text lit: 'Test'
+
+text enum:
+  variations:
+    - si: number lit > 50
+      alors: 'foo'
+    - si: number lit > 40
+      alors: 'bar'
+    - si:  number lit > 40
+      alors: 'toot'
+
+enum should include literal to compare:
+  valeur: text enum = 'nak' # add this enumeration
+
+can't compare two literals with different values:
+  valeur: super = bien
+  avec:
+    super: 'super'
+    bien: 'bien'

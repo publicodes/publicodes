@@ -1,0 +1,3 @@
+x:
+  valeur: 4 * x - 5
+  résoudre la référence circulaire: oui
