@@ -1,0 +1,25 @@
+misspelled field:
+  inversion numérique:
+    avec:
+      - a
+    min: 0
+    max: 100000
+    tolerance: 0.001
+  avec:
+    a: misspelled field
+
+missing 'avec':
+  inversion numérique:
+    min: 0
+    max: 100000
+    tolérance: 0.001
+
+wrong type:
+  inversion numérique:
+    avec:
+      - a
+    max: oui
+    min: oui
+    tolérance: "valeur"
+  avec:
+    a: wrong type
