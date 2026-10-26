@@ -1,0 +1,14 @@
+a:
+  rend la branche applicable: oui
+  avec:
+    b: 42
+c: a . b
+
+a1:
+  rend la branche applicable: oui
+  avec:
+    b1: 42
+c1:
+  valeur: oui
+  rend non applicable: a1
+d1: a1 . b1
