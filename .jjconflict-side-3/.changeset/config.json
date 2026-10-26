@@ -1,0 +1,28 @@
+{
+	"$schema": "https://unpkg.com/@changesets/config@3.0.3/schema.json",
+	"changelog": [
+		"@changesets/changelog-github",
+		{
+			"repo": "publicodes/publicodes"
+		}
+	],
+	"baseBranch": "master",
+	"commit": false,
+	"fixed": [
+		[
+			"@publicodes/cli",
+			"@publicodes/cli-darwin-arm64",
+			"@publicodes/cli-linux-arm64",
+			"@publicodes/cli-linux-x64",
+			"@publicodes/cli-win32-x64"
+		]
+	],
+	"linked": [
+		[]
+	],
+	"access": "public",
+	"updateInternalDependencies": "patch",
+	"___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
+		"onlyUpdatePeerDependentsWhenOutOfRange": true
+	}
+}

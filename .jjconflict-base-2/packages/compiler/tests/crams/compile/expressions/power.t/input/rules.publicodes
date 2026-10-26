@@ -1,0 +1,3 @@
+simple power: 2 ** 10
+
+right associativity: 2 ** 4 ** 8
