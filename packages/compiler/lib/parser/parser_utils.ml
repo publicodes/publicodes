@@ -17,6 +17,22 @@ let get_scalar (value : yaml) =
              tableau a été trouvé."
           ; "Vérifiez l'indentation." ]
 
+let get_object (value : yaml) =
+  match value with
+  | `O m, _ ->
+      Output.return m
+  | _, Mark.{pos} ->
+      let code, err = Err.parsing_should_be_object in
+      Output.fatal_error ~pos ~code ~kind:`Syntax err
+
+let get_array (value : yaml) =
+  match value with
+  | `A a, _ ->
+      Output.return a
+  | _, Mark.{pos} ->
+      let code, err = Err.parsing_should_be_array in
+      Output.fatal_error ~pos ~code ~kind:`Syntax err
+
 let parse_array
     ~(parse :
        ?error_if_undefined:bool -> ?is_root:bool -> yaml -> Ast.value Output.t
