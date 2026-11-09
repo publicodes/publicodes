@@ -189,7 +189,9 @@ and unfold_chainable_mechanism ~init mechanisms =
          | Round round ->
              transform_round ~pos ~typ round acc
          | Abatement value ->
-             transform_abatement ~pos ~typ value acc )
+             transform_abatement ~pos ~typ value acc
+         | Scale (scales, remaining_rate) ->
+             transform_scale ~pos ~typ scales remaining_rate acc )
 
 (** [transform_fold ~pos ~typ ?init ~f values] returns [f (... f (f (f init e1) e2) e3...) en],
     where [e1..en] are the transformed elements of [values] and [init] is the
@@ -326,6 +328,88 @@ and transform_abatement ~pos ~typ abatement value =
              (p (binop_sub ~pos value abatement)) ) )
   | _ ->
       failwith "unreachable"
+
+and transform_scale ~pos ~typ scales remaining_rate value =
+  let p = Tree.mk_value ~pos ~meta:typ in
+  let is_applicable_value value =
+    Tree.(p (binop_neq ~pos value (p const_not_applicable)))
+  in
+  let is_applicable_scale scale =
+    let is_ceiling_applicable =
+      is_applicable_value (Shared_ast.scale_ceiling scale |> transform)
+    in
+    let is_rate_applicable =
+      is_applicable_value (Shared_ast.scale_rate scale |> transform)
+    in
+    Tree.(p (binop_and ~pos is_ceiling_applicable is_rate_applicable))
+  in
+  let max_ceiling scales =
+    match
+      List.map scales ~f:(fun scale ->
+          let cond = is_applicable_scale scale in
+          let then_ = Shared_ast.scale_ceiling scale |> transform in
+          Tree.(p (mk_condition ~cond ~then_ ~else_:(p (const_number 0.)))) )
+    with
+    | hd :: rst ->
+        List.fold ~init:hd
+          ~f:(fun acc node -> Tree.(p (binop_max ~pos acc node)))
+          rst
+    | [] ->
+        Tree.(p (const_number 0.))
+  in
+  let compute_percent value =
+    Tree.(p (binop_div ~pos value (p (const_number 100.))))
+  in
+  let scales_slices =
+    List.fold_map ~init:[] scales ~f:(fun prev_scales scale ->
+        let amount =
+          let cur_ceiling = Shared_ast.scale_ceiling scale |> transform in
+          let max_ceiling = max_ceiling prev_scales in
+          Tree.(
+            p
+              (binop_min ~pos
+                 (p (binop_sub ~pos cur_ceiling max_ceiling))
+                 (p (binop_sub ~pos value max_ceiling)) ) )
+        in
+        let rate =
+          let scale = Shared_ast.scale_rate scale |> transform in
+          compute_percent scale
+        in
+        let cond = is_applicable_scale scale in
+        let then_ = Tree.(p (binop_mul ~pos rate amount)) in
+        ( scale :: prev_scales
+        , Tree.(p (mk_condition ~cond ~then_ ~else_:(p (const_number 0.)))) ) )
+    |> snd
+  in
+  let remaining_slice =
+    match remaining_rate with
+    | None ->
+        []
+    | Some remaining_rate ->
+        let rate = transform remaining_rate in
+        let cond = is_applicable_value rate in
+        let then_ =
+          Tree.(
+            p
+              (binop_mul ~pos (compute_percent rate)
+                 Tree.(p (binop_sub ~pos value (max_ceiling scales))) ) )
+        in
+        [Tree.(p (mk_condition ~cond ~then_ ~else_:(p (const_number 0.))))]
+  in
+  let hd, rst =
+    match scales_slices @ remaining_slice with
+    | fst :: rest ->
+        (fst, rest)
+    | [] ->
+        failwith "unreachable"
+  in
+  let cond = is_applicable_value value in
+  let then_ =
+    List.fold ~init:hd
+      ~f:(fun acc node -> Tree.(p (binop_add ~pos acc node)))
+      rst
+  in
+  Tree.(p (mk_condition ~cond ~then_ ~else_:(p const_not_applicable)))
 
 and transform_ceiling ~pos ~typ ceil value =
   (* FIXME: each node probably need it's own type, not just the condition *)
