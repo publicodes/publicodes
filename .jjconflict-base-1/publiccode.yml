@@ -1,0 +1,67 @@
+publiccodeYmlVersion: '0'
+name: Publicodes
+url: https://github.com/publicodes/publicodes
+landingURL: https://publi.codes
+softwareVersion: 1.5.1
+releaseDate: 2024-09-05
+platforms:
+  - web
+
+logo: https://github.com/publicodes.png
+usedBy:
+  - Urssaf
+  - Ademe
+  - Ministère du Travail, du Plein Emploi et de l'Insertion (MTPEI)
+  - Direction interministérielle du numérique (Dinum)
+
+roadmap: 'https://github.com/orgs/publicodes/projects/2'
+categories:
+  - collaboration
+developmentStatus: stable
+softwareType: library
+intendedAudience:
+  countries: [FR]
+  scope:
+    - environment
+    - finance-and-economic-development
+    - energy
+    - healthcare
+    - welfare
+
+description:
+  fr:
+    localisedName: Publicodes
+    shortDescription: Le langage pour les algorithmes d'intérêt public
+    longDescription: Publicodes permet de modéliser des domaines métiers complexes, en les décomposant en règles élémentaires simples qui soient lisibles par tout le monde.
+    documentation: https://publi.codes/docs
+    features:
+      - Langage de programmation
+      - Modélisation de la loi
+      - Modélisation de domaines métiers
+      - Création de simulateurs
+      - Explication des calculs
+      - API REST
+
+legal:
+  license: MIT
+  mainCopyrightOwner: '@laem, @johangirod, @mquandalle, @wiinxt, @EmileRolley, et toute la communauté des contributeurs'
+
+maintenance:
+  type: community
+  contacts:
+    - name: 'Johan Girod'
+      email: 'dev@johangirod.com'
+    - name: 'Emile Rolley'
+      email: 'emile.rolley@tuta.io'
+
+localisation:
+  localisationReady: false
+  availableLanguages: [fr]
+
+fundedBy:
+  - name: Urssaf Caisse Nationale
+    uri: https://lannuaire.service-public.fr/gouvernement/2ebb4281-f836-48b6-9b15-4e305d2df145
+  - name: Ademe
+    uri: https://lannuaire.service-public.fr/gouvernement/98505403-46c6-4d6c-9766-6c58bce9a221
+  - name: Dinum
+    uri: https://lannuaire.service-public.fr/gouvernement/d1a97841-b4bf-46df-a089-1003e4e266b4

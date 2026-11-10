@@ -1,0 +1,11 @@
+paramètre seul: # manque l'information de type
+  public: oui
+
+résultat:
+  public: oui
+  valeur: résultat paramètre
+
+résultat paramètre:
+
+rend non applicable:
+  rend non applicable: résultat paramètre
