@@ -1,0 +1,12 @@
+name: Install
+inputs:
+  node-version:
+    description: 'Node.js version'
+    default: 22.x
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/setup@v3
+      with:
+        runtime: node@${{ inputs.node-version }}
+        cache: true

@@ -1,0 +1,6 @@
+x:
+  valeur: 4 * x - 5 + b
+  résoudre la référence circulaire: oui
+  contexte:
+    b: 30
+b:
