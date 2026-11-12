@@ -1,0 +1,9 @@
+negative float: 1.-2
+
+inconsistent underscore: 1234_567
+
+inconsistent underscore 2: 1_23
+
+chained scientific:
+  valeur: 1E2E3
+  unité: €

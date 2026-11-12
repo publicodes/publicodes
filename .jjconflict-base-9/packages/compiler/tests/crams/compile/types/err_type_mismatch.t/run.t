@@ -1,33 +1,35 @@
 Should fail with type mismatch errors:
 
   $ publicodes compile ./input -o -
-  error[E023]: types non cohérents entre eux
-      ╒══ ./input/rules.publicodes:3:13
-    1 │  string lit: "Test"
-      │              ˘˘˘˘˘˘ est le texte "Test"
-    2 │  
-    3 │  number lit: 12
-      │              ˘˘ est le nombre 12.
-    4 │  
   
-  error[E023]: types non cohérents entre eux
-      ╒══ ./input/rules.publicodes:10:13
-    1 │  string lit: "Test"
-      │              ˘˘˘˘˘˘ est le texte "Test"
-    2 │  
-      ·  
-    9 │  
-   10 │  symbol lit: 'Test'
-      │              ˘˘˘˘˘˘ est le symbole 'Test'
-   11 │  
+  E023 types non cohérents entre eux [type error]
+       ╒══  ./input/rules.publicodes:1:13 ══
+     1 │ string lit: "Test"
+       │             ˘˘˘˘˘˘ est le texte "Test"
+       ╒══  ./input/rules.publicodes:3:13 ══
+     2 │ 
+     3 │ number lit: 12
+       │             ˘˘ est le nombre 12.
   
-  error[E023]: types non cohérents entre eux
-      ╒══ ./input/rules.publicodes:31:11
-   29 │    avec:
-   30 │      super: 'super'
-      │             ˘˘˘˘˘˘˘ est le symbole 'super'
-   31 │      bien: 'bien'
-      │            ˘˘˘˘˘˘ est le symbole 'bien'
-   32 │  
+  
+  E023 types non cohérents entre eux [type error]
+       ╒══  ./input/rules.publicodes:1:13 ══
+     1 │ string lit: "Test"
+       │             ˘˘˘˘˘˘ est le texte "Test"
+       ╒══  ./input/rules.publicodes:8:17 ══
+     7 │ 
+     8 │ d: string lit = "pas Test"
+       │                 ˘˘˘˘˘˘˘˘˘˘ est le texte "pas Test"
+  
+  
+  E023 types non cohérents entre eux [type error]
+       ╒══  ./input/rules.publicodes:27:12 ══
+    26 │   avec:
+    27 │     super: 'super'
+       │            ˘˘˘˘˘˘˘ est le texte "super"
+       ╒══  ./input/rules.publicodes:28:11 ══
+    27 │     super: 'super'
+    28 │     bien: 'bien'
+       │           ˘˘˘˘˘˘ est le texte "bien"
   
   [123]

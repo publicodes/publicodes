@@ -36,8 +36,8 @@ let message_traduction =
   ; ( "error calling parser: found unexpected ':'"
     , ("caractère `:` non valide à cet endroit", []) ) ]
 
-let make_scalar pos (scalar : Yaml.scalar) =
-  Mark.mk_pos ~pos Ast.{value= scalar.value; style= scalar.style}
+let make_scalar (scalar : Yaml.scalar) =
+  Ast.{value= scalar.value; style= scalar.style}
 
 let print_token =
   let open Event in
@@ -82,19 +82,19 @@ let byte_index_of_char_index content target =
   !byte_index
 
 let parse (filename : File.t) (content : string) : yaml Output.t =
-  (* Create a parser from the content *)
-  let filename_to_show = File.to_intern filename in
-  let point_from_mark (mark : Yaml.Stream.Mark.t) =
-    Pos.Point.
-      { index= byte_index_of_char_index content mark.index
-      ; line= mark.line + 1
-      ; column= mark.column + 1 }
-  in
   let pos_from_mark Event.{start_mark; end_mark} =
     Pos.
       { file= filename
-      ; start_pos= point_from_mark start_mark
-      ; end_pos= point_from_mark end_mark }
+      ; start_pos=
+          Pos.Point.
+            { index= byte_index_of_char_index content start_mark.index
+            ; line= start_mark.line + 1
+            ; column= start_mark.column + 1 }
+      ; end_pos=
+          Pos.Point.
+            { index= byte_index_of_char_index content (end_mark.index - 1)
+            ; line= end_mark.line
+            ; column= end_mark.column } }
   in
   let transform_error ?(pos = Pos.beginning_of_file filename) result =
     match result with
@@ -112,6 +112,7 @@ let parse (filename : File.t) (content : string) : yaml Output.t =
   let* parser = Yaml.Stream.parser content |> transform_error in
   let* first_token = Yaml.Stream.do_parse parser |> transform_error in
   let current_token = ref first_token in
+  let prev_scalar_pos = ref Pos.dummy in
   (* Create an error message based on the position of the last parsed token *)
   let fatal_error_from_current_token (code, message) =
     let _, mark = !current_token in
@@ -133,11 +134,16 @@ let parse (filename : File.t) (content : string) : yaml Output.t =
   let rec parse_stream () =
     let stream_start, _ = !current_token in
     match stream_start with
-    | Event.Stream_start _ ->
+    | Event.Stream_start _ -> (
         let* result = parse_document () in
-        Output.return result
+        let* stream_end, _ = next () in
+        match stream_end with
+        | Event.Stream_end ->
+            Output.return result
+        | token ->
+            unexpected_token_error token "the end of stream" )
     | _ ->
-        fatal_error_from_current_token (Err.no_rules_in filename_to_show)
+        fatal_error_from_current_token Err.no_rules
   and parse_document () =
     let* document_start, _ = next () in
     match document_start with
@@ -150,18 +156,17 @@ let parse (filename : File.t) (content : string) : yaml Output.t =
             Output.return result
         | token ->
             unexpected_token_error token "the end of file" )
-    | Nothing | Stream_end ->
-        Output.return (`O [])
     | _ ->
-        fatal_error_from_current_token (Err.no_rules_in filename_to_show)
+        fatal_error_from_current_token Err.no_rules
   and parse_node () =
     let event, pos = !current_token in
     match event with
     | Event.Scalar scalar ->
         let pos = pos_from_mark pos in
-        Output.return (`Scalar (make_scalar pos scalar))
-    | Event.Sequence_start _ ->
-        parse_sequence []
+        prev_scalar_pos := pos ;
+        Output.return (Mark.mk_pos ~pos (`Scalar (make_scalar scalar)))
+    | Event.Sequence_start {style; _} ->
+        parse_sequence ~start_pos:(pos_from_mark pos) ~style []
     | Event.Mapping_start _ ->
         parse_mapping []
     | Event.Alias _ ->
@@ -170,30 +175,48 @@ let parse (filename : File.t) (content : string) : yaml Output.t =
         fatal_error_from_current_token Err.yaml_empty_file
     | _ ->
         failwith "Internal error"
-  and parse_sequence (seq : sequence) =
-    let* event = next () in
+  and parse_sequence ~start_pos ~style (seq : sequence) =
+    let* event, pos = next () in
     match event with
-    | Event.Sequence_end, _ ->
-        Output.return (`A (List.rev seq))
+    | Event.Sequence_end ->
+        let pos =
+          let end_pos =
+            match style with
+            | `Flow ->
+                pos_from_mark pos
+            | _ ->
+                !prev_scalar_pos
+          in
+          Pos.merge start_pos end_pos
+        in
+        Output.return (Mark.mk_pos ~pos (`A (List.rev seq)))
     | _ ->
         let* node = parse_node () in
-        parse_sequence (node :: seq)
-  and parse_mapping (mapping : mapping) =
-    let* event, _ = next () in
+        parse_sequence ~start_pos ~style (node :: seq)
+  and parse_mapping ?start_pos (mapping : mapping) =
+    let* event, pos = next () in
+    let start_pos =
+      match start_pos with Some pos -> pos | None -> pos_from_mark pos
+    in
     match event with
     | Event.Mapping_end ->
-        Output.return (`O (List.rev mapping))
+        let pos =
+          let end_pos = !prev_scalar_pos in
+          Pos.merge start_pos end_pos
+        in
+        Output.return (Mark.mk_pos ~pos (`O (List.rev mapping)))
     | _ ->
         let* key = parse_key () in
         let* _ = next () in
         let* value = parse_node () in
-        parse_mapping ((key, value) :: mapping)
+        parse_mapping ~start_pos ((key, value) :: mapping)
   and parse_key () =
     let event, pos = !current_token in
     match event with
     | Event.Scalar scalar ->
         let pos = pos_from_mark pos in
-        Output.return (make_scalar pos scalar)
+        prev_scalar_pos := pos ;
+        Output.return (Mark.mk_pos ~pos (make_scalar scalar))
     | token ->
         unexpected_token_error token "une chaine de caractères"
   in

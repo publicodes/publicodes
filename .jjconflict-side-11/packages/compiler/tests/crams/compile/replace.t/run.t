@@ -2,48 +2,59 @@ valid simple replacement :
 
   $ publicodes compile replace  -t debug_eval_tree -o -
   a:
-    4.
+    if is_not_defined ctx_value
+    then 4.
+    else ctx_value
   
   b:
-    5.
+    if is_not_defined ctx_value
+    then 5.
+    else ctx_value
   
   c:
-    get_context(c)
+    if is_not_defined ctx_value
+    then get_context(c)
+    else ctx_value
   
   d:
-    get_context(d)
+    if is_not_defined ctx_value
+    then get_context(d)
+    else ctx_value
   
   x:
-    if @a != not_applicable
-    then @a
-    else @b
+    if is_not_defined ctx_value
+    then if @a != not_applicable
+      then @a
+      else @b
+    else ctx_value
   
   y:
-    if @c != not_applicable
-    then @c
-    else @d
+    if is_not_defined ctx_value
+    then if @c != not_applicable
+      then @c
+      else @d
+    else ctx_value
 
 
 
 replacement with cycle :
 
   $ publicodes compile cycle  -t debug_eval_tree -o -
-  warning[E029]: cycle de remplacement détecté
-      ╒══ cycle/rules.publicodes:11:13
-    2 │    valeur: 4
-    3 │    remplace: b
-      │              ˘ règle 'b' référencée ici
-    4 │  
-    5 │  b:
-    6 │    valeur: 5
-    7 │    remplace: c
-      │              ˘ règle 'c' référencée ici
-    8 │  
-    9 │  c:
-   10 │    valeur: 9
-   11 │    remplace: a
-      │              ˘ règle 'a' référencée de nouveau
-   12 │  
+  
+  E029 cycle de remplacement détecté [cycle
+  warning]
+       ╒══  cycle/rules.publicodes:3:13 ══
+     2 │   valeur: 4
+     3 │   remplace: b
+       │             ˘ règle 'b' référencée ici
+       ╒══  cycle/rules.publicodes:7:13 ══
+     6 │   valeur: 5
+     7 │   remplace: c
+       │             ˘ règle 'c' référencée ici
+       ╒══  cycle/rules.publicodes:11:13 ══
+    10 │   valeur: 9
+    11 │   remplace: a
+       │             ˘ règle 'a' référencée de nouveau
   
   [123]
 
@@ -53,127 +64,172 @@ transitivity in replacement :
 
   $ publicodes compile transitivity  -t debug_eval_tree -o -
   a:
-    4.
+    if is_not_defined ctx_value
+    then 4.
+    else ctx_value
   
   b:
-    5.
+    if is_not_defined ctx_value
+    then 5.
+    else ctx_value
   
   c:
-    get_context(c)
+    if is_not_defined ctx_value
+    then get_context(c)
+    else ctx_value
   
   x:
-    if if @a != not_applicable
-      then @a
-      else @b != not_applicable
-    then if @a != not_applicable
-      then @a
-      else @b
-    else @c
+    if is_not_defined ctx_value
+    then if if @a != not_applicable
+        then @a
+        else @b != not_applicable
+      then if @a != not_applicable
+        then @a
+        else @b
+      else @c
+    else ctx_value
 
 
 transitivity in replacement and exclusivity :
 
   $ publicodes compile transitivity_and_exclusivity  -t debug_eval_tree -o -
   a:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   b:
-    5.
+    if is_not_defined ctx_value
+    then 5.
+    else ctx_value
   
   c:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   c prime:
     if (is_not_defined @c != not_applicable) || (((@c != not_applicable) = false) || ((@c != not_applicable) = not_applicable))
-    then 15.
+    then if is_not_defined ctx_value
+      then 15.
+      else ctx_value
     else not_applicable
   
   x:
-    if exclusive_replacement(@b, [@c prime, @c]) != not_applicable
-    then exclusive_replacement(@b, [@c prime, @c])
-    else @a
+    if is_not_defined ctx_value
+    then if exclusive_replacement(@b, [@c prime, @c]) != not_applicable
+      then exclusive_replacement(@b, [@c prime, @c])
+      else @a
+    else ctx_value
 
 
 replacement dans / sauf dans :
 
   $ publicodes compile dans_sauf_dans  -t debug_eval_tree -o -
   a:
-    get_context(a)
+    if is_not_defined ctx_value
+    then get_context(a)
+    else ctx_value
   
   b:
-    get_context(b)
+    if is_not_defined ctx_value
+    then get_context(b)
+    else ctx_value
   
   c:
-    get_context(c)
+    if is_not_defined ctx_value
+    then get_context(c)
+    else ctx_value
   
   x:
-    if @b != not_applicable
-    then @b
-    else @c
+    if is_not_defined ctx_value
+    then if @b != not_applicable
+      then @b
+      else @c
+    else ctx_value
   
   y:
-    @c
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
   
   z:
-    if @a != not_applicable
-    then @a
-    else @c
+    if is_not_defined ctx_value
+    then if @a != not_applicable
+      then @a
+      else @c
+    else ctx_value
 
 
 Multiple definitions :
 
   $ publicodes compile multiple_definitions  -t debug_eval_tree -o -
-  error[E017]: mécanisme invalide
-      ╒══ multiple_definitions/rules.publicodes:3:7
-    2 │    remplace:
-    3 │      - références à:
-      │        ^^^^^^^^^^^^ mécanisme invalide
-    4 │          - b
-      = (aide) Une seule règle peut être référencée à la fois dans un « références à »
-      = (aide) Utilisez plusieurs « références à: » au sein du « remplace » pour remplacer plusieurs règles
   
+  E017 mécanisme invalide [syntax error]
+       ╒══  multiple_definitions/rules.publicodes:4:9 ══
+     3 │     - références à:
+     4 │         - b
+       │         ˘˘˘
+     5 │         - x
+       │ ˘˘˘˘˘˘˘˘˘˘˘
+   Hint: Une seule règle peut être référencée à la
+         fois dans un « références à »
+   Hint: Utilisez plusieurs « références à: » au sein
+         du « remplace » pour remplacer plusieurs règles
   [123]
 
 Multiple definitions v2 :
 
   $ publicodes compile multiple_definitions_v2  -t debug_eval_tree -o -
   a:
-    get_context(a)
+    if is_not_defined ctx_value
+    then get_context(a)
+    else ctx_value
   
   a':
     if (is_not_defined true) || ((true = false) || (true = not_applicable))
-    then get_context(a')
+    then if is_not_defined ctx_value
+      then get_context(a')
+      else ctx_value
     else not_applicable
   
   b:
-    get_context(b)
+    if is_not_defined ctx_value
+    then get_context(b)
+    else ctx_value
   
   c:
-    exclusive_replacement(@b, [@a', @a])
+    if is_not_defined ctx_value
+    then exclusive_replacement(@b, [@a', @a])
+    else ctx_value
   
   x:
-    @c
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
   
   y:
-    if @a != not_applicable
-    then @a
-    else @c + if @a != not_applicable
-    then @a
-    else @x
+    if is_not_defined ctx_value
+    then if @a != not_applicable
+      then @a
+      else @c + if @a != not_applicable
+      then @a
+      else @x
+    else ctx_value
 
 Type mismatch :
 
   $ publicodes compile type_mismatch  -t debug_eval_tree -o -
-  error[E025]: unités non compatibles
-      ╒══ type_mismatch/rules.publicodes:5:4
-    1 │  a:
-    2 │    valeur: 4 €
-      │            ˘˘˘ unité: €
-    3 │    remplace: b
-    4 │  
-    5 │  b: 5 mois
-      │     ˘˘˘˘˘˘ unité: mois
-    6 │  
+  
+  E025 unités non compatibles [type error]
+       ╒══  type_mismatch/rules.publicodes:2:11 ══
+     1 │ a:
+     2 │   valeur: 4 €
+       │           ˘˘˘ unité: €
+       ╒══  type_mismatch/rules.publicodes:5:4 ══
+     4 │ 
+     5 │ b: 5 mois
+       │    ˘˘˘˘˘˘ unité: mois
   
   [123]
 
@@ -182,81 +238,100 @@ Multiple replace exclusive :
 
   $ publicodes compile multiple_replace_exclusive  -t debug_eval_tree -o -
   a:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   b:
-    5.
+    if is_not_defined ctx_value
+    then 5.
+    else ctx_value
   
   c:
     if (is_not_defined @b != not_applicable) || (((@b != not_applicable) = false) || ((@b != not_applicable) = not_applicable))
-    then 10.
+    then if is_not_defined ctx_value
+      then 10.
+      else ctx_value
     else not_applicable
   
   x:
-    exclusive_replacement(@a, [@c, @b])
+    if is_not_defined ctx_value
+    then exclusive_replacement(@a, [@c, @b])
+    else ctx_value
 
 
 Multipe replace non exclusive :
 
   $ publicodes compile multiple_replace_non_exclusive  -t debug_eval_tree -o -
-  error[E028]: remplacement multiples
-      ╒══ multiple_replace_non_exclusive/rules.publicodes:10:19
-    4 │    remplace:
-    5 │      références à: a
-      │                    ˘ ici
-    6 │    valeur: 5
-      ·  
-    9 │    remplace:
-   10 │      références à: a
-      │                    ˘ ici
-   11 │    valeur: 10
-      = (aide) Plusieurs remplacements pour la même règle détectés.
-      = (aide) Utilisez des « remplace » chainés s'il est question de priorité métier ou ajoutez un attribut « exclusif: oui »
   
+  E028 remplacement multiples [replace error]
+       ╒══  multiple_replace_non_exclusive/rules.publicodes:10:19 ══
+     9 │   remplace:
+    10 │     références à: a
+       │                   ˘ ici
+       ╒══  multiple_replace_non_exclusive/rules.publicodes:5:19 ══
+     4 │   remplace:
+     5 │     références à: a
+       │                   ˘ ici
+   Hint: Plusieurs remplacements pour la même règle
+         détectés.
+   Hint: Utilisez des « remplace » chainés s'il est
+         question de priorité métier ou ajoutez un attribut « exclusif: oui
+         »
   [123]
 
 Multiple replace unrespected exclusivity :
 
   $ publicodes compile multiple_replace_unrespected_exclusive  -t debug_eval_tree -o -
   a:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   b:
-    5.
+    if is_not_defined ctx_value
+    then 5.
+    else ctx_value
   
   c:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   x:
-    exclusive_replacement(@a, [@c, @b])
+    if is_not_defined ctx_value
+    then exclusive_replacement(@a, [@c, @b])
+    else ctx_value
 
 Multipe replace with only one missing exclusivity attribute:
 
   $ publicodes compile multiple_replace_one_missing_exclusive  -t debug_eval_tree -o -
-  error[E028]: remplacement multiples
-      ╒══ multiple_replace_one_missing_exclusive/rules.publicodes:13:19
-   12 │    remplace:
-   13 │      références à: a
-      │                    ˘ ici
-   14 │    valeur: 10
-      = (aide) Plusieurs remplacements pour la même règle détectés.
-      = (aide) Utilisez des « remplace » chainés s'il est question de priorité métier ou ajoutez un attribut « exclusif: oui »
   
+  E028 remplacement multiples [replace error]
+       ╒══  multiple_replace_one_missing_exclusive/rules.publicodes:13:19 ══
+    12 │   remplace:
+    13 │     références à: a
+       │                   ˘ ici
+   Hint: Plusieurs remplacements pour la même règle
+         détectés.
+   Hint: Utilisez des « remplace » chainés s'il est
+         question de priorité métier ou ajoutez un attribut « exclusif: oui
+         »
   [123]
 
 cross-graph cycle (remplace + rend non applicable) — must be detected, not hang :
 
   $ publicodes compile cross-cycle -o -
-  warning[E029]: cycle de remplacement détecté
-      ╒══ cross-cycle/rules.publicodes:7:24
-    2 │    valeur: non
-    3 │    remplace: b
-      │              ˘ règle 'b' référencée ici
-    4 │  
-    5 │  b:
-    6 │    valeur: oui
-    7 │    rend non applicable: a
-      │                         ˘ règle 'a' référencée de nouveau
-    8 │  
+  
+  E029 cycle de remplacement détecté [cycle
+  warning]
+       ╒══  cross-cycle/rules.publicodes:3:13 ══
+     2 │   valeur: non
+     3 │   remplace: b
+       │             ˘ règle 'b' référencée ici
+       ╒══  cross-cycle/rules.publicodes:7:24 ══
+     6 │   valeur: oui
+     7 │   rend non applicable: a
+       │                        ˘ règle 'a' référencée de nouveau
   
   [123]

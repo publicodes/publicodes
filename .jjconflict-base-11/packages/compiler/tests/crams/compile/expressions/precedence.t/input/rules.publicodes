@@ -1,0 +1,39 @@
+division:
+  avec:
+    division: 100 / 2 / 2
+
+    modulo: 100 /% 2 /% 2
+
+    quotient: 100 // 2 // 2
+
+    mixed: 100 /% 2 // 4 / 8
+
+
+addition with mul: 10 + 10 * 2
+
+substraction with div 2: 10 / 10 - 2
+
+addition: 10 + 5 + 8
+
+power: 2 ** 3 ** 2
+
+power with mul: 2 * 3 ** 2
+
+addition with comparison: 10 + 2 < 10 * 2
+
+boolean comparisons:
+  valeur: ref1 < ref2 < ref3
+  avec:
+    ref1:
+      type: booléen
+    ref2:
+      type: booléen
+    ref3:
+      type: booléen
+
+equality:
+  avec:
+    simple: 10 = 2 != non
+    with comparison: 20 < 10 = 10 > 20
+
+all the precedences: oui = 10 < 20 = non != 10 + 2 ** 2 < 20

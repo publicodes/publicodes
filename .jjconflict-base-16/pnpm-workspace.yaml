@@ -1,0 +1,13 @@
+packages:
+  - website
+  - examples/autodoc-playground
+  - packages/*
+  - packages/compiler/tests/runtimes/JS
+  - examples/models
+  - examples/first-package/
+allowBuilds:
+  bun: true
+  esbuild: true
+  svelte-preprocess: true
+resolvePeersFromWorkspaceRoot: false
+nodeLinker: hoisted

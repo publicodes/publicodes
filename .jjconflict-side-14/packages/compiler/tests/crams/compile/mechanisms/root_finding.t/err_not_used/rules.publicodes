@@ -1,0 +1,16 @@
+should be self referenced:
+  inversion numérique:
+    avec:
+      - a
+  avec:
+    a: 10
+
+should be real dep:
+  inversion numérique:
+    avec:
+      - a
+  avec:
+    a:
+     valeur: should be real dep
+     contexte:
+       should be real dep: 10

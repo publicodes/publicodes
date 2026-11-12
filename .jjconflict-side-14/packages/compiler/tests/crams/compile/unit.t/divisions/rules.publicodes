@@ -1,0 +1,23 @@
+# sans unité
+a:
+  valeur: 100 m / 4 m
+
+# sans unité
+b:
+  valeur: 100 m / 2 / 2 m
+
+# sans unité
+c:
+  valeur: 100 m / 2 m / 2
+
+# kWh
+d:
+  valeur: 100 kWh / 2 m / 2 m
+
+# kWh
+e:
+  valeur: (100 kWh / 2 m) / 2 m
+
+f:
+  valeur: 100
+  unité: t.km/camion

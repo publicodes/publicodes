@@ -1,0 +1,39 @@
+Bad types for arrondi :
+  $ publicodes compile type_error -t debug_eval_tree -o -
+  error[E011]: tableau attendu
+      ╒══ type_error/rules.publicodes:2:3
+    1 │  a:
+    2 │    le maximum de: non
+      │    ^^^^^^^^^^^^^ tableau attendu
+    3 │  
+  
+  error[E025]: unités non compatibles
+      ╒══ type_error/rules.publicodes:8:7
+    6 │    le maximum de:
+    7 │      - 5 €
+      │        ˘˘˘ unité: €
+    8 │      - 4 tomates
+      │        ˘˘˘˘˘˘˘˘˘ unité: tomates
+    9 │  
+  
+  error[E014]: valeur manquante
+      ╒══ type_error/rules.publicodes:12:6
+   11 │    le maximum de:
+   12 │      -
+      │       ˘ valeur attendue ici
+   13 │      - 4
+  
+  [123]
+
+
+
+Ok arrondi :
+  $ publicodes compile ok -t debug_eval_tree -o -
+  a:
+    (5. max 4.) max 3.
+  
+  b:
+    1.
+  
+  c:
+    5. max ((((((((3. * 2.) max 1.) max 2.) max 3. €) max 4.) max 5.) max 6.) max 122.)

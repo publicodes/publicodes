@@ -1,26 +1,45 @@
 Nominal imports :
 
   $ publicodes compile subjects/ok -t debug_eval_tree -o -
+  __result:
+    if is_not_defined ctx_value
+    then @result
+    else ctx_value
+  
   module a:
-    get_context(module a)
+    if is_not_defined ctx_value
+    then get_context(module a)
+    else ctx_value
   
   module a . regle a:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   module b:
-    get_context(module b)
+    if is_not_defined ctx_value
+    then get_context(module b)
+    else ctx_value
   
   module b . regle b:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   module c:
-    get_context(module c)
+    if is_not_defined ctx_value
+    then get_context(module c)
+    else ctx_value
   
   module c . regle c:
-    get_context(module c . regle c)
+    if is_not_defined ctx_value
+    then get_context(module c . regle c)
+    else ctx_value
   
   result:
-    @module c . regle c
+    if is_not_defined ctx_value
+    then @module c . regle c
+    else ctx_value
 
 Check root exports :
 
@@ -39,7 +58,7 @@ Check root exports :
        * @type {(params?: resultParams, options?: Options) => {value: number, needed: Array<keyof resultParams>, missing: Array<keyof resultParams>, trace: Trace}}
        */
       evaluate: (params = {}, options) =>
-        $evaluate(_result, params, options),
+        $evaluate(_______result, rules['result'].params, params, options),
       /** @type {"number"} */
       type: "number",
       /** @type {"aucune"} */
@@ -63,7 +82,7 @@ Check root exports :
        * @type {(params?: module_c_·_regle_cParams, options?: Options) => {value: number, needed: Array<keyof module_c_·_regle_cParams>, missing: Array<keyof module_c_·_regle_cParams>, trace: Trace}}
        */
       evaluate: (params = {}, options) =>
-        $evaluate(_module_c_·_regle_c, params, options),
+        $evaluate(_______module_c______regle_c, rules['module c . regle c'].params, params, options),
       /** @type {"number"} */
       type: "number",
       /** @type {"aucune"} */
@@ -85,226 +104,281 @@ Check root exports :
 Cycle imports :
 
   $ publicodes compile subjects/cycle -t debug_eval_tree -o -
-  error[E027]: cycle d'import détecté
-      ╒══ cycle a/rules.publicodes:2:13
-    1 │  cycle b:
-    2 │    importer: cycle b
-      │              ˘˘˘˘˘˘˘ modèle 'cycle b' importé ici, début du cycle
-    3 │  
-      ╒══ cycle b/rules.publicodes:2:13
-    1 │  cycle c:
-    2 │    importer: cycle c
-      │              ˘˘˘˘˘˘˘ modèle 'cycle c' importé ici
-    3 │  
-      ╒══ cycle c/rules.publicodes:2:13
-    1 │  cycle a:
-    2 │    importer: cycle a
-      │              ˘˘˘˘˘˘˘ modèle 'cycle a' importé à nouveau ici
-    3 │  
-      ╒══ subjects/cycle/main.publicodes:2:13
-    1 │  cycle a:
-    2 │    importer: cycle a
-      │              ˘˘˘˘˘˘˘ modèle 'cycle a' importé ici
-    3 │  
+  
+  E027 cycle d'import détecté [syntax error]
+       ╒══  subjects/cycle/main.publicodes:2:13 ══
+     1 │ cycle a:
+     2 │   importer: cycle a
+       │             ˘˘˘˘˘˘˘ modèle 'cycle a' importé ici
+       ╒══  cycle a/rules.publicodes:2:13 ══
+     1 │ cycle b:
+     2 │   importer: cycle b
+       │             ˘˘˘˘˘˘˘ modèle 'cycle b' importé ici, début du cycle
+       ╒══  cycle b/rules.publicodes:2:13 ══
+     1 │ cycle c:
+     2 │   importer: cycle c
+       │             ˘˘˘˘˘˘˘ modèle 'cycle c' importé ici
+       ╒══  cycle c/rules.publicodes:2:13 ══
+     1 │ cycle a:
+     2 │   importer: cycle a
+       │             ˘˘˘˘˘˘˘ modèle 'cycle a' importé à nouveau ici
   
   [123]
 
 Private reference :
   $ publicodes compile subjects/private -t debug_eval_tree -o -
-  error[E031]: cette règle est privée
-      ╒══ subjects/private/main.publicodes:4:6
-    3 │  
-    4 │  out: module b . regle b
-      │       ^^^^^^^^^^^^^^^^^^ cette règle est privée
-    5 │  
-      = (aide) La règle `module b . regle b` n'est pas exportée
-      = (aide) Ajouter l'attribut « public: oui » sur la règle référencée
   
+  E031 cette règle est privée [syntax error]
+       ╒══  subjects/private/main.publicodes:4:6 ══
+     3 │ 
+     4 │ out: module b . regle b
+       │      ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: La rêgle `module b . regle b` n'est pas
+         exportée
+   Hint: Ajouter l'attribut public sur la rêgle
+         référencé
   [123]
 
 Parent reference :
   $ publicodes compile subjects/parent -t debug_eval_tree -o -
-  error[E032]: cette règle n'est pas accessible
-      ╒══ parent ref/rules.publicodes:2:11
-    1 │  regle d:
-    2 │    valeur: parent ref
-      │            ^^^^^^^^^^ cette règle n'est pas accessible
-    3 │    public: oui
-      = (aide) La règle `parent ref` n'est pas accessible depuis ce module
   
+  E032 cette règle n'est pas accessible [syntax
+  error]
+       ╒══  parent ref/rules.publicodes:2:11 ══
+     1 │ regle d:
+     2 │   valeur: parent ref
+       │           ˘˘˘˘˘˘˘˘˘˘
+   Hint: La rêgle `parent ref` n'est pas accessible
+         depuis ce module
   [123]
 
 Cross reference :
   $ publicodes compile subjects/cross -t debug_eval_tree -o -
-  error[E032]: cette règle n'est pas accessible
-      ╒══ cross ref/rules.publicodes:2:11
-    1 │  regle e:
-    2 │    valeur: module b . regle b
-      │            ^^^^^^^^^^^^^^^^^^ cette règle n'est pas accessible
-    3 │    public: oui
-      = (aide) La règle `module b . regle b` n'est pas accessible depuis ce module
   
+  E032 cette règle n'est pas accessible [syntax
+  error]
+       ╒══  cross ref/rules.publicodes:2:11 ══
+     1 │ regle e:
+     2 │   valeur: module b . regle b
+       │           ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: La rêgle `module b . regle b` n'est pas
+         accessible depuis ce module
   [123]
 
 Missing reference :
   $ PUBLICODESPATH=vendor publicodes compile subjects/missing -t debug_eval_tree -o -
-  error[E033]: la resource est introuvable
-      ╒══ subjects/missing/rules.publicodes:2:13
-    1 │  module missing:
-    2 │    importer: module missing
-      │              ^^^^^^^^^^^^^^ la resource est introuvable
-    3 │  
-      = (aide) le chemin 'module missing' n'existe pas
   
-  error[E033]: la resource est introuvable
-      ╒══ subjects/missing/rules.publicodes:5:13
-    4 │  module empty:
-    5 │    importer: ./module empty
-      │              ^^^^^^^^^^^^^^ la resource est introuvable
-    6 │  
-      = (aide) le dossier 'subjects/missing/module empty' est vide
+  E033 la resource est introuvable [syntax error]
+       ╒══  subjects/missing/rules.publicodes:2:13 ══
+     1 │ module missing:
+     2 │   importer: module missing
+       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: le chemin 'module missing' n'existe pas
   
-  error[E033]: la resource est introuvable
-      ╒══ subjects/missing/rules.publicodes:10:13
-    9 │    importer:
-   10 │      paquet: package missing
-      │              ^^^^^^^^^^^^^^^ la resource est introuvable
-   11 │      modèle: vendored a
-      = (aide) le dossier n'a pas été trouvé dans aucun des emplacements suivants : 'vendor/package missing'
+  E033 la resource est introuvable [syntax error]
+       ╒══  subjects/missing/rules.publicodes:5:13 ══
+     4 │ module empty:
+     5 │   importer: ./module empty
+       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: le dossier 'subjects/missing/module empty' est
+         vide
   
-  error[E033]: la resource est introuvable
-      ╒══ subjects/missing/rules.publicodes:17:13
-   16 │      paquet: package a
-   17 │      modèle: vendored missing
-      │              ^^^^^^^^^^^^^^^^ la resource est introuvable
-   18 │  
-      = (aide) le chemin 'vendor/package a/vendored missing' n'existe pas
+  E033 la resource est introuvable [syntax error]
+       ╒══  subjects/missing/rules.publicodes:10:13 ══
+     9 │   importer:
+    10 │     paquet: package missing
+       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: le dossier n'a pas été trouvé dans aucun des
+         emplacements suivants : 'vendor/package missing'
   
-  error[E034]: champ manquant : modèle
-      ╒══ subjects/missing/rules.publicodes:21:3
-   20 │    valeur: rule vendored c + 3
-   21 │    importer:
-      │    ^^^^^^^^ champ manquant : modèle
-   22 │      paquet: package a
+  E033 la resource est introuvable [syntax error]
+       ╒══  subjects/missing/rules.publicodes:17:13 ══
+    16 │     paquet: package a
+    17 │     modèle: vendored missing
+       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: le chemin 'vendor/package a/vendored missing'
+         n'existe pas
   
+  E017 mécanisme invalide [syntax error]
+       ╒══  subjects/missing/rules.publicodes:22:5 ══
+    21 │   importer:
+    22 │     paquet: package a
+       │     ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: clef `modèle` attendue
   [123]
 
 Vendor reference :
   $ PUBLICODESPATH=vendor publicodes compile subjects/vendored -t debug_eval_tree -o -
   out:
-    @out . rule vendored a + 3.
+    if is_not_defined ctx_value
+    then @out . rule vendored a + 3.
+    else ctx_value
   
   out . rule vendored a:
-    @out . rule vendored a . rule vendored b
+    if is_not_defined ctx_value
+    then @out . rule vendored a . rule vendored b
+    else ctx_value
   
   out . rule vendored a . rule vendored b:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
 
 Vendor invalid reference :
   $ PUBLICODESPATH=vendor publicodes compile "subjects/vendored invalid" -t debug_eval_tree -o -
-  error[E035]: chemin invalide
-      ╒══ subjects/vendored invalid/main.publicodes:3:13
-    2 │    valeur: rule vendored a + 3
-    3 │    importer: foo/../bar # invalide
-      │              ^^^^^^^^^^ chemin invalide
-    4 │  
-      = (aide) 'foo/../bar' n'est pas une valeur de modèle valide
   
-  error[E035]: chemin invalide
-      ╒══ subjects/vendored invalid/main.publicodes:8:13
-    7 │    importer:
-    8 │      paquet: ../node_modules/foo # invalide
-      │              ^^^^^^^^^^^^^^^^^^^ chemin invalide
-    9 │      modèle: bar
-      = (aide) '../node_modules/foo' n'est pas une valeur de paquet valide
+  E035 chemin invalide [syntax error]
+       ╒══  subjects/vendored invalid/main.publicodes:3:13 ══
+     2 │   valeur: rule vendored a + 3
+     3 │   importer: foo/../bar # invalide
+       │             ˘˘˘˘˘˘˘˘˘˘
+   Hint: 'foo/../bar' n'est pas une valeur de modèle
+         valide
   
-  error[E035]: chemin invalide
-      ╒══ subjects/vendored invalid/main.publicodes:15:13
-   14 │      paquet: package a
-   15 │      modèle: bar/../toot # invalide
-      │              ^^^^^^^^^^^ chemin invalide
-   16 │  
-      = (aide) 'bar/../toot' n'est pas une valeur de modèle valide
+  E035 chemin invalide [syntax error]
+       ╒══  subjects/vendored invalid/main.publicodes:8:13 ══
+     7 │   importer:
+     8 │     paquet: ../node_modules/foo # invalide
+       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: '../node_modules/foo' n'est pas une valeur de
+         paquet valide
   
-  error[E035]: chemin invalide
-      ╒══ subjects/vendored invalid/main.publicodes:21:13
-   20 │      paquet: package a
-   21 │      modèle: bar/./toot # invalide
-      │              ^^^^^^^^^^ chemin invalide
-   22 │  
-      = (aide) 'bar/./toot' n'est pas une valeur de modèle valide
+  E035 chemin invalide [syntax error]
+       ╒══  subjects/vendored invalid/main.publicodes:15:13 ══
+    14 │     paquet: package a
+    15 │     modèle: bar/../toot # invalide
+       │             ˘˘˘˘˘˘˘˘˘˘˘
+   Hint: 'bar/../toot' n'est pas une valeur de modèle
+         valide
   
-  error[E035]: chemin invalide
-      ╒══ subjects/vendored invalid/main.publicodes:26:13
-   25 │    importer:
-   26 │      paquet: ./foo # invalide
-      │              ^^^^^ chemin invalide
-   27 │      modèle: bar
-      = (aide) './foo' n'est pas une valeur de paquet valide
+  E035 chemin invalide [syntax error]
+       ╒══  subjects/vendored invalid/main.publicodes:21:13 ══
+    20 │     paquet: package a
+    21 │     modèle: bar/./toot # invalide
+       │             ˘˘˘˘˘˘˘˘˘˘
+   Hint: 'bar/./toot' n'est pas une valeur de modèle
+         valide
   
+  E035 chemin invalide [syntax error]
+       ╒══  subjects/vendored invalid/main.publicodes:26:13 ══
+    25 │   importer:
+    26 │     paquet: ./foo # invalide
+       │             ˘˘˘˘˘
+   Hint: './foo' n'est pas une valeur de paquet valide
   [123]
 
 Module relative import :
   $ publicodes compile "subjects/relative" -t debug_eval_tree -o -
   out:
-    @out . regle relative
+    if is_not_defined ctx_value
+    then @out . regle relative
+    else ctx_value
   
   out . regle relative:
-    20.
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
   
   out2:
-    @out2 . regle relative
+    if is_not_defined ctx_value
+    then @out2 . regle relative
+    else ctx_value
   
   out2 . regle relative:
-    20.
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
   
   out3:
-    @out3 . regle relative
+    if is_not_defined ctx_value
+    then @out3 . regle relative
+    else ctx_value
   
   out3 . regle relative:
-    @out3 . regle relative . regle relative 2
+    if is_not_defined ctx_value
+    then @out3 . regle relative . regle relative 2
+    else ctx_value
   
   out3 . regle relative . regle relative 2:
-    30.
+    if is_not_defined ctx_value
+    then 30.
+    else ctx_value
 
 Module relative import with ./ :
   $ publicodes compile "./subjects/relative" -t debug_eval_tree -o -
   out:
-    @out . regle relative
+    if is_not_defined ctx_value
+    then @out . regle relative
+    else ctx_value
   
   out . regle relative:
-    20.
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
   
   out2:
-    @out2 . regle relative
+    if is_not_defined ctx_value
+    then @out2 . regle relative
+    else ctx_value
   
   out2 . regle relative:
-    20.
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
   
   out3:
-    @out3 . regle relative
+    if is_not_defined ctx_value
+    then @out3 . regle relative
+    else ctx_value
   
   out3 . regle relative:
-    @out3 . regle relative . regle relative 2
+    if is_not_defined ctx_value
+    then @out3 . regle relative . regle relative 2
+    else ctx_value
   
   out3 . regle relative . regle relative 2:
-    30.
+    if is_not_defined ctx_value
+    then 30.
+    else ctx_value
 
 Vendor relative import :
   $ PUBLICODESPATH=./vendor publicodes compile "subjects/vendored relative" -t debug_eval_tree -o -
   out:
-    @out . rule vendored d
+    if is_not_defined ctx_value
+    then @out . rule vendored d
+    else ctx_value
   
   out . rule vendored d:
-    @out . rule vendored d . rule vendored e
+    if is_not_defined ctx_value
+    then @out . rule vendored d . rule vendored e
+    else ctx_value
   
   out . rule vendored d . rule vendored e:
-    40.
+    if is_not_defined ctx_value
+    then 40.
+    else ctx_value
 
 Vendor distant :
   $ publicodes compile -C "subjects/distant/src" main -t debug_eval_tree -o -
   module a:
-    get_context(module a)
+    if is_not_defined ctx_value
+    then get_context(module a)
+    else ctx_value
   
   module a . rule a:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
+
+Check monkey-patching accross modules :
+  $ publicodes compile "subjects/forbidden context" -t debug_eval_tree -o -
+  
+  E044
+  certaines règles du contexte ne sont pas des paramètres [syntax
+  error]
+       ╒══  subjects/forbidden context/rules.publicodes:7:5 ══
+     6 │   contexte:
+     7 │     module d . b: 4  # doit lever une erreur
+       │     ˘˘˘˘˘˘˘˘˘˘˘˘ contexte non-autorisé
+  
+  [123]

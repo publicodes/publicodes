@@ -1,0 +1,7 @@
+a:
+  public: oui
+  valeur: 10 €
+
+b:
+  remplace: a
+  valeur: oui
