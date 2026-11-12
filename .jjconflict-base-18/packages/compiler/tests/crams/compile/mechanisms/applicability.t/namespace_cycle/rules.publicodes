@@ -1,0 +1,8 @@
+a:
+  valeur: 10
+  non applicable si: b
+  rend la branche applicable: oui
+  avec:
+    b: oui
+
+x: a
