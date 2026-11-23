@@ -684,13 +684,12 @@ function $ref(rule, fn, ctx, params) {
 }
 
 /**
- * Evaluates a `fn` function with a given name, global context and options. It
- * returns the value of the evaluation, the list of needed parameters (i.e.
- * parameter rules accessed during the evaluation) and the list of missing
- * parameters (i.e. parameter rules accessed during the evaluation that are
- * undefined in the global context).
+ * Evaluates a `fn` function with a given global context and options. It returns
+ * the value of the evaluation, the list of needed parameters (i.e. parameter
+ * rules accessed during the evaluation) and the list of missing parameters
+ * (i.e. parameter rules accessed during the evaluation that are undefined in
+ * the global context).
  *
- * @param {string} rule
  * @param {Function} fn
  * @param {Context['_global']} _global
  * @param {Options} options

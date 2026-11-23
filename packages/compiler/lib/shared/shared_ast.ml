@@ -263,3 +263,7 @@ let children (ast : resolved) parent_name =
   List.filter ast ~f:(fun {name; _} ->
       Mark.remove name |> Rule_name.parents
       |> List.exists ~f:(Rule_name.equal parent_name) )
+
+let mk_rule_def ?(meta = []) ?(replace = []) ?(make_not_applicable = [])
+    ?(make_applicable = []) name value module_id =
+  {name; value; module_id; meta; replace; make_not_applicable; make_applicable}
