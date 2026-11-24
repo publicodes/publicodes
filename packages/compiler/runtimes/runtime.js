@@ -666,41 +666,43 @@ const globalCache = {}
  * @returns {Value}
  */
 function $ref(rule, fn, ctx, params) {
-	if (rule in ctx || rule in ctx._global) {
-		return $get(rule, ctx, params)
-	}
+	const ctxValue =
+		rule in ctx || rule in ctx._global ? $get(rule, ctx, params) : NotDefined
 
 	if (ctx._options.cache) {
 		const cache = globalCache[rule] ?? new WeakMap()
 		if (cache.has(ctx)) {
 			return cache.get(ctx)
 		}
-		const value = fn(ctx, params)
+		const value = fn(ctx, params, ctxValue)
 		cache.set(ctx, value)
 		globalCache[rule] = cache
 		return value
 	}
 
-	return fn(ctx, params)
+	return fn(ctx, params, ctxValue)
 }
 
 /**
- * Evaluates a `fn` function with a given global context and options. It returns
- * the value of the evaluation, the list of needed parameters (i.e. parameter
- * rules accessed during the evaluation) and the list of missing parameters
- * (i.e. parameter rules accessed during the evaluation that are undefined in
- * the global context).
+ * Evaluates a `fn` function with a given name, global context and options. It
+ * returns the value of the evaluation, the list of needed parameters (i.e.
+ * parameter rules accessed during the evaluation) and the list of missing
+ * parameters (i.e. parameter rules accessed during the evaluation that are
+ * undefined in the global context).
  *
+ * @param {string} rule
  * @param {Function} fn
  * @param {Context['_global']} _global
  * @param {Options} options
  * @returns {Evaluated}
  */
-function $evaluate(fn, _global, options = {}) {
+function $evaluate(rule, fn, _global, options = {}) {
 	/** @type {RuleName[]} */
 	const params = []
 	const ctx = { _global, _options: options, _trace: {}, _context_stack: '' }
-	const value = fn(ctx, params)
+	const ctxValue =
+		rule in ctx || rule in ctx._global ? $get(rule, ctx, params) : NotDefined
+	const value = fn(ctx, params, ctxValue)
 	const needed = Array.from(new Set(params))
 	const missing = needed.filter((p) => !(p in _global))
 

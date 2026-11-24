@@ -79,6 +79,16 @@ remboursement:
 
 Dans l’exemple précédent, la valeur de `remboursement` est calculée à partir du mécanisme `valeur`, puis elle est arrondie à l'unité la plus proche, avant d'être plafonnée à 500€/mois.
 
+Les mécanismes chainés sont toujours appliqués, même lorsque la
+valeur est fournie. Ainsi avec l'exemple précédent, `arrondi` et
+`plafond` sont utilisés avec les paramètres, mais aussi avec les
+[contextes](/docs/mecanismes/#contexte) :
+
+```javascript
+rules['remboursement'].evaluate({ remboursement: 150.3 }); // 150
+rules['remboursement'].evaluate({ remboursement: 600 }); // 500
+```
+
 <Callout type="caution" title="Ordre d'application">
 
 Lorsque plusieurs mécanismes sont chaînés au même niveau d'indentation, ils sont appliqués dans un **ordre prédéfini** :
