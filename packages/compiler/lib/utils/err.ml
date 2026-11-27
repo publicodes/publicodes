@@ -110,7 +110,7 @@ let invalid_meta = (Code.Parsing_invalid_meta, "meta invalide")
 
 let invalid_rule_name = (Code.Parsing_invalid_rule_name, "nom de règle invalide")
 
-let invalid_symbol = (Code.Parsing_invalid_value, "symbole invalide")
+let invalid_literal = (Code.Parsing_invalid_value, "valeur litérale invalide")
 
 let type_invalid_type = (Code.Type_invalid_type, "type invalide détecté")
 

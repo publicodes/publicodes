@@ -1,0 +1,28 @@
+a:
+  type:
+    une possibilité:
+      - 10
+      - 20 €
+
+b:
+  type:
+    une possibilité:
+      - 11/01/2000
+      - 04/2024
+
+c:
+  type:
+    une possibilité:
+      - oui
+
+d:
+  type:
+    une possibilité:
+      - 'foo'
+      - 'bar'
+
+e:
+  type:
+    une possibilité:
+      - "foo"
+      - "bar"
