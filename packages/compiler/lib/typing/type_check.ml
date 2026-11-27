@@ -623,7 +623,26 @@ and check_chainable_mechanism
       in
       check_union_with_parent_typ ~ctx mark.typ
   | Type (typ, {Mark.pos}) ->
-      let type_def_typ = Ast.mk_typ ~pos typ in
+      let* type_def_typ =
+        match typ with
+        | TEnum values ->
+            let literals = List.map values ~f:Ast.literal_of_shared_typ in
+            let* _ =
+              let values =
+                List.map literals ~f:(fun (value, {pos}) ->
+                    Ast.mk_literal ~pos value )
+              in
+              let wip = Ast.mk_any ~pos in
+              Output.fold ~init:wip values ~f:(fun parent_typ value_typ ->
+                  let+ _ = check_union value_typ parent_typ in
+                  parent_typ )
+            in
+            let enum = Ast.mk_enum ~pos literals in
+            Output.return enum
+        | _ ->
+            let typ = Ast.mk_typ ~pos typ in
+            Output.return typ
+      in
       with_value_typ (fun ptyp ->
           let* _ = check_generalize type_def_typ ptyp ~grow:false in
           check_union type_def_typ mark.typ )

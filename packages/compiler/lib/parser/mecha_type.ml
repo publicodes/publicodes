@@ -4,29 +4,53 @@ open Utils
 open Output.Let_syntax
 open Shared.Typ
 open Yaml_parser
+open Parser_utils
 
-let parse_symbol ~pos yaml =
-  match yaml with
-  | `Scalar scalar ->
-      let pos = Mark.pos scalar in
-      let {value; style} = Mark.remove scalar in
-      if Poly.( = ) style `Single_quoted then
-        Output.return (Mark.mk_pos ~pos (LSymbol value))
-      else
-        let code, message = Err.invalid_symbol in
-        Output.fatal_error ~pos ~kind:`Syntax ~code message
+let parse_literal ~pos yaml =
+  let* scalar = get_scalar ~pos yaml in
+  let {value; style}, Mark.{pos} = scalar in
+  match style with
+  | `Plain -> (
+      let* expr, _ = Expr.parse_expression ~pos value in
+      let* constant =
+        match expr with
+        | Const const ->
+            Output.return const
+        | _ ->
+            let code, message = Err.invalid_literal in
+            let hints =
+              [ "Une valeur litérale est attendue ici. Manque-t-il des \
+                 parenthèses ?" ]
+            in
+            Output.fatal_error ~pos ~kind:`Syntax ~hints ~code message
+      in
+      match constant with
+      | Number (value, unit) ->
+          Output.return (Mark.mk_pos ~pos (LNumber (value, unit)))
+      | Bool value ->
+          Output.return (Mark.mk_pos ~pos (LBool value))
+      | Date (Day {day; year; month}) ->
+          Output.return (Mark.mk_pos ~pos (LDate (Day {day; year; month})))
+      | Date (Month {year; month}) ->
+          Output.return (Mark.mk_pos ~pos (LDate (Month {year; month})))
+      | _ ->
+          let code, message = Err.invalid_literal in
+          Output.fatal_error ~pos ~kind:`Syntax ~code message )
+  | `Single_quoted ->
+      Output.return (Mark.mk_pos ~pos (LSymbol value))
+  | `Double_quoted ->
+      Output.return (Mark.mk_pos ~pos (LString value))
   | _ ->
-      let code, message = Err.invalid_symbol in
+      let code, message = Err.invalid_literal in
       Output.fatal_error ~pos ~kind:`Syntax ~code message
 
 let parse_possibility ~pos (mapping : Yaml_parser.mapping) =
   Parser_utils.map_value ~pos mapping "une possibilité" ~f:(function
     | `A consts, Mark.{pos} ->
-        let* symbols =
-          (* FIXME: we should handle all the literals here, not just symbols. *)
-          List.map consts ~f:(parse_symbol ~pos) |> Output.all_keep_logs
+        let* literals =
+          List.map consts ~f:(parse_literal ~pos) |> Output.all_keep_logs
         in
-        Output.return (Shared_ast.Type (Mark.mk_pos ~pos (TEnum symbols)))
+        Output.return (Shared_ast.Type (Mark.mk_pos ~pos (TEnum literals)))
     | _ ->
         let code, message = Err.parsing_should_be_array in
         Output.fatal_error ~pos ~kind:`Syntax ~code message )
