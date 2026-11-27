@@ -1,0 +1,5 @@
+a:
+  type:
+    une possibilité:
+      - 10
+      - "test"
