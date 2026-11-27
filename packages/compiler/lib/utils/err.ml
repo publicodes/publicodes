@@ -54,6 +54,7 @@ module Code = struct
     | Type_missing_enums
     | Type_exponent_with_unit
     | Invalid_root_finding
+    | Parsing_empty_array
   [@@deriving equal, enum, show]
 
   let show = fun code -> Stdlib.Format.sprintf "E%03d" (to_enum code)
@@ -89,6 +90,8 @@ let expr_lex_invalid_expression =
 
 let parsing_should_be_array = (Code.Parsing_should_be_array, "tableau attendu")
 
+let parsing_empty_array = (Code.Parsing_empty_array, "tableau vide")
+
 let parsing_should_not_be_array =
   (Code.Parsing_should_be_array, "tableau impossible")
 
@@ -110,7 +113,7 @@ let invalid_meta = (Code.Parsing_invalid_meta, "meta invalide")
 
 let invalid_rule_name = (Code.Parsing_invalid_rule_name, "nom de règle invalide")
 
-let invalid_symbol = (Code.Parsing_invalid_value, "symbole invalide")
+let invalid_literal = (Code.Parsing_invalid_value, "litéral invalide")
 
 let type_invalid_type = (Code.Type_invalid_type, "type invalide détecté")
 
