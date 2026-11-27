@@ -1,8 +1,7 @@
 a:
-  valeur: 10
-  non applicable si: b
-  rend la branche applicable: oui
+  valeur: present
+  non applicable si: absent
+  rend la branche applicable:
   avec:
-    b: oui
-
-x: a
+    present: oui
+    absent: non
