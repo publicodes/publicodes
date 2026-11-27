@@ -273,7 +273,7 @@ let from_parsed_ast (ast : Parser.Ast.t) : resolved Output.t =
                 Shared_ast.
                   { reference= child.name
                   ; only_in= []
-                  ; except_in= []
+                  ; except_in= [rule.name]
                   ; exclusive= false } )
           else []
         in
