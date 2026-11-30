@@ -41,6 +41,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "30eb9111_36e40ef2",
+        "filename": "packages/compiler/lib/compiler.ml",
+        "patchSetId": 8
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3fc1278c_b6cb59be",
+      "range": {
+        "startLine": 16,
+        "startChar": 2,
+        "endLine": 18,
+        "endChar": 4
+      },
+      "revId": "8714040bfa9303f58f4633915d41b0d9345745f2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aa7217d0_b2e382d9",
@@ -54,6 +78,30 @@
       "writtenOn": "2026-11-27T16:09:31Z",
       "side": 1,
       "message": "On pourrait avoir une fonction helper du style `Shared_ast.mk_rule_def` pour éviter à devoir modifier ce code à chaque fois que la définition de `rule_def` change.",
+      "range": {
+        "startLine": 299,
+        "startChar": 9,
+        "endLine": 305,
+        "endChar": 35
+      },
+      "revId": "8714040bfa9303f58f4633915d41b0d9345745f2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9712fc5e_0cf43698",
+        "filename": "packages/compiler/lib/resolver/resolver.ml",
+        "patchSetId": 8
+      },
+      "lineNbr": 305,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "aa7217d0_b2e382d9",
       "range": {
         "startLine": 299,
         "startChar": 9,
@@ -87,6 +135,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1c8fdcea_b5a1362a",
+        "filename": "packages/compiler/lib/resolver/resolver.mli",
+        "patchSetId": 8
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5337907e_085a8d11",
+      "range": {
+        "startLine": 12,
+        "startChar": 4,
+        "endLine": 13,
+        "endChar": 18
+      },
+      "revId": "8714040bfa9303f58f4633915d41b0d9345745f2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4751fe8c_860597fd",
@@ -110,6 +182,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "15751034_f97447f7",
+        "filename": "packages/compiler/lib/shared/rule_name.ml",
+        "patchSetId": 8
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "`make_reserved` n’était jamais utilisé, et son nom n\u0027indique pas précisément a quoi elle pouvais servir. `as_reference` construit un nom de référence, pour nos méthodes proxy. `reserved_prefix` pourras être également utilisé pour d\u0027autre types de \"reserved\" a l\u0027avenir.",
+      "parentUuid": "4751fe8c_860597fd",
+      "range": {
+        "startLine": 108,
+        "startChar": 0,
+        "endLine": 108,
+        "endChar": 68
+      },
+      "revId": "8714040bfa9303f58f4633915d41b0d9345745f2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "12cb0e61_7b6d3140",
@@ -123,6 +219,30 @@
       "writtenOn": "2026-11-27T16:09:31Z",
       "side": 1,
       "message": "Je ne comprend pas trop l\u0027utilité de ces trois fonctions et pour moi le terme `reference` est ambiguë ici parce que l\u0027on pourrait croire que l\u0027on peut parler d\u0027une référence classique et non d\u0027un nom interne.",
+      "range": {
+        "startLine": 113,
+        "startChar": 0,
+        "endLine": 120,
+        "endChar": 56
+      },
+      "revId": "8714040bfa9303f58f4633915d41b0d9345745f2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4537cd5d_01e12789",
+        "filename": "packages/compiler/lib/shared/rule_name.mli",
+        "patchSetId": 8
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "Ca construit le nom d\u0027une règle réservée qui en référence une autre. Je rajoute le mot `reserved`.",
+      "parentUuid": "12cb0e61_7b6d3140",
       "range": {
         "startLine": 113,
         "startChar": 0,
@@ -158,6 +278,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6ba7d2a6_23e40476",
+        "filename": "packages/compiler/tests/crams/compile/json/example.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 1440,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "On préfixe toutes ces méthodes par un `_` pour éviter les clashs avec `NotDefined` etc. Et on escape les `_` en les triplants, mais ca par contre je sais pas pourquoi. On peux sans doute retirer ca?",
+      "parentUuid": "2ce5562e_5fdffb90",
+      "range": {
+        "startLine": 1440,
+        "startChar": 11,
+        "endLine": 1440,
+        "endChar": 19
+      },
+      "revId": "8714040bfa9303f58f4633915d41b0d9345745f2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f2ab131f_3dc30e0f",
         "filename": "packages/compiler/tests/runtimes/JS/src/mecanismes/applicabilité-espace-nom.test.ts",
         "patchSetId": 8
@@ -169,6 +313,30 @@
       "writtenOn": "2026-11-27T16:09:31Z",
       "side": 1,
       "message": "Il y a une raison particulière pour ne pas simplement faire `expect(subject.value).toEqual(p.NotApplicable)` ?\n\nJe serai pour utiliser systématiquement `toEqual` aussi pour éviter de mauvaises surprises.",
+      "range": {
+        "startLine": 44,
+        "startChar": 0,
+        "endLine": 44,
+        "endChar": 53
+      },
+      "revId": "8714040bfa9303f58f4633915d41b0d9345745f2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d9f5308_3679da7d",
+        "filename": "packages/compiler/tests/runtimes/JS/src/mecanismes/applicabilité-espace-nom.test.ts",
+        "patchSetId": 8
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "L\u0027utilisateurice doit utiliser `isNotApplicable(` pour savoir ca non? alors c\u0027est ca qu\u0027on veux tester. On est pas censé savoir qu\u0027on dois comparer ca avec `NotApplicable`. D\u0027ailleurs je ne sais même pas pourquoi on expose `NotApplicable` et `NotDefined` dans notre API. En plus comme on utilise `Symbol` en JS, je pense que ca devrais rester strictement internal.",
+      "parentUuid": "f2ab131f_3dc30e0f",
       "range": {
         "startLine": 44,
         "startChar": 0,
