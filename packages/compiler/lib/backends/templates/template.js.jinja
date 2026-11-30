@@ -24,7 +24,6 @@
 
 {%- macro fmt_identifier (name) -%}
 	{{ printf("%s", name)
-		| replace("_", "___")
 		| replace(" ", "_")
 		| replace("\\.", "·")
 		| replace("'", "ʹ")
