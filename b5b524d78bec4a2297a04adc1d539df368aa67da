@@ -41,6 +41,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "191a5018_233ed516",
+        "filename": "packages/compiler/lib/eval_tree/transform_value.ml",
+        "patchSetId": 6
+      },
+      "lineNbr": 424,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "01e71ef0_ce9985cf",
+      "range": {
+        "startLine": 424,
+        "startChar": 4,
+        "endLine": 424,
+        "endChar": 24
+      },
+      "revId": "b5b524d78bec4a2297a04adc1d539df368aa67da",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ccb2e5be_1bf911f8",
@@ -54,6 +78,30 @@
       "writtenOn": "2026-11-27T15:50:56Z",
       "side": 1,
       "message": "Il faudrait documenter à quoi fait référence `is_root` ici",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 15
+      },
+      "revId": "b5b524d78bec4a2297a04adc1d539df368aa67da",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "30f4d388_bb83bf7e",
+        "filename": "packages/compiler/lib/eval_tree/transform_value.mli",
+        "patchSetId": 6
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ccb2e5be_1bf911f8",
       "range": {
         "startLine": 1,
         "startChar": 0,
@@ -87,6 +135,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "218de4b9_7b1a69fd",
+        "filename": "packages/compiler/runtimes/runtime.js",
+        "patchSetId": 6
+      },
+      "lineNbr": 696,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "we drop this the next commit, but fair",
+      "parentUuid": "52072eaf_a9fcc870",
+      "range": {
+        "startLine": 687,
+        "startChar": 1,
+        "endLine": 696,
+        "endChar": 23
+      },
+      "revId": "b5b524d78bec4a2297a04adc1d539df368aa67da",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4ccc43d7_9501c057",
@@ -100,6 +172,30 @@
       "writtenOn": "2026-11-27T15:50:56Z",
       "side": 1,
       "message": "\"l\u0027arrondi doit s\u0027appliquer sur la valeur du contexte\".",
+      "range": {
+        "startLine": 171,
+        "startChar": 7,
+        "endLine": 171,
+        "endChar": 25
+      },
+      "revId": "b5b524d78bec4a2297a04adc1d539df368aa67da",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2acf28f1_e53dda66",
+        "filename": "packages/compiler/tests/runtimes/JS/src/mecanismes/arrondi.test.ts",
+        "patchSetId": 6
+      },
+      "lineNbr": 171,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-11-30T09:48:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4ccc43d7_9501c057",
       "range": {
         "startLine": 171,
         "startChar": 7,
