@@ -3,31 +3,23 @@ open Utils
 open Utils.Output
 open Shared
 module Any = Utils.Uid.Make ()
-open UnionFind
 
-type naked_t = Concrete of Units.t | Variable of Any.t | Inv of t | Elem of t
+type naked_t = Concrete of Units.t | Variable of Any.t | Inv of t
 
-and t = naked_t elem list
+and t = naked_t UnionFind.elem list
 
 type normalized_t =
   { concrete: Units.t (* Only Concrete when normalized *)
-  ; elem: naked_t elem list (* Only any when normalized *)
-  ; inv: naked_t elem list (* Only any when normalized *) }
+  ; elem: naked_t UnionFind.elem list (* Only any when normalized *)
+  ; inv: naked_t UnionFind.elem list (* Only any when normalized *) }
 
-let is_concrete = function {elem= []; inv= []; _} -> true | _ -> false
-
-let concrete (unit : Units.t) = [make (Concrete unit)]
+let concrete (unit : Units.t) = [UnionFind.make (Concrete unit)]
 
 let rec normalize (list : t) =
   let normalized =
     List.fold list
       ~f:(fun acc elem ->
         match UnionFind.get elem with
-        | Elem elem ->
-            let {concrete; elem; inv} = normalize elem in
-            { concrete= Units.mul concrete acc.concrete
-            ; elem= elem @ acc.elem
-            ; inv= inv @ acc.inv }
         | Inv inv ->
             let {concrete; elem; inv} = normalize inv in
             { concrete= Units.mul (Units.inv concrete) acc.concrete
@@ -66,7 +58,9 @@ let divide (t1 : t) (t2 : t) : t =
   let t2 = UnionFind.make (Inv t2) in
   t2 :: t1
 
-let any () = [make (Variable (Any.mk ()))]
+let any () = [UnionFind.make (Variable (Any.mk ()))]
+
+let none = []
 
 let unify ~pos1 ~pos2 (u1 : t) (u2 : t) =
   let n1 = normalize u1 in
@@ -155,3 +149,5 @@ let compare (u1 : t) (u2 : t) = String.compare (to_string u1) (to_string u2)
 let is_any (u : t) =
   List.exists u ~f:(fun elem ->
       match UnionFind.get elem with Variable _ -> true | _ -> false )
+
+let is_none (u : t) = List.is_empty u
