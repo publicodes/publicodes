@@ -13,7 +13,10 @@ let with_no_pos = List.map ~f:(Mark.mk_pos ~pos:Pos.dummy)
 
 let rule str_list = p @@ Ref str_list
 
-let parse tokens = tokens |> with_no_pos |> Parser.parse |> to_exn
+let parse tokens =
+  let naked_tokens = with_no_pos tokens in
+  let ast = Parser.parse naked_tokens in
+  to_exn ast
 
 let%test_unit "Parse 12 + 4.5 / 3" =
   [%test_eq: (string list, Mark.pos_mark) SA.expr]
@@ -146,3 +149,97 @@ let%test_unit "Parse 5 // 3 + 5 /% 3" =
                  ( pop Mod
                  , p @@ Const (Number (5., None))
                  , p @@ Const (Number (3., None)) ) ) ) ) )
+
+let%test_unit "Precedence of binary operators" =
+  [%test_eq: (string list, Mark.pos_mark) SA.expr]
+    (parse
+       [NUMBER (10., None); ADD; NUMBER (10., None); MUL; NUMBER (2., None)] )
+    (p
+       (Binary_op
+          ( pop Add
+          , p @@ Const (Number (10., None))
+          , p
+              (Binary_op
+                 ( pop Mul
+                 , p @@ Const (Number (10., None))
+                 , p @@ Const (Number (2., None)) ) ) ) ) ) ;
+  [%test_eq: (string list, Mark.pos_mark) SA.expr]
+    (parse
+       [NUMBER (10., None); DIV; NUMBER (10., None); SUB; NUMBER (2., None)] )
+    (p
+       (Binary_op
+          ( pop Sub
+          , p
+              (Binary_op
+                 ( pop Div
+                 , p @@ Const (Number (10., None))
+                 , p @@ Const (Number (10., None)) ) )
+          , p @@ Const (Number (2., None)) ) ) ) ;
+  [%test_eq: (string list, Mark.pos_mark) SA.expr]
+    (parse
+       [NUMBER (10., None); DIV; NUMBER (10., None); DIV; NUMBER (2., None)] )
+    (p
+       (Binary_op
+          ( pop Div
+          , p
+              (Binary_op
+                 ( pop Div
+                 , p @@ Const (Number (10., None))
+                 , p @@ Const (Number (10., None)) ) )
+          , p @@ Const (Number (2., None)) ) ) )
+
+let%test_unit "Left associativity of subtraction" =
+  [%test_eq: (string list, Mark.pos_mark) SA.expr]
+    (parse
+       [ NUMBER (10., None)
+       ; SUB
+       ; NUMBER (3., None)
+       ; SUB
+       ; NUMBER (2., None) ] )
+    (p
+       (Binary_op
+          ( pop Sub
+          , p
+              (Binary_op
+                 ( pop Sub
+                 , p @@ Const (Number (10., None))
+                 , p @@ Const (Number (3., None)) ) )
+          , p @@ Const (Number (2., None)) ) ) )
+
+let%test_unit "Left associativity of mixed multiplicative operators" =
+  [%test_eq: (string list, Mark.pos_mark) SA.expr]
+    (parse
+       [ NUMBER (20., None)
+       ; DIV
+       ; NUMBER (2., None)
+       ; MUL
+       ; NUMBER (3., None) ] )
+    (p
+       (Binary_op
+          ( pop Mul
+          , p
+              (Binary_op
+                 ( pop Div
+                 , p @@ Const (Number (20., None))
+                 , p @@ Const (Number (2., None)) ) )
+          , p @@ Const (Number (3., None)) ) ) )
+
+let%test_unit "Parentheses override subtraction associativity" =
+  [%test_eq: (string list, Mark.pos_mark) SA.expr]
+    (parse
+       [ NUMBER (10., None)
+       ; SUB
+       ; LPAREN
+       ; NUMBER (3., None)
+       ; SUB
+       ; NUMBER (2., None)
+       ; RPAREN ] )
+    (p
+       (Binary_op
+          ( pop Sub
+          , p @@ Const (Number (10., None))
+          , p
+              (Binary_op
+                 ( pop Sub
+                 , p @@ Const (Number (3., None))
+                 , p @@ Const (Number (2., None)) ) ) ) ) )
