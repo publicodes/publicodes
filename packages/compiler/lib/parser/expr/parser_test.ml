@@ -191,11 +191,7 @@ let%test_unit "Precedence of binary operators" =
 let%test_unit "Left associativity of subtraction" =
   [%test_eq: (string list, Mark.pos_mark) SA.expr]
     (parse
-       [ NUMBER (10., None)
-       ; SUB
-       ; NUMBER (3., None)
-       ; SUB
-       ; NUMBER (2., None) ] )
+       [NUMBER (10., None); SUB; NUMBER (3., None); SUB; NUMBER (2., None)] )
     (p
        (Binary_op
           ( pop Sub
@@ -209,11 +205,7 @@ let%test_unit "Left associativity of subtraction" =
 let%test_unit "Left associativity of mixed multiplicative operators" =
   [%test_eq: (string list, Mark.pos_mark) SA.expr]
     (parse
-       [ NUMBER (20., None)
-       ; DIV
-       ; NUMBER (2., None)
-       ; MUL
-       ; NUMBER (3., None) ] )
+       [NUMBER (20., None); DIV; NUMBER (2., None); MUL; NUMBER (3., None)] )
     (p
        (Binary_op
           ( pop Mul
