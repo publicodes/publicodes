@@ -260,7 +260,8 @@ let mk_number ~(unit : Units.t option) ~pos =
   in
   mk_typed ~pos (KNumber unit) General
 
-let mk_number_without_unit ~pos = mk_typed ~pos (KNumber []) General
+let mk_number_without_unit ~pos =
+  mk_typed ~pos (KNumber Number_unit.none) General
 
 let mk_enum_precision values =
   let values =
@@ -385,7 +386,8 @@ let is_bool = function Typed (KBool, _) -> true | _ -> false
 let is_typ_number_with_unit typ =
   let t, _ = UnionFind.get typ in
   match t with
-  | Typed (KNumber u, _) when not (Number_unit.is_any u) ->
+  | Typed (KNumber u, _) when not (Number_unit.is_any u || Number_unit.is_none u)
+    ->
       true
   | _ ->
       false
@@ -394,4 +396,4 @@ let literal_to_general typ =
   let t, _ = UnionFind.get typ in
   match t with Typed (k, Literal _) -> Typed (k, General) | _ -> t
 
-let number_without_unit = Typed (KNumber [], General)
+let number_without_unit = Typed (KNumber Number_unit.none, General)
