@@ -1,3 +1,30 @@
+Inline division with unit inference :
+
+  $ publicodes compile --default-to-public -o - inline-division | ../../scripts/get_rule_types.awk
+  'a':
+    value: number
+    type: "number",
+    unit: "aucune",
+  'b':
+    value: number
+    type: "number",
+    unit: "aucune",
+  'c':
+    value: number
+    type: "number",
+    unit: "aucune",
+  'd':
+    value: number
+    type: "number",
+    unit: "kWh",
+  'e':
+    value: number
+    type: "number",
+    unit: "kWh",
+  'f':
+    value: number
+    type: "number",
+    unit: "t.km/camion",
 
 Simple multiplication without unit :
   $ publicodes compile -o - -t debug_eval_tree simple-multiplication-without-unit

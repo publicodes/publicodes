@@ -15,3 +15,8 @@ Simple base type (bool, number, date) :
     if is_not_defined ctx_value
     then 5. /% 3.
     else ctx_value
+  
+  multiple-inline-division:
+    if is_not_defined ctx_value
+    then (10. / 2.) / 2.
+    else ctx_value

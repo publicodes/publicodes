@@ -1,3 +1,4 @@
+multiple-inline-division: 10 / 2 / 2
 division: 5 // 3
 modulo: 5 /% 3
 both: 5 // 3 + 5 /% 3
