@@ -3,7 +3,6 @@ open Yaml_parser
 open Utils
 open Utils.Output.Let_syntax
 open Parser_utils
-open Expr
 
 (* Parse a value (mechanisms or scalar) *)
 
@@ -39,7 +38,7 @@ let rec parse_value ?(error_if_undefined = true) ?(is_root = false) ~pos
           (Mark.mk_pos ~pos
              {value= Mark.mk_pos ~pos Not_defined; chainable_mechanisms= []} )
     | _ ->
-        let* expr = parse_expression ~pos:value_pos value in
+        let* expr = Expr.parse ~pos:value_pos value in
         Output.return
           (Mark.mk_pos ~pos:value_pos
              { value= Mark.mk_pos ~pos:value_pos (Expr expr)

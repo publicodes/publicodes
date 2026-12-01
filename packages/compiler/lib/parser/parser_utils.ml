@@ -57,7 +57,7 @@ let remove_double (mapping : mapping) : mapping Output.t =
 let parse_ref s =
   let value = get_value s in
   let pos = Mark.pos s in
-  let expr = Expr.parse_expression ~pos value in
+  let expr = Expr.parse ~pos value in
   match expr with
   | Some expr, _ -> (
     match Mark.remove expr with

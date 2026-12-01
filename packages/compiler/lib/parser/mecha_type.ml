@@ -75,7 +75,7 @@ let parse_units ~pos ~parse:_ value =
         (Shared_ast.Type (Mark.mk_pos ~pos (TNumber (Some Shared.Units.empty))))
   | _ -> (
       (* We create a fake number to parse the unit the same way we parse them in expression *)
-      let units = Expr.parse_expression ~pos ("0 " ^ value) |> Output.result in
+      let units = Expr.parse ~pos ("0 " ^ value) |> Output.result in
       match units with
       | Some expr -> (
         match Mark.remove expr with
