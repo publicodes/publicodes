@@ -41,7 +41,7 @@ Ok :
       b = 10.
     } in
     if is_not_defined ctx_value
-    then @b + (@c + (@d + 10.))
+    then ((@b + @c) + @d) + 10.
     else ctx_value
   
   b:

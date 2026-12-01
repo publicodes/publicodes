@@ -83,60 +83,71 @@ and parse_comparison tokens ctx =
 (* Handle addition and subtraction *)
 and parse_additive tokens ctx =
   let left, tokens = parse_multiplicative tokens ctx in
-  let left_pos = Mark.pos left in
-  match tokens with
-  | (ADD, Mark.{pos}) :: rest ->
-      let right, rest = parse_additive rest (token_at ~pos ADD) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Add, left, right))
-      , rest )
-  | (SUB, {pos}) :: rest ->
-      let right, rest = parse_additive rest (token_at ~pos SUB) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Sub, left, right))
-      , rest )
-  | _ ->
-      (left, tokens)
+  let rec loop left tokens =
+    let left_pos = Mark.pos left in
+    match tokens with
+    | (ADD, Mark.{pos}) :: rest ->
+        let right, rest = parse_multiplicative rest (token_at ~pos ADD) in
+        let right_pos = Mark.pos right in
+        let pos = Pos.merge left_pos right_pos in
+        let left =
+          mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Add, left, right))
+        in
+        loop left rest
+    | (SUB, {pos}) :: rest ->
+        let right, rest = parse_multiplicative rest (token_at ~pos SUB) in
+        let right_pos = Mark.pos right in
+        let pos = Pos.merge left_pos right_pos in
+        let left =
+          mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Sub, left, right))
+        in
+        loop left rest
+    | _ ->
+        (left, tokens)
+  in
+  loop left tokens
 
 (* Handle multiplication and division *)
 and parse_multiplicative tokens ctx :
     ('a, Mark.pos_mark) Shared_ast.expr * Tokens.t Mark.pos list =
   let left, tokens = parse_power tokens ctx in
-  let left_pos = Mark.pos left in
-  match tokens with
-  | (MUL, Mark.{pos}) :: rest ->
-      let right, rest = parse_multiplicative rest (token_at ~pos MUL) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      let ast =
-        mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Mul, left, right))
-      in
-      (ast, rest)
-  | ((DIV as kind), {pos}) :: rest
-  | ((FLOORDIV as kind), {pos}) :: rest
-  | ((MOD as kind), {pos}) :: rest ->
-      let right, rest = parse_multiplicative rest (token_at ~pos kind) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      let binop : Shared_ast.binary_op =
-        match kind with
-        | DIV ->
-            Div
-        | FLOORDIV ->
-            FloorDiv
-        | MOD ->
-            Mod
-        | _ ->
-            failwith "unreachable"
-      in
-      let ast =
-        mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos binop, left, right))
-      in
-      (ast, rest)
-  | _ ->
-      (left, tokens)
+  let rec loop left tokens =
+    let left_pos = Mark.pos left in
+    match tokens with
+    | (MUL, Mark.{pos}) :: rest ->
+        let right, rest = parse_power rest (token_at ~pos MUL) in
+        let right_pos = Mark.pos right in
+        let pos = Pos.merge left_pos right_pos in
+        let left =
+          mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Mul, left, right))
+        in
+        loop left rest
+    | ((DIV as kind), {pos}) :: rest
+    | ((FLOORDIV as kind), {pos}) :: rest
+    | ((MOD as kind), {pos}) :: rest ->
+        let right, rest = parse_power rest (token_at ~pos kind) in
+        let right_pos = Mark.pos right in
+        let pos = Pos.merge left_pos right_pos in
+        let binop : Shared_ast.binary_op =
+          match kind with
+          | DIV ->
+              Div
+          | FLOORDIV ->
+              FloorDiv
+          | MOD ->
+              Mod
+          | _ ->
+              failwith "unreachable"
+        in
+        let left =
+          mk_expr ~pos
+            Shared_ast.(Binary_op (Mark.mk_pos ~pos binop, left, right))
+        in
+        loop left rest
+    | _ ->
+        (left, tokens)
+  in
+  loop left tokens
 
 (* Handle exponentiation *)
 and parse_power tokens ctx :

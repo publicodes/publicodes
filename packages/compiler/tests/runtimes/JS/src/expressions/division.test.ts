@@ -41,6 +41,13 @@ division:
 		)
 	})
 
+	it('précédence division', async () => {
+		const rules = await yaml`
+sans paranthèses: 100 / 2 / 2
+`
+		expect(rules['sans paranthèses'].evaluate().value).toEqual(25)
+	})
+
 	it('division et modulo', async () => {
 		const engine = await yaml`
 
