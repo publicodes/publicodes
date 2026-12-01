@@ -201,3 +201,31 @@ Infer composed `unit` with contexte :
        │                               ˘˘˘˘˘˘ unité: €
   
   [123]
+
+Infer unit from divisions:
+
+  $ publicodes compile ./divisions/ --default-to-public -o - | ../../scripts/get_rule_types.awk
+  'a':
+    value: number
+    type: "number",
+    unit: "aucune",
+  'b':
+    value: number
+    type: "number",
+    unit: "aucune",
+  'c':
+    value: number
+    type: "number",
+    unit: "aucune",
+  'd':
+    value: number
+    type: "number",
+    unit: "kWh/m^2",
+  'e':
+    value: number
+    type: "number",
+    unit: "kWh/m^2",
+  'f':
+    value: number
+    type: "number",
+    unit: "km.t/camion",

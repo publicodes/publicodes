@@ -32,7 +32,7 @@ over siblings:
   $ publicodes compile ./ok/relative-references -t debug_eval_tree -o -
   a:
     if is_not_defined ctx_value
-    then @a . b + (@a . c + @d)
+    then (@a . b + @a . c) + @d
     else ctx_value
   
   a . b:

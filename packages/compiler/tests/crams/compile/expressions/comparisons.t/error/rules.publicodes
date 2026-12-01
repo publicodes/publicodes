@@ -1,0 +1,14 @@
+simple:
+  avec:
+    greater than: 10 > 5
+    less than: 10 < 5
+    greater than or equal: 10 >= 5
+    less than or equal: 10 <= 5
+
+associativity:
+  avec:
+    greater than: 10 > 5 > 2
+    less than: 10 < 5 < 2
+    greater than or equal: 10 >= 5 >= 2
+    less than or equal: 10 <= 5 <= 2
+    mixed: 10 > 5 < 2 >= 1 <= 0

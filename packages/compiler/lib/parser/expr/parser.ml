@@ -2,7 +2,7 @@ open Utils
 open Base
 open Tokens
 open Utils.Output
-module Shared_ast = Shared.Shared_ast
+open Shared
 
 exception SyntaxError of Log.t
 
@@ -12,6 +12,23 @@ let raise_syntax_error ~pos ~code message =
 let token_at ~pos t = Mark.mk_pos ~pos (Some t)
 
 let mk_expr ~pos expr = Mark.mk_pos ~pos expr
+
+let parse_left_associative ~parse_operand ~operator tokens ctx =
+  let rec loop left tokens =
+    match operator tokens with
+    | None ->
+        (left, tokens)
+    | Some (token, op, Mark.{pos}, rest) ->
+        let right, rest = parse_operand rest (token_at ~pos token) in
+        let expr_pos = Pos.merge (Mark.pos left) (Mark.pos right) in
+        let left =
+          mk_expr ~pos:expr_pos
+            Shared_ast.(Binary_op (Mark.mk_pos ~pos:expr_pos op, left, right))
+        in
+        loop left rest
+  in
+  let left, tokens = parse_operand tokens ctx in
+  loop left tokens
 
 let rec parse (expression : Tokens.t Mark.pos list) =
   try
@@ -33,110 +50,60 @@ and parse_expression tokens ctx = parse_equality tokens ctx
 (* Handle equality operators (= and !=) *)
 and parse_equality tokens ctx :
     (_, Mark.pos_mark) Shared_ast.expr * Tokens.t Mark.pos list =
-  let left, tokens = parse_comparison tokens ctx in
-  match tokens with
-  | (EQ, Mark.{pos}) :: rest ->
-      let right, rest = parse_equality rest (token_at ~pos EQ) in
-      let pos = Pos.merge pos (Mark.pos right) in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Eq, left, right))
-      , rest )
-  | (NEQ, {pos}) :: rest ->
-      let right, rest = parse_equality rest (token_at ~pos NEQ) in
-      let pos = Pos.merge pos (Mark.pos right) in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos NotEq, left, right))
-      , rest )
-  | _ ->
-      (left, tokens)
+  parse_left_associative tokens ctx ~parse_operand:parse_comparison
+    ~operator:(fun tokens ->
+      match tokens with
+      | (EQ, mark) :: rest ->
+          Some (EQ, Shared_ast.Eq, mark, rest)
+      | (NEQ, mark) :: rest ->
+          Some (NEQ, Shared_ast.NotEq, mark, rest)
+      | _ ->
+          None )
 
 (* Handle comparison operators (>, <, >=, <=) *)
 and parse_comparison tokens ctx =
-  let left, tokens = parse_additive tokens ctx in
-  let left_pos = Mark.pos left in
-  match tokens with
-  | (GT, Mark.{pos}) :: rest ->
-      let right, rest = parse_additive rest (token_at ~pos GT) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Gt, left, right))
-      , rest )
-  | (LT, {pos}) :: rest ->
-      let right, rest = parse_additive rest (token_at ~pos LT) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Lt, left, right))
-      , rest )
-  | (GTE, {pos}) :: rest ->
-      let right, rest = parse_additive rest (token_at ~pos GTE) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos GtEq, left, right))
-      , rest )
-  | (LTE, {pos}) :: rest ->
-      let right, rest = parse_additive rest (token_at ~pos LTE) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge pos right_pos in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos LtEq, left, right))
-      , rest )
-  | _ ->
-      (left, tokens)
+  parse_left_associative tokens ctx ~parse_operand:parse_additive
+    ~operator:(fun tokens ->
+      match tokens with
+      | (GT, mark) :: rest ->
+          Some (GT, Shared_ast.Gt, mark, rest)
+      | (LT, mark) :: rest ->
+          Some (LT, Shared_ast.Lt, mark, rest)
+      | (GTE, mark) :: rest ->
+          Some (GTE, Shared_ast.GtEq, mark, rest)
+      | (LTE, mark) :: rest ->
+          Some (LTE, Shared_ast.LtEq, mark, rest)
+      | _ ->
+          None )
 
 (* Handle addition and subtraction *)
 and parse_additive tokens ctx =
-  let left, tokens = parse_multiplicative tokens ctx in
-  let left_pos = Mark.pos left in
-  match tokens with
-  | (ADD, Mark.{pos}) :: rest ->
-      let right, rest = parse_additive rest (token_at ~pos ADD) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Add, left, right))
-      , rest )
-  | (SUB, {pos}) :: rest ->
-      let right, rest = parse_additive rest (token_at ~pos SUB) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      ( mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Sub, left, right))
-      , rest )
-  | _ ->
-      (left, tokens)
+  parse_left_associative tokens ctx ~parse_operand:parse_multiplicative
+    ~operator:(fun tokens ->
+      match tokens with
+      | (ADD, mark) :: rest ->
+          Some (ADD, Shared_ast.Add, mark, rest)
+      | (SUB, mark) :: rest ->
+          Some (SUB, Shared_ast.Sub, mark, rest)
+      | _ ->
+          None )
 
 (* Handle multiplication and division *)
 and parse_multiplicative tokens ctx :
     ('a, Mark.pos_mark) Shared_ast.expr * Tokens.t Mark.pos list =
-  let left, tokens = parse_power tokens ctx in
-  let left_pos = Mark.pos left in
-  match tokens with
-  | (MUL, Mark.{pos}) :: rest ->
-      let right, rest = parse_multiplicative rest (token_at ~pos MUL) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      let ast =
-        mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos Mul, left, right))
-      in
-      (ast, rest)
-  | ((DIV as kind), {pos}) :: rest
-  | ((FLOORDIV as kind), {pos}) :: rest
-  | ((MOD as kind), {pos}) :: rest ->
-      let right, rest = parse_multiplicative rest (token_at ~pos kind) in
-      let right_pos = Mark.pos right in
-      let pos = Pos.merge left_pos right_pos in
-      let binop : Shared_ast.binary_op =
-        match kind with
-        | DIV ->
-            Div
-        | FLOORDIV ->
-            FloorDiv
-        | MOD ->
-            Mod
-        | _ ->
-            failwith "unreachable"
-      in
-      let ast =
-        mk_expr ~pos Shared_ast.(Binary_op (Mark.mk_pos ~pos binop, left, right))
-      in
-      (ast, rest)
-  | _ ->
-      (left, tokens)
+  parse_left_associative tokens ctx ~parse_operand:parse_power
+    ~operator:(fun tokens ->
+      match tokens with
+      | (MUL, mark) :: rest ->
+          Some (MUL, Shared_ast.Mul, mark, rest)
+      | (DIV, mark) :: rest ->
+          Some (DIV, Shared_ast.Div, mark, rest)
+      | (FLOORDIV, mark) :: rest ->
+          Some (FLOORDIV, Shared_ast.FloorDiv, mark, rest)
+      | (MOD, mark) :: rest ->
+          Some (MOD, Shared_ast.Mod, mark, rest)
+      | _ ->
+          None )
 
 (* Handle exponentiation *)
 and parse_power tokens ctx :

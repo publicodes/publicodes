@@ -1,6 +1,6 @@
 Simple base type (bool, number, date) :
 
-  $ publicodes compile base  -t debug_eval_tree -o -
+  $ publicodes compile ./base/ -t debug_eval_tree -o -
   both:
     if is_not_defined ctx_value
     then (5. // 3.) + (5. /% 3.)
