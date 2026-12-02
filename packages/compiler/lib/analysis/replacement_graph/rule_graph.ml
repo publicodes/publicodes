@@ -10,6 +10,8 @@ module Rule_vertex = struct
   type t = Rule_name.t [@@deriving equal, compare]
 
   let hash = Hashtbl.hash
+
+  let to_string (rule : t) = Rule_name.to_string rule
 end
 
 (** Module for edges between rules in the replacement graph *)
@@ -34,6 +36,32 @@ module G =
 include G
 module Oper = Graph.Oper.I (G)
 module Traverse = Graph.Traverse.Dfs (G)
+
+module Dot = Graph.Graphviz.Dot (struct
+  include G
+
+  let edge_attributes _ = []
+
+  let default_edge_attributes _ = []
+
+  let get_subgraph _ = None
+
+  let vertex_attributes (v : Rule_vertex.t) =
+    let label = Rule_vertex.to_string v in
+    [`Label label; `Shape `Ellipse]
+
+  let default_vertex_attributes _ = []
+
+  let graph_attributes _ = []
+
+  let vertex_name (rule : Rule_vertex.t) =
+    let rule_str = Rule_name.to_string rule in
+    "\"" ^ rule_str ^ "\""
+end)
+
+let output_dot ?(file_path = "./rule_graph.dot") graph =
+  let oc = Stdlib.open_out file_path in
+  Dot.output_graph oc graph ; Stdlib.close_out oc
 
 let mk
     ~(get_replacement_rules :
