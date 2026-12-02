@@ -41,3 +41,7 @@ val mk :
 
 val is_replacement_eligible :
   rule:Rule_name.t -> Rule_vertex.t * Replacement_edge.t -> bool
+
+val output_dot : ?file_path:string -> t -> unit
+(** [output_dot ~file_path graph] outputs the given dependency [graph] to a DOT
+    file at the specified [file_path], which can be used for debugging. *)
