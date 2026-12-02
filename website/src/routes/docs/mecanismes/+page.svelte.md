@@ -91,13 +91,13 @@ lodeom applicable:
   est applicable: exonérations . lodeom
 ```
 
-## `applicabilité étendue`
+## `rend la branche applicable`
 
 Propage la non-applicabilité aux rêgles enfant de cet espace de nom.
 
 ```publicodes title="Exemple"
 exonérations:
-  applicabilité étendue: oui
+  rend la branche applicable: oui
   valeur: oui
 
 exonérations . lodeom: oui

@@ -205,12 +205,12 @@ c: a . b
 ### Désactivation de branche
 
 Il est possible de désactiver l'ensemble des règles définies dans un
-espace de nom, en l'indiquant avec `applicabilité étendue`:
+espace de nom, en l'indiquant avec `rend la branche applicable`:
 
 ```publicodes
 CDD:
   valeur: non
-  applicabilité étendue: oui
+  rend la branche applicable: oui
 CDD . indemnité de précarité: 1500€ # non applicable
 
 indemnités:
@@ -224,7 +224,7 @@ région: '"Centre"'
 
 aides occitanie:
   applicable si: région = 'Occitanie'
-  applicabilité étendue: oui
+  rend la branche applicable: oui
 aides occitanie . subvention vélo : 500 €
 ```
 
