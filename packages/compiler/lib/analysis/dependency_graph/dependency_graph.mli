@@ -1,8 +1,8 @@
 open Shared
-module Rule_graph = Rule_graph
-module Rule_context = Rule_context
 
-type t = Rule_graph.t
+include module type of Rule_graph
+
+module Rule_context = Rule_context
 
 val mk_and_checks :
      Shared_ast.resolved

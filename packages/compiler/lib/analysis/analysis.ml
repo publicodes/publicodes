@@ -8,7 +8,7 @@ type t =
   { replacement_graph: Replacement_graph.t
   ; make_not_applicable_graph: Replacement_graph.t
   ; make_applicable_graph: Replacement_graph.t
-  ; dependency_graph: Dependency_graph.t }
+  ; parameters: Parameters.t }
 
 let mk_and_checks resolved_ast =
   let* {replacement_graph; make_not_applicable_graph; make_applicable_graph} =
@@ -18,10 +18,11 @@ let mk_and_checks resolved_ast =
     Dependency_graph.mk_and_checks resolved_ast ~replacement_graph
       ~make_not_applicable_graph
   in
+  let parameters = Parameters.mk resolved_ast dependency_graph in
   Output.return
     { replacement_graph
     ; make_not_applicable_graph
     ; make_applicable_graph
-    ; dependency_graph }
+    ; parameters }
 
 let extract_outputs = Extract_outputs.extract_outputs
