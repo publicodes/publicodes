@@ -264,6 +264,11 @@ let get_applicable_on_namespace_opt rule_def =
     rule_def.meta
 *)
 
+let get_context_opt value =
+  List.find_map
+    ~f:(function Context this, _ -> Some this | _ -> None)
+    value.chainable_mechanisms
+
 let children (ast : resolved) parent_name =
   (* TODO: optimize list matching *)
   List.filter ast ~f:(fun {name; _} ->
