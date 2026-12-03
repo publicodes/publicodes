@@ -54,18 +54,21 @@ Should correctly transform `non applicable si` mechanism:
       else ctx_value
     else not_applicable
 
-Should correctly detect namespace cycle:
-
-  $ publicodes compile ./namespace_cycle -t debug_eval_tree -o -
+No cycle with "rend la branche applicable":
+  $ publicodes compile ./namespace_cycle/ -t debug_eval_tree -o -
+  a:
+    if (is_not_defined @a . absent) || ((@a . absent = false) || (@a . absent = not_applicable))
+    then if is_not_defined ctx_value
+      then @a . present
+      else ctx_value
+    else not_applicable
   
-  E027 cycle de dépendance détecté [cycle warning]
-       ╒══  ./namespace_cycle/rules.publicodes:3:22 ══
-     2 │   valeur: 10
-     3 │   non applicable si: b
-       │                      ˘ règle 'a . b' référencée ici
-       ╒══  ./namespace_cycle/rules.publicodes:4:3 ══
-     3 │   non applicable si: b
-     4 │   rend la branche applicable: oui
-       │   ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ règle 'a' référencée de nouveau
+  a . absent:
+    if is_not_defined ctx_value
+    then false
+    else ctx_value
   
-  [123]
+  a . present:
+    if is_not_defined ctx_value
+    then true
+    else ctx_value
