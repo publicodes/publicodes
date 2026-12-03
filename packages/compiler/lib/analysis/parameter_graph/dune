@@ -1,0 +1,7 @@
+(library
+ (name parameter_graph)
+ (public_name publicodes.analysis.parameter_graph)
+ (libraries dependency_graph utils shared base ocamlgraph)
+ (modules :standard)
+ (preprocess
+  (pps ppx_inline_test ppx_deriving.show ppx_compare sedlex.ppx ppx_assert)))
