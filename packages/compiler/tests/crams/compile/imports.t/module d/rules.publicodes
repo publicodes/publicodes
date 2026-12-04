@@ -1,0 +1,6 @@
+a:
+  public:
+  valeur: b
+b: c
+c:
+  type: nombre

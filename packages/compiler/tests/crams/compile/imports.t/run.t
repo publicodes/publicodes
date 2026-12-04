@@ -58,7 +58,7 @@ Check root exports :
        * @type {(params?: resultParams, options?: Options) => {value: number, needed: Array<keyof resultParams>, missing: Array<keyof resultParams>, trace: Trace}}
        */
       evaluate: (params = {}, options) =>
-        $evaluate(_______result, params, options),
+        $evaluate(_______result, rules['result'].params, params, options),
       /** @type {"number"} */
       type: "number",
       /** @type {"aucune"} */
@@ -82,7 +82,7 @@ Check root exports :
        * @type {(params?: module_c_·_regle_cParams, options?: Options) => {value: number, needed: Array<keyof module_c_·_regle_cParams>, missing: Array<keyof module_c_·_regle_cParams>, trace: Trace}}
        */
       evaluate: (params = {}, options) =>
-        $evaluate(_______module_c______regle_c, params, options),
+        $evaluate(_______module_c______regle_c, rules['module c . regle c'].params, params, options),
       /** @type {"number"} */
       type: "number",
       /** @type {"aucune"} */
@@ -369,3 +369,16 @@ Vendor distant :
     if is_not_defined ctx_value
     then 10.
     else ctx_value
+
+Check monkey-patching accross modules :
+  $ publicodes compile "subjects/forbidden context" -t debug_eval_tree -o -
+  
+  E043
+  certaines règles du contexte ne sont pas des paramètres [syntax
+  error]
+       ╒══  subjects/forbidden context/rules.publicodes:7:5 ══
+     6 │   contexte:
+     7 │     module d . b: 4  # doit lever une erreur
+       │     ˘˘˘˘˘˘˘˘˘˘˘˘˘ contexte non-autorisé
+  
+  [123]

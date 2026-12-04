@@ -1,0 +1,7 @@
+module d:
+  importer: module d
+
+a:
+  valeur: module d . a
+  contexte:
+    module d . b: 4  # doit lever une erreur
