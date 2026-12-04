@@ -69,7 +69,8 @@ montant:
   valeur: 2000
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 `
 
 		expect(
