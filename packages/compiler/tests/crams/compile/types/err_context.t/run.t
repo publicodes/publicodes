@@ -6,10 +6,14 @@ Should return a type error when context usage is inconsistent:
      4 │   contexte:
      5 │     ref: 4 euros
        │          ˘˘˘˘˘˘˘ est le nombre 4.
-       ╒══  ./input/rules.publicodes:9:15 ══
+       ╒══  ./input/rules.publicodes:9:7 ══
      8 │       public: oui
-     9 │       valeur: oui
-       │               ˘˘˘ est le booléan oui
+     9 │       par défaut: oui
+       │       ˘˘˘˘˘˘˘˘˘˘˘ est l'énum [oui]
+       ╒══  ./input/rules.publicodes:9:19 ══
+     8 │       public: oui
+     9 │       par défaut: oui
+       │                   ˘˘˘ avec le booléan oui
   
   
   E025 unités non compatibles [type error]

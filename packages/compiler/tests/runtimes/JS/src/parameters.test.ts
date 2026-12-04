@@ -48,7 +48,8 @@ with constant:
   contexte:
     constant: 4
   avec:
-   constant: 10
+   constant:
+     par défaut: 10
 `
 	})
 

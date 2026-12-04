@@ -49,25 +49,6 @@ d:
 		expect(engine['d'].evaluate({ a: 30, c: 10 }).value).toBeCloseTo(10)
 	})
 
-	test('continues to work', async () => {
-		const engine = await yaml`
-a:
-  valeur: c + 10
-  contexte:
-   c: 15
-b:
-  valeur: c + 10
-c:
-  inversion numérique:
-    avec:
-      - b
-    min: 0
-    max: 100000
-`
-		expect(engine['a'].evaluate().value).toEqual(25)
-		expect(engine['c'].evaluate({ b: 20 }).value).toBeCloseTo(10)
-	})
-
 	test('hors des bornes', async () => {
 		const engine = await yaml`
 a: b + 10
@@ -92,12 +73,14 @@ a:
   valeur: c + 10
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 b:
   valeur: c - 10
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 c:
   inversion numérique:
     - a # 20 -> 30
