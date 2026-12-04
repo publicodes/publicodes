@@ -19,31 +19,31 @@ Should raise an error:
      6 │   public: oui
      7 │   valeur: 10 l ** exponent
        │                   ˘˘˘˘˘˘˘˘ unité: kg
-       ╒══  ./input/rules.publicodes:9:15 ══
-     8 │   avec:
-     9 │     exponent: 10 kg
-       │               ˘˘˘˘˘ définie ici
+       ╒══  ./input/rules.publicodes:10:7 ══
+     9 │     exponent:
+    10 │       par défaut: 10 kg
+       │       ˘˘˘˘˘˘˘˘˘˘˘ définie ici
   
   
   E041
   l'exposant d'une puissance ne devrait pas avoir d'unité [type
   error]
-       ╒══  ./input/rules.publicodes:13:19 ══
-    12 │   public: oui
-    13 │   valeur: 10 l ** exponent
+       ╒══  ./input/rules.publicodes:14:19 ══
+    13 │   public: oui
+    14 │   valeur: 10 l ** exponent
        │                   ˘˘˘˘˘˘˘˘ unité: kg
   
   
   E041
   l'exposant d'une puissance ne devrait pas avoir d'unité [type
   error]
-       ╒══  ./input/rules.publicodes:22:19 ══
-    21 │   public: oui
-    22 │   valeur: 10 l ** exponent
+       ╒══  ./input/rules.publicodes:24:19 ══
+    23 │   public: oui
+    24 │   valeur: 10 l ** exponent
        │                   ˘˘˘˘˘˘˘˘ unité: kg
-       ╒══  ./input/rules.publicodes:24:15 ══
-    23 │   contexte:
-    24 │     exponent: 10 kg
+       ╒══  ./input/rules.publicodes:26:15 ══
+    25 │   contexte:
+    26 │     exponent: 10 kg
        │               ˘˘˘˘˘ définie ici
   
   [123]
