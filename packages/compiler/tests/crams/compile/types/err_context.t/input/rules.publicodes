@@ -6,7 +6,7 @@ simple error:
   avec:
     ref:
       public: oui
-      valeur: oui
+      par défaut: oui
 
 nested error:
   public: oui

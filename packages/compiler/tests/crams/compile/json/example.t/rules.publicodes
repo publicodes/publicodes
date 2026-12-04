@@ -1,5 +1,5 @@
 a:
-  valeur: 10 €
+  par défaut: 10 €
   titre: A
   description: la valeur A
 b:
@@ -11,7 +11,8 @@ b:
     - a
     - c
   avec:
-    c: 55
+    c:
+      par défaut: 55
 d:
   type: nombre
   variations:
@@ -30,7 +31,8 @@ f: -e
 g:
   valeur: b + here
   avec:
-    here: 5
+    here:
+      par défaut: 5
   contexte:
     a: 2
     b . c: 3

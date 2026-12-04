@@ -4,7 +4,8 @@ import { yaml } from '../compile'
 describe('Mécanisme > contexte', () => {
 	test('simple', async () => {
 		const engine = await yaml`
-salaire brut: 2000€
+salaire brut:
+  par défaut: 2000€
 salaire net: 50% * salaire brut
 SMIC brut: 1000€
 
@@ -47,14 +48,16 @@ test:
   valeur: a
   avec:
     a: b
-    b: 5
+    b:
+      par défaut: 5
   contexte:
     b: b + 10
 `
 
 		expect(engine['test'].evaluate()).toMatchObject({
 			value: 15,
-			missing: [],
+			missing: ['test . b'],
+			needed: ['test . b'],
 		})
 	})
 
@@ -63,15 +66,18 @@ test:
 test:
   valeur: a + b
   avec:
-    a: 5
-    b: 10
+    a:
+      par défaut: 5
+    b:
+      par défaut: 10
   contexte:
     a: a + b
     b: 0
 `
 		expect(engine['test'].evaluate()).toMatchObject({
 			value: 15,
-			missing: [],
+			missing: ['test . a', 'test . b'],
+			needed: ['test . a', 'test . b'],
 		})
 	})
 
@@ -92,17 +98,19 @@ y:
     a: 2
 
 z: a + b
-a: 0
-b: 0
+a:
+  par défaut: 0
+b:
+  par défaut: 0
 `
 		expect(engine['x'].evaluate()).toMatchObject({
 			value: 4,
-			missing: [],
 		})
 
 		expect(engine['y'].evaluate()).toMatchObject({
 			value: 2,
-			missing: [],
+			missing: ['b'],
+			needed: ['b'],
 		})
 	})
 

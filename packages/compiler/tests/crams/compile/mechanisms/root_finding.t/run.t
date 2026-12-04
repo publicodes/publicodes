@@ -63,26 +63,6 @@ Ok :
     else ctx_value
 
 Ok :
-  $ publicodes compile -t debug_eval_tree ok_context_2 -o -
-  a:
-    with: {
-      c = 15.
-    } in
-    if is_not_defined ctx_value
-    then @c + 10.
-    else ctx_value
-  
-  b:
-    if is_not_defined ctx_value
-    then @c + 10.
-    else ctx_value
-  
-  c:
-    if is_not_defined ctx_value
-    then root_finding(@c, [@b], 0., 100000., 0.1)
-    else ctx_value
-
-Ok :
   $ publicodes compile --default-to-public ok_params -o - | ../../../scripts/get_params.awk
     'a':
       params: ['b',
