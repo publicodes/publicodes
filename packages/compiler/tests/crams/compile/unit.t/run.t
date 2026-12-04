@@ -81,6 +81,10 @@ Unit inference :
   
   [123]
 
+Unit inference :
+
+  $ publicodes compile unit_inference_incompatibility
+
 Unit with percent :
 
   $ publicodes compile -t debug_eval_tree -o - percent 
