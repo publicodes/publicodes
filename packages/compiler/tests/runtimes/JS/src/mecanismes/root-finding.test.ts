@@ -92,12 +92,14 @@ a:
   valeur: c + 10
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 b:
   valeur: c - 10
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 c:
   inversion numérique:
     - a # 20 -> 30

@@ -18,7 +18,7 @@ let mk_and_checks resolved_ast =
     Dependency_graph.mk_and_checks resolved_ast ~replacement_graph
       ~make_not_applicable_graph
   in
-  let parameters = Parameters.mk resolved_ast dependency_graph in
+  let* parameters = Parameters.mk_and_checks resolved_ast dependency_graph in
   Output.return
     { replacement_graph
     ; make_not_applicable_graph

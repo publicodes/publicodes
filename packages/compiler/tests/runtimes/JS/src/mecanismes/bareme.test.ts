@@ -138,25 +138,29 @@ impôt sur le revenu:
     - taux: dernier taux
   arrondi: 0.01
 valeur:
-  valeur: 300 €
+  par défaut: 300 €
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 premier plafond:
   valeur: 50 €
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 deuxieme taux:
   valeur: 10%
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 dernier taux:
   valeur: 45%
   applicable si: est applicable
   avec:
-    est applicable: oui
+    est applicable:
+      par défaut: oui
 `
 
 		expect(engine['impôt sur le revenu'].evaluate().value).toBe(100)

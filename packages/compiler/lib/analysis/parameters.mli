@@ -1,4 +1,5 @@
 open Base
+open Utils
 open Shared
 
 (** Associates each rule with its parameters.
@@ -20,3 +21,7 @@ val mk : Shared_ast.resolved -> Dependency_graph.t -> t
 
 val get_exn : t -> Rule_name.t -> Rule_name.t list
 (** [get_exn hash rule] returns the rule parameters *)
+
+val mk_and_checks : Shared_ast.resolved -> Dependency_graph.t -> t Output.t
+(** [mk resolved_ast dependency_graph] creates a parameter hash {!t} from the
+    given [resolved_ast], and the [dependency_graph]. *)

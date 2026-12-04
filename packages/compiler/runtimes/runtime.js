@@ -766,13 +766,22 @@ function $ref(rule, fn, ctx, params) {
  * the global context).
  *
  * @param {Function} fn
+ * @param {string[]} alloweds
  * @param {Context['_global']} _global
  * @param {Options} options
  * @returns {Evaluated}
  */
-function $evaluate(fn, _global, options = {}) {
+function $evaluate(fn, alloweds, _global, options = {}) {
 	/** @type {RuleName[]} */
 	const params = []
+
+	const forbidden = Object.keys(_global).filter(
+		(global) => !alloweds.includes(global),
+	)
+	if (forbidden.length > 0) {
+		throw new RuntimeError(`Forbidden parameter ${forbidden.join(', ')}`)
+	}
+
 	const ctx = { _global, _options: options, _trace: {}, _context_stack: '' }
 	const value = fn(ctx, params, NotDefined)
 	const needed = Array.from(new Set(params))

@@ -55,6 +55,7 @@ module Code = struct
     | Type_exponent_with_unit
     | Invalid_root_finding
     | Invalid_scale
+    | Forbidden_context
   [@@deriving equal, enum, show]
 
   let show = fun code -> Stdlib.Format.sprintf "E%03d" (to_enum code)
@@ -182,6 +183,10 @@ let import_cycle = (Code.Cycle_detected, "cycle d'import détecté")
 
 let unused_context =
   (Code.Unused_context, "certaines règles du contexte sont non utilisées")
+
+let forbidden_context =
+  ( Code.Forbidden_context
+  , "certaines règles du contexte ne sont pas des paramètres" )
 
 let invalid_root_finding with_ rule ctx =
   let msg =
