@@ -220,12 +220,8 @@ Infer unit from divisions:
   'd':
     value: number
     type: "number",
-    unit: "kWh/m^2",
+    unit: "kWh",
   'e':
     value: number
     type: "number",
-    unit: "kWh/m^2",
-  'f':
-    value: number
-    type: "number",
-    unit: "km.t/camion",
+    unit: "kWh",

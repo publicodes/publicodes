@@ -12,12 +12,10 @@ c:
 
 # kWh
 d:
-  valeur: 100 kWh / 2 m / 2 m
+  valeur: 100 kWh / 2 m * 2 m
+  unité: kWh
 
 # kWh
 e:
-  valeur: (100 kWh / 2 m) / 2 m
-
-f:
-  valeur: 100
-  unité: t.km/camion
+  valeur: (100 kWh / 2 m) * 2 m
+  unité: kWh
