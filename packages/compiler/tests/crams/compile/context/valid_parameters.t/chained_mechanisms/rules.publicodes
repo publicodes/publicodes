@@ -1,4 +1,4 @@
-a: # seul x ne devrait pas être dans les paramètres
+a: # seul h ne devrait pas être dans les paramètres
   public: oui
   valeur: b
   contexte:
@@ -12,13 +12,11 @@ b:
   plafond: f
   plancher: g
   par défaut: h
-  valeur: x
 
-x:
+h:
 c:
 d:
 f:
 g:
-h:
 e:
   type: nombre

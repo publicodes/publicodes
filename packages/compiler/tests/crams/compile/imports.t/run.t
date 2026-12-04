@@ -58,7 +58,7 @@ Check root exports :
        * @type {(params?: resultParams, options?: Options) => {value: number, needed: Array<keyof resultParams>, missing: Array<keyof resultParams>, trace: Trace}}
        */
       evaluate: (params = {}, options) =>
-        $evaluate(_______result, params, options),
+        $evaluate(_______result, rules['result'].params, params, options),
       /** @type {"number"} */
       type: "number",
       /** @type {"aucune"} */
@@ -82,7 +82,7 @@ Check root exports :
        * @type {(params?: module_c_·_regle_cParams, options?: Options) => {value: number, needed: Array<keyof module_c_·_regle_cParams>, missing: Array<keyof module_c_·_regle_cParams>, trace: Trace}}
        */
       evaluate: (params = {}, options) =>
-        $evaluate(_______module_c______regle_c, params, options),
+        $evaluate(_______module_c______regle_c, rules['module c . regle c'].params, params, options),
       /** @type {"number"} */
       type: "number",
       /** @type {"aucune"} */

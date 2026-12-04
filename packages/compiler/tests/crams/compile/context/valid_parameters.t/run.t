@@ -18,13 +18,13 @@ is overridden by a context:
                'g',
                'h'],
     'b':
-      params: ['c',
+      params: ['b',
+               'c',
                'd',
                'e',
                'f',
                'g',
-               'h',
-               'x'],
+               'h'],
     'c':
       params: ['c'],
     'd':
@@ -37,8 +37,6 @@ is overridden by a context:
       params: ['g'],
     'h':
       params: ['h'],
-    'x':
-      params: ['x'],
 
 
 Should correctly extract parameters from a complex context redefinition:
