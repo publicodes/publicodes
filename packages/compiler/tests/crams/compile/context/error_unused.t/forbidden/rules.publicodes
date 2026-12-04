@@ -1,0 +1,9 @@
+a:
+  valeur: b + c
+  contexte:
+    b: 10
+    c: 20 # not a parameter
+b:
+  valeur: 1
+c:
+  par défaut: 2
