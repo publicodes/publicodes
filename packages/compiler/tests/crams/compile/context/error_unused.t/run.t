@@ -57,3 +57,17 @@ Should handle nested contexts in the same rule:
        │         ˘˘ contexte inutilisé
   
   [123]
+
+Should detect forbidden contexts:
+
+  $ publicodes compile ./forbidden/ -t debug_eval_tree -o -
+  
+  E043
+  certaines règles du contexte ne sont pas des paramètres valides
+  [syntax error]
+       ╒══  ./forbidden/rules.publicodes:4:5 ══
+     3 │   contexte:
+     4 │     b: 10
+       │     ˘˘ contexte non-autorisé
+  
+  [123]
