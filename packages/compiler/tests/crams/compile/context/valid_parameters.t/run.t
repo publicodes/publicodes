@@ -15,8 +15,7 @@ is overridden by a context:
                'd',
                'e',
                'f',
-               'g',
-               'h'],
+               'g'],
     'b':
       params: ['c',
                'd',
