@@ -145,7 +145,9 @@ and find_references_in_chainable (context_stack : Rule_context.t list)
   match chainable_mechanism with
   | Shared_ast.Context contexts ->
       List.concat_map contexts ~f:(fun (_, v) -> find_references v)
-  | Default v
+  | Default v ->
+      if Rule_context.stack_contains context_stack current_rule then []
+      else find_references v
   | Ceiling v
   | Floor v
   | Abatement v

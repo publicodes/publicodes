@@ -1,0 +1,10 @@
+A:
+  par défaut: B
+  arrondi: oui
+B:
+
+C:
+  public:
+  valeur: A
+  contexte:
+    A: 10

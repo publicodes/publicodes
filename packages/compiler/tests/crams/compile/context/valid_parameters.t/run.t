@@ -15,8 +15,7 @@ is overridden by a context:
                'd',
                'e',
                'f',
-               'g',
-               'h'],
+               'g'],
     'b':
       params: ['c',
                'd',
@@ -76,3 +75,9 @@ Should correctly extract parameters from rule with make not applicable:
       params: ['param 3'],
     'param 4':
       params: ['param 4'],
+
+Contexts should fill and prevent parameter leakages:
+
+  $ publicodes compile ./filled/ -o - | awk -f ../../../scripts/get_params.awk
+    'C':
+      params: [],
