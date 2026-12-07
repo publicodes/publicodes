@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28cba07c_9c87e8d6",
+        "filename": "packages/compiler/lib/analysis/dependency_graph/rule_graph.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-07T10:28:31Z",
+      "side": 1,
+      "message": "Nice!",
+      "range": {
+        "startLine": 148,
+        "startChar": 2,
+        "endLine": 150,
+        "endChar": 28
+      },
+      "revId": "7aea9268386ab6cfe06e765c24889721af770146",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9adbc96f_e120a676",
+        "filename": "packages/compiler/tests/crams/compile/context/valid_parameters.t/filled/rules.publicodes",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-07T10:28:31Z",
+      "side": 1,
+      "message": "Ce cas de test est déjà couvert dans `/tests/crams/compile/context/valid_parameters.t/chained_mechanisms/`, je ne trouve pas que ce soit la peine d\u0027en rajouter un ici.",
+      "revId": "7aea9268386ab6cfe06e765c24889721af770146",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
