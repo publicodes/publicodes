@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8b582885_3a07c88f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T14:45:09Z",
+      "side": 1,
+      "message": "On est obligé d\u0027escape `_` car les espaces sont transformés en `_`. Et donc `rule a` et `rule_a` seront toutes les deux transformées en `_test_a`.\n\nC\u0027est surtout le prefix des règles proxy qui posent problème pour l\u0027instant selon moi.\n\nEn revanche, c\u0027est l\u0027occasion de rajouter des tests pour la générations des identifiants JS.",
+      "revId": "f8399580a2e5afe36b4a40a6a8367d04970bf358",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
