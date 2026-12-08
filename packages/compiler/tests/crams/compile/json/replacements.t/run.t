@@ -13,11 +13,11 @@ Replacements — exception chain :
       "value_mechanism": {
         "kind": "not_defined",
         "type": "unknown",
-        "id": "0c489c2a71eebb8bf7a5b82ca3363f64",
+        "id": "bd2f0747428d8ee6d0ef604b70c0da0d",
         "position": {
           "file": "./chain/rules.publicodes",
-          "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 3, "line": 1, "column": 4 }
+          "start": { "index": 5, "line": 1, "column": 6 },
+          "end": { "index": 4, "line": 1, "column": 5 }
         }
       },
       "chained_mechanisms": []
@@ -205,11 +205,11 @@ Replacements — exclusive candidates :
       "value_mechanism": {
         "kind": "not_defined",
         "type": "unknown",
-        "id": "16369378a00adc40e3f7089ada826956",
+        "id": "01d50fd4e0faf3130bfc17a3071fcfbf",
         "position": {
           "file": "./exclusive/rules.publicodes",
-          "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 4, "line": 1, "column": 5 }
+          "start": { "index": 6, "line": 1, "column": 7 },
+          "end": { "index": 5, "line": 1, "column": 6 }
         }
       },
       "chained_mechanisms": []
@@ -395,11 +395,11 @@ Replacements — scope (« dans » / « sauf dans ») :
       "value_mechanism": {
         "kind": "not_defined",
         "type": "unknown",
-        "id": "6674d360845976e552afdd11360cc067",
+        "id": "c418fd4c6de727fc599e47515f539156",
         "position": {
           "file": "./scope/rules.publicodes",
-          "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 3, "line": 1, "column": 4 }
+          "start": { "index": 5, "line": 1, "column": 6 },
+          "end": { "index": 4, "line": 1, "column": 5 }
         }
       },
       "chained_mechanisms": []
@@ -550,11 +550,11 @@ Replacements — « rend non applicable » :
       "value_mechanism": {
         "kind": "not_defined",
         "type": "unknown",
-        "id": "f291d2b000084a8d2059ef56738036ba",
+        "id": "d5bc40798badce9c7e2d7164386e6d2d",
         "position": {
           "file": "./make-not-applicable/rules.publicodes",
-          "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 3, "line": 1, "column": 4 }
+          "start": { "index": 5, "line": 1, "column": 6 },
+          "end": { "index": 4, "line": 1, "column": 5 }
         }
       },
       "chained_mechanisms": []
