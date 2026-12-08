@@ -20,6 +20,6 @@ Should return a type error when context usage is inconsistent:
        ╒══  ./input/rules.publicodes:22:5 ══
     21 │   avec:
     22 │     ref:
-       │     ˘˘˘˘ unité: euros
+       │     ˘˘˘ unité: euros
   
   [123]

@@ -14,8 +14,8 @@ let%test_unit "parse scalar" =
         (`Scalar
            (Mark.mk_pos
               ~pos:
-                { start_pos= Pos.Point.dummy
-                ; end_pos= {index= 6; line= 1; column= 7}
+                { start_pos= {index= 0; line= 1; column= 1}
+                ; end_pos= {index= 5; line= 1; column= 6}
                 ; file }
               {value= "scalar"; style= `Plain} ) )
   | None ->
@@ -37,7 +37,7 @@ let%test_unit "parse obj" =
              ( Mark.mk_pos
                  ~pos:
                    { start_pos= {index= 3; line= 2; column= 3}
-                   ; end_pos= {index= 11; line= 2; column= 11}
+                   ; end_pos= {index= 10; line= 2; column= 10}
                    ; file }
                  {value= "ma règle"; style= `Plain}
              , (* Value *)
@@ -45,14 +45,14 @@ let%test_unit "parse obj" =
                  (Mark.mk_pos
                     ~pos:
                       { start_pos= {index= 12; line= 2; column= 12}
-                      ; end_pos= {index= 12; line= 2; column= 12}
+                      ; end_pos= {index= 11; line= 2; column= 11}
                       ; file }
                     {value= ""; style= `Plain} ) )
            ; (* Key *)
              ( Mark.mk_pos
                  ~pos:
                    { start_pos= {index= 15; line= 3; column= 3}
-                   ; end_pos= {index= 16; line= 3; column= 4}
+                   ; end_pos= {index= 15; line= 3; column= 3}
                    ; file }
                  {value= "b"; style= `Plain}
              , (* Value *)
@@ -60,7 +60,7 @@ let%test_unit "parse obj" =
                  (Mark.mk_pos
                     ~pos:
                       { start_pos= {index= 22; line= 4; column= 5}
-                      ; end_pos= {index= 23; line= 4; column= 6}
+                      ; end_pos= {index= 22; line= 4; column= 5}
                       ; file }
                     {value= "2"; style= `Plain} ) ) ] )
   | None ->
@@ -78,21 +78,21 @@ let%test_unit "parse array" =
                (Mark.mk_pos
                   ~pos:
                     { start_pos= {index= 1; line= 1; column= 2}
-                    ; end_pos= {index= 2; line= 1; column= 3}
+                    ; end_pos= {index= 1; line= 1; column= 2}
                     ; file }
                   {value= "a"; style= `Plain} )
            ; `Scalar
                (Mark.mk_pos
                   ~pos:
                     { start_pos= {index= 4; line= 1; column= 5}
-                    ; end_pos= {index= 11; line= 1; column= 12}
+                    ; end_pos= {index= 10; line= 1; column= 11}
                     ; file }
                   {value= "a . b"; style= `Single_quoted} )
            ; `Scalar
                (Mark.mk_pos
                   ~pos:
                     { start_pos= {index= 12; line= 1; column= 13}
-                    ; end_pos= {index= 15; line= 1; column= 16}
+                    ; end_pos= {index= 14; line= 1; column= 15}
                     ; file }
                   {value= "1.4"; style= `Plain} ) ] )
   | None ->

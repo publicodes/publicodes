@@ -15,7 +15,7 @@ Objet incomplet #1
   error]
        ╒══  input/rules.publicodes:1:1 ══
      1 │ {a:, b}
-       │ ˘
+       │ 
   
   [123]
 

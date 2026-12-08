@@ -4,20 +4,20 @@ Replacements — exception chain :
   {
     "base": {
       "type": "unknown",
-      "id": "76528af999cc28f976898c99ccb10788",
+      "id": "0c489c2a71eebb8bf7a5b82ca3363f64",
       "position": {
         "file": "./chain/rules.publicodes",
         "start": { "index": 0, "line": 1, "column": 1 },
-        "end": { "index": 4, "line": 1, "column": 5 }
+        "end": { "index": 3, "line": 1, "column": 4 }
       },
       "value_mechanism": {
         "kind": "not_defined",
         "type": "unknown",
-        "id": "76528af999cc28f976898c99ccb10788",
+        "id": "0c489c2a71eebb8bf7a5b82ca3363f64",
         "position": {
           "file": "./chain/rules.publicodes",
           "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 4, "line": 1, "column": 5 }
+          "end": { "index": 3, "line": 1, "column": 4 }
         }
       },
       "chained_mechanisms": []
@@ -25,11 +25,11 @@ Replacements — exception chain :
     "e1": {
       "type": "number",
       "unit": "€",
-      "id": "c893c68f5c5a9053a15f7d541297438f",
+      "id": "15b2a37f3a76f6fe72b7440231f39b92",
       "position": {
         "file": "./chain/rules.publicodes",
         "start": { "index": 6, "line": 2, "column": 1 },
-        "end": { "index": 8, "line": 2, "column": 3 }
+        "end": { "index": 7, "line": 2, "column": 2 }
       },
       "replaces": [
         {
@@ -40,7 +40,7 @@ Replacements — exception chain :
           "position": {
             "file": "./chain/rules.publicodes",
             "start": { "index": 22, "line": 3, "column": 13 },
-            "end": { "index": 26, "line": 3, "column": 17 }
+            "end": { "index": 25, "line": 3, "column": 16 }
           }
         }
       ],
@@ -48,22 +48,22 @@ Replacements — exception chain :
         "kind": "value",
         "type": "number",
         "unit": "€",
-        "id": "fcab44e8c01fa2d97491adee93b5fac1",
+        "id": "e7d8f438dd35d91e1755be89c76d1bac",
         "position": {
           "file": "./chain/rules.publicodes",
           "start": { "index": 29, "line": 4, "column": 3 },
-          "end": { "index": 35, "line": 4, "column": 9 }
+          "end": { "index": 34, "line": 4, "column": 8 }
         },
         "parameters": {
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
             "unit": "€",
-            "id": "0cc54240d42d194941d5d06b40aa5463",
+            "id": "5995ac33bf1f45eb954da5173e6edf4c",
             "position": {
               "file": "./chain/rules.publicodes",
               "start": { "index": 37, "line": 4, "column": 11 },
-              "end": { "index": 40, "line": 4, "column": 14 }
+              "end": { "index": 39, "line": 4, "column": 13 }
             },
             "parameters": {
               "kind": "constant",
@@ -90,11 +90,11 @@ Replacements — exception chain :
     "e2": {
       "type": "number",
       "unit": "€",
-      "id": "2a145c2e2635ae9b4694081245012a66",
+      "id": "0f6491604689b33b143d8e742f86d4df",
       "position": {
         "file": "./chain/rules.publicodes",
         "start": { "index": 41, "line": 5, "column": 1 },
-        "end": { "index": 43, "line": 5, "column": 3 }
+        "end": { "index": 42, "line": 5, "column": 2 }
       },
       "replaces": [
         {
@@ -105,7 +105,7 @@ Replacements — exception chain :
           "position": {
             "file": "./chain/rules.publicodes",
             "start": { "index": 57, "line": 6, "column": 13 },
-            "end": { "index": 59, "line": 6, "column": 15 }
+            "end": { "index": 58, "line": 6, "column": 14 }
           }
         }
       ],
@@ -113,22 +113,22 @@ Replacements — exception chain :
         "kind": "value",
         "type": "number",
         "unit": "€",
-        "id": "bedbf7e8846b4dfe8387453bac4c8b25",
+        "id": "bb026977fafa33531b3fd3bcd196f50b",
         "position": {
           "file": "./chain/rules.publicodes",
           "start": { "index": 62, "line": 7, "column": 3 },
-          "end": { "index": 68, "line": 7, "column": 9 }
+          "end": { "index": 67, "line": 7, "column": 8 }
         },
         "parameters": {
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
             "unit": "€",
-            "id": "d78374111f920b23b10644cf9786e71b",
+            "id": "ed7af88b58df5cc23ffac22b0f34c056",
             "position": {
               "file": "./chain/rules.publicodes",
               "start": { "index": 70, "line": 7, "column": 11 },
-              "end": { "index": 73, "line": 7, "column": 14 }
+              "end": { "index": 72, "line": 7, "column": 13 }
             },
             "parameters": {
               "kind": "constant",
@@ -154,20 +154,20 @@ Replacements — exception chain :
     },
     "x": {
       "type": "enum",
-      "id": "3b56a7cd6b947ce269aa2c22bf704176",
+      "id": "b4b9a1fb704c6967acebf49c87ea430c",
       "position": {
         "file": "./chain/rules.publicodes",
         "start": { "index": 74, "line": 8, "column": 1 },
-        "end": { "index": 75, "line": 8, "column": 2 }
+        "end": { "index": 74, "line": 8, "column": 1 }
       },
       "value_mechanism": {
         "kind": "expr",
         "type": "enum",
-        "id": "509d8829c5dbf40b452fd0e7c5b9c94f",
+        "id": "9ff29b53d410eb82613e50ad3a2d382a",
         "position": {
           "file": "./chain/rules.publicodes",
           "start": { "index": 77, "line": 8, "column": 4 },
-          "end": { "index": 81, "line": 8, "column": 8 }
+          "end": { "index": 80, "line": 8, "column": 7 }
         },
         "parameters": {
           "kind": "ref",
@@ -196,20 +196,20 @@ Replacements — exclusive candidates :
   {
     "other": {
       "type": "unknown",
-      "id": "13187f17df16330db6aacb47820ffbad",
+      "id": "16369378a00adc40e3f7089ada826956",
       "position": {
         "file": "./exclusive/rules.publicodes",
         "start": { "index": 0, "line": 1, "column": 1 },
-        "end": { "index": 5, "line": 1, "column": 6 }
+        "end": { "index": 4, "line": 1, "column": 5 }
       },
       "value_mechanism": {
         "kind": "not_defined",
         "type": "unknown",
-        "id": "13187f17df16330db6aacb47820ffbad",
+        "id": "16369378a00adc40e3f7089ada826956",
         "position": {
           "file": "./exclusive/rules.publicodes",
           "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 5, "line": 1, "column": 6 }
+          "end": { "index": 4, "line": 1, "column": 5 }
         }
       },
       "chained_mechanisms": []
@@ -217,11 +217,11 @@ Replacements — exclusive candidates :
     "a": {
       "type": "number",
       "unit": "€",
-      "id": "72d69ad0ad35c60e22f34e245971b51a",
+      "id": "3fef94e9f9493856b3a17615bcd3866e",
       "position": {
         "file": "./exclusive/rules.publicodes",
         "start": { "index": 7, "line": 2, "column": 1 },
-        "end": { "index": 8, "line": 2, "column": 2 }
+        "end": { "index": 7, "line": 2, "column": 1 }
       },
       "replaces": [
         {
@@ -232,7 +232,7 @@ Replacements — exclusive candidates :
           "position": {
             "file": "./exclusive/rules.publicodes",
             "start": { "index": 40, "line": 4, "column": 19 },
-            "end": { "index": 45, "line": 4, "column": 24 }
+            "end": { "index": 44, "line": 4, "column": 23 }
           }
         }
       ],
@@ -240,22 +240,22 @@ Replacements — exclusive candidates :
         "kind": "value",
         "type": "number",
         "unit": "€",
-        "id": "5fb41691bb92d0dd87c3c6f6787f2466",
+        "id": "e72514e4edd7dcec0e633ba896682fc7",
         "position": {
           "file": "./exclusive/rules.publicodes",
           "start": { "index": 66, "line": 6, "column": 3 },
-          "end": { "index": 72, "line": 6, "column": 9 }
+          "end": { "index": 71, "line": 6, "column": 8 }
         },
         "parameters": {
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
             "unit": "€",
-            "id": "d43a146eb5fdaf411331d12594a34980",
+            "id": "479a84f691ed1d6c576584f4c6eb9e3b",
             "position": {
               "file": "./exclusive/rules.publicodes",
               "start": { "index": 74, "line": 6, "column": 11 },
-              "end": { "index": 79, "line": 6, "column": 16 }
+              "end": { "index": 78, "line": 6, "column": 15 }
             },
             "parameters": {
               "kind": "constant",
@@ -282,11 +282,11 @@ Replacements — exclusive candidates :
     "b": {
       "type": "number",
       "unit": "€",
-      "id": "0e374e325bbbd46a2d4b8dc9b1052c76",
+      "id": "155acf1f60ea0ea77c5cdf0a9a10bdb6",
       "position": {
         "file": "./exclusive/rules.publicodes",
         "start": { "index": 80, "line": 7, "column": 1 },
-        "end": { "index": 81, "line": 7, "column": 2 }
+        "end": { "index": 80, "line": 7, "column": 1 }
       },
       "replaces": [
         {
@@ -297,7 +297,7 @@ Replacements — exclusive candidates :
           "position": {
             "file": "./exclusive/rules.publicodes",
             "start": { "index": 113, "line": 9, "column": 19 },
-            "end": { "index": 118, "line": 9, "column": 24 }
+            "end": { "index": 117, "line": 9, "column": 23 }
           }
         }
       ],
@@ -305,22 +305,22 @@ Replacements — exclusive candidates :
         "kind": "value",
         "type": "number",
         "unit": "€",
-        "id": "8bd619d391b5b27b072f87070b6c661a",
+        "id": "1545b48a889218a343131154e25d4a94",
         "position": {
           "file": "./exclusive/rules.publicodes",
           "start": { "index": 139, "line": 11, "column": 3 },
-          "end": { "index": 145, "line": 11, "column": 9 }
+          "end": { "index": 144, "line": 11, "column": 8 }
         },
         "parameters": {
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
             "unit": "€",
-            "id": "32fb29654c3cacacb649c23d9f12a4e7",
+            "id": "3674663832a7e98242272d680ee27087",
             "position": {
               "file": "./exclusive/rules.publicodes",
               "start": { "index": 147, "line": 11, "column": 11 },
-              "end": { "index": 150, "line": 11, "column": 14 }
+              "end": { "index": 149, "line": 11, "column": 13 }
             },
             "parameters": {
               "kind": "constant",
@@ -346,20 +346,20 @@ Replacements — exclusive candidates :
     },
     "x": {
       "type": "enum",
-      "id": "b081a48d07ed32691d0edb0beb5b3567",
+      "id": "1a9c7f7d1cff385783a39843a6339614",
       "position": {
         "file": "./exclusive/rules.publicodes",
         "start": { "index": 151, "line": 12, "column": 1 },
-        "end": { "index": 152, "line": 12, "column": 2 }
+        "end": { "index": 151, "line": 12, "column": 1 }
       },
       "value_mechanism": {
         "kind": "expr",
         "type": "enum",
-        "id": "d6bc7134c5af4e0ff7a6cbed356c765e",
+        "id": "7e1be69b2a4d685fabc9e3d11c004c15",
         "position": {
           "file": "./exclusive/rules.publicodes",
           "start": { "index": 154, "line": 12, "column": 4 },
-          "end": { "index": 159, "line": 12, "column": 9 }
+          "end": { "index": 158, "line": 12, "column": 8 }
         },
         "parameters": {
           "kind": "ref",
@@ -386,20 +386,20 @@ Replacements — scope (« dans » / « sauf dans ») :
   {
     "base": {
       "type": "unknown",
-      "id": "ee20e6b50ce767861930b669a2457b3a",
+      "id": "6674d360845976e552afdd11360cc067",
       "position": {
         "file": "./scope/rules.publicodes",
         "start": { "index": 0, "line": 1, "column": 1 },
-        "end": { "index": 4, "line": 1, "column": 5 }
+        "end": { "index": 3, "line": 1, "column": 4 }
       },
       "value_mechanism": {
         "kind": "not_defined",
         "type": "unknown",
-        "id": "ee20e6b50ce767861930b669a2457b3a",
+        "id": "6674d360845976e552afdd11360cc067",
         "position": {
           "file": "./scope/rules.publicodes",
           "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 4, "line": 1, "column": 5 }
+          "end": { "index": 3, "line": 1, "column": 4 }
         }
       },
       "chained_mechanisms": []
@@ -407,11 +407,11 @@ Replacements — scope (« dans » / « sauf dans ») :
     "e1": {
       "type": "number",
       "unit": "€",
-      "id": "35adc43cd0f0d3c4f05d163f61fe15a5",
+      "id": "82879ec8a72ff2bfbee2a5cc1360ac28",
       "position": {
         "file": "./scope/rules.publicodes",
         "start": { "index": 6, "line": 2, "column": 1 },
-        "end": { "index": 8, "line": 2, "column": 3 }
+        "end": { "index": 7, "line": 2, "column": 2 }
       },
       "replaces": [
         {
@@ -422,7 +422,7 @@ Replacements — scope (« dans » / « sauf dans ») :
           "position": {
             "file": "./scope/rules.publicodes",
             "start": { "index": 40, "line": 4, "column": 19 },
-            "end": { "index": 44, "line": 4, "column": 23 }
+            "end": { "index": 43, "line": 4, "column": 22 }
           }
         }
       ],
@@ -430,22 +430,22 @@ Replacements — scope (« dans » / « sauf dans ») :
         "kind": "value",
         "type": "number",
         "unit": "€",
-        "id": "f9cf10d0c93085bed0052e9e637ced09",
+        "id": "514ac6dbae9e036e48cb3fe51affe6b7",
         "position": {
           "file": "./scope/rules.publicodes",
           "start": { "index": 64, "line": 6, "column": 3 },
-          "end": { "index": 70, "line": 6, "column": 9 }
+          "end": { "index": 69, "line": 6, "column": 8 }
         },
         "parameters": {
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
             "unit": "€",
-            "id": "1803815973b3b3dc283ae347dd7bfe5d",
+            "id": "eb4bac04065f517da9c57e26bba4dd16",
             "position": {
               "file": "./scope/rules.publicodes",
               "start": { "index": 72, "line": 6, "column": 11 },
-              "end": { "index": 75, "line": 6, "column": 14 }
+              "end": { "index": 74, "line": 6, "column": 13 }
             },
             "parameters": {
               "kind": "constant",
@@ -471,20 +471,20 @@ Replacements — scope (« dans » / « sauf dans ») :
     },
     "x": {
       "type": "unknown",
-      "id": "50296e9fed1a7b46dddb526a3ce7c831",
+      "id": "4393e83f6fe5f420a594bac48e35ab2b",
       "position": {
         "file": "./scope/rules.publicodes",
         "start": { "index": 76, "line": 7, "column": 1 },
-        "end": { "index": 77, "line": 7, "column": 2 }
+        "end": { "index": 76, "line": 7, "column": 1 }
       },
       "value_mechanism": {
         "kind": "expr",
         "type": "unknown",
-        "id": "19c937f9bd0b223043980f38d1c9fb9a",
+        "id": "a2eda184675dcc3116f2549c08a65492",
         "position": {
           "file": "./scope/rules.publicodes",
           "start": { "index": 79, "line": 7, "column": 4 },
-          "end": { "index": 83, "line": 7, "column": 8 }
+          "end": { "index": 82, "line": 7, "column": 7 }
         },
         "parameters": {
           "kind": "ref",
@@ -502,21 +502,21 @@ Replacements — scope (« dans » / « sauf dans ») :
     "y": {
       "type": "number",
       "unit": "€",
-      "id": "1f6033cfc96df450880d3530054c145a",
+      "id": "1c56424915ad1846665ba5f4a288faaa",
       "position": {
         "file": "./scope/rules.publicodes",
         "start": { "index": 84, "line": 8, "column": 1 },
-        "end": { "index": 85, "line": 8, "column": 2 }
+        "end": { "index": 84, "line": 8, "column": 1 }
       },
       "value_mechanism": {
         "kind": "expr",
         "type": "number",
         "unit": "€",
-        "id": "7a6f3816cb1df5bd840a8f1d5b2f5056",
+        "id": "3bbe8ee7491bbe422214ad25220f8caa",
         "position": {
           "file": "./scope/rules.publicodes",
           "start": { "index": 87, "line": 8, "column": 4 },
-          "end": { "index": 91, "line": 8, "column": 8 }
+          "end": { "index": 90, "line": 8, "column": 7 }
         },
         "parameters": {
           "kind": "ref",
@@ -541,31 +541,31 @@ Replacements — « rend non applicable » :
   {
     "base": {
       "type": "unknown",
-      "id": "062f09ffbffe86923b49ff21ce8d1e14",
+      "id": "f291d2b000084a8d2059ef56738036ba",
       "position": {
         "file": "./make-not-applicable/rules.publicodes",
         "start": { "index": 0, "line": 1, "column": 1 },
-        "end": { "index": 4, "line": 1, "column": 5 }
+        "end": { "index": 3, "line": 1, "column": 4 }
       },
       "value_mechanism": {
         "kind": "not_defined",
         "type": "unknown",
-        "id": "062f09ffbffe86923b49ff21ce8d1e14",
+        "id": "f291d2b000084a8d2059ef56738036ba",
         "position": {
           "file": "./make-not-applicable/rules.publicodes",
           "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 4, "line": 1, "column": 5 }
+          "end": { "index": 3, "line": 1, "column": 4 }
         }
       },
       "chained_mechanisms": []
     },
     "v": {
       "type": "boolean",
-      "id": "821fd4b43c6699901086285b657e40ec",
+      "id": "6989ce626b611404d660bac1656eb210",
       "position": {
         "file": "./make-not-applicable/rules.publicodes",
         "start": { "index": 6, "line": 2, "column": 1 },
-        "end": { "index": 7, "line": 2, "column": 2 }
+        "end": { "index": 6, "line": 2, "column": 1 }
       },
       "makes_not_applicable": [
         {
@@ -576,28 +576,28 @@ Replacements — « rend non applicable » :
           "position": {
             "file": "./make-not-applicable/rules.publicodes",
             "start": { "index": 32, "line": 3, "column": 24 },
-            "end": { "index": 36, "line": 3, "column": 28 }
+            "end": { "index": 35, "line": 3, "column": 27 }
           }
         }
       ],
       "value_mechanism": {
         "kind": "value",
         "type": "boolean",
-        "id": "3ec9700e4c6436e7c7695700085aac4a",
+        "id": "0bcc10dd57a0c8514c8822fbfdcd1d8a",
         "position": {
           "file": "./make-not-applicable/rules.publicodes",
           "start": { "index": 39, "line": 4, "column": 3 },
-          "end": { "index": 45, "line": 4, "column": 9 }
+          "end": { "index": 44, "line": 4, "column": 8 }
         },
         "parameters": {
           "value_mechanism": {
             "kind": "expr",
             "type": "boolean",
-            "id": "9a648051798b711defded17705a0762c",
+            "id": "db3d0b0ee063d48a8ec97640d46a92a9",
             "position": {
               "file": "./make-not-applicable/rules.publicodes",
               "start": { "index": 47, "line": 4, "column": 11 },
-              "end": { "index": 50, "line": 4, "column": 14 }
+              "end": { "index": 49, "line": 4, "column": 13 }
             },
             "parameters": {
               "kind": "constant",
@@ -618,20 +618,20 @@ Replacements — « rend non applicable » :
     },
     "x": {
       "type": "unknown",
-      "id": "9f1b24db968b25f270f93d2b20ba9384",
+      "id": "8a47d1b4ee2485bd77ef9ad9469ef274",
       "position": {
         "file": "./make-not-applicable/rules.publicodes",
         "start": { "index": 51, "line": 5, "column": 1 },
-        "end": { "index": 52, "line": 5, "column": 2 }
+        "end": { "index": 51, "line": 5, "column": 1 }
       },
       "value_mechanism": {
         "kind": "expr",
         "type": "unknown",
-        "id": "160bee4e36d230f90cba8cfc1481acbd",
+        "id": "07854a00fa2c6c96b9616d231087e430",
         "position": {
           "file": "./make-not-applicable/rules.publicodes",
           "start": { "index": 54, "line": 5, "column": 4 },
-          "end": { "index": 58, "line": 5, "column": 8 }
+          "end": { "index": 57, "line": 5, "column": 7 }
         },
         "parameters": {
           "kind": "ref",

@@ -126,7 +126,7 @@ Nak not root :
        ╒══  nak_not_root/rules.publicodes:4:5 ══
      3 │   valeur:
      4 │     inversion numérique:
-       │     ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+       │     ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
    Hint: Ce mécanisme ne peut se trouver qu'à la racine
          d'une rêgle.
 

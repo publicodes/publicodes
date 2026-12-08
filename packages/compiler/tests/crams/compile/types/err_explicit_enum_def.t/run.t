@@ -8,7 +8,7 @@ Should throw errors when the inferred type aren't a subset of the declared type:
        ╒══  ./input/rules.publicodes:15:9 ══
     14 │       type:
     15 │         une possibilité:
-       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
        ╒══  ./input/rules.publicodes:16:13 ══
     15 │         une possibilité:
     16 │           - 'foo'
@@ -24,7 +24,7 @@ Should throw errors when the inferred type aren't a subset of the declared type:
        ╒══  ./input/rules.publicodes:19:7 ══
     18 │           - 'toot'
     19 │       variations:
-       │       ˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'super']
+       │       ˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'super']
        ╒══  ./input/rules.publicodes:21:18 ══
     20 │         - si: 20 = 50
     21 │           alors: 'foo'
@@ -32,7 +32,7 @@ Should throw errors when the inferred type aren't a subset of the declared type:
        ╒══  ./input/rules.publicodes:23:18 ══
     22 │         - si: 20 > 50
     23 │           alors: 'super' # error: 'super' is not part of "une possibilité"
-       │                  ˘˘˘˘˘˘˘˘ avec le symbole 'super'
+       │                  ˘˘˘˘˘˘˘ avec le symbole 'super'
   
   
   E040
@@ -41,7 +41,7 @@ Should throw errors when the inferred type aren't a subset of the declared type:
        ╒══  ./input/rules.publicodes:29:9 ══
     28 │       type:
     29 │         une possibilité:
-       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
        ╒══  ./input/rules.publicodes:30:13 ══
     29 │         une possibilité:
     30 │           - 'foo'
@@ -57,7 +57,7 @@ Should throw errors when the inferred type aren't a subset of the declared type:
        ╒══  ./input/rules.publicodes:34:9 ══
     33 │       valeur:
     34 │         variations:
-       │         ˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['super', 'tata']
+       │         ˘˘˘˘˘˘˘˘˘˘ est l'énum ['super', 'tata']
        ╒══  ./input/rules.publicodes:36:20 ══
     35 │           - si: 20 = 50
     36 │             alors: 'super'
@@ -74,7 +74,7 @@ Should throw errors when the inferred type aren't a subset of the declared type:
        ╒══  ./input/rules.publicodes:42:9 ══
     41 │       type:
     42 │         une possibilité:
-       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar']
+       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar']
        ╒══  ./input/rules.publicodes:43:13 ══
     42 │         une possibilité:
     43 │           - 'foo'
@@ -86,7 +86,7 @@ Should throw errors when the inferred type aren't a subset of the declared type:
        ╒══  ./input/rules.publicodes:46:9 ══
     45 │       valeur:
     46 │         variations:
-       │         ˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+       │         ˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
        ╒══  ./input/rules.publicodes:52:12 ══
     51 │       avec:
     52 │         a: 'foo'

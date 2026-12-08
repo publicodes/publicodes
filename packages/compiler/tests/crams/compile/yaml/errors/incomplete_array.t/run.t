@@ -7,7 +7,7 @@ Tableau non fermé
      1 │ a: [a, b,c
        │          ˘
      2 │ b:
-       │ ˘˘
+       │ ˘
    Hint: il manque  `]` pour le fermer, ou `,` pour
          ajouter un élément
   [123]

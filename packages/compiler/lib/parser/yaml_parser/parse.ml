@@ -75,9 +75,9 @@ let parse (filename : File.t) (content : string) : yaml Output.t =
           ; line= start_mark.line + 1
           ; column= start_mark.column + 1 }
       ; end_pos=
-          { index= end_mark.index
+          { index= end_mark.index - 1
           ; line= end_mark.line + 1
-          ; column= end_mark.column + 1 } }
+          ; column= end_mark.column } }
   in
   let transform_error ?(pos = Pos.beginning_of_file filename) result =
     match result with
