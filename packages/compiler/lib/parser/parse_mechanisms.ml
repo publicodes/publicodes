@@ -15,76 +15,76 @@ let value_mechanisms =
     [ ( ( "valeur"
         , { on_root= false
           ; fn=
-              (fun ~pos ~parse value ->
-                let+ value = parse ~pos value in
+              (fun ~parse value ->
+                let+ value = parse value in
                 Value value ) } )
         : string * ('a, 'mark) value_mechanism parse_mechanism )
     ; ( "somme"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ nodes = parse_array ~pos ~parse value in
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
               Sum nodes ) } )
     ; ( "produit"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ nodes = parse_array ~pos ~parse value in
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
               Product nodes ) } )
     ; ( "moyenne"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ nodes = parse_array ~pos ~parse value in
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
               Average nodes ) } )
     ; ( "une de ces conditions"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ nodes = parse_array ~pos ~parse value in
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
               One_of nodes ) } )
     ; ( "toutes ces conditions"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ nodes = parse_array ~pos ~parse value in
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
               All_of nodes ) } )
     ; ( "le maximum de"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ nodes = parse_array ~pos ~parse value in
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
               Max_of nodes ) } )
     ; ( "le minimum de"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ nodes = parse_array ~pos ~parse value in
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
               Min_of nodes ) } )
     ; ("variations", {on_root= false; fn= Mecha_variations.parse})
     ; ( "est applicable"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Is_applicable value ) } )
     ; ( "est non applicable"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Is_not_applicable value ) } )
     ; ( "est défini"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Is_defined value ) } )
     ; ( "est non défini"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Is_not_defined value ) } )
     ; ("inversion numérique", {on_root= true; fn= Mecha_root_finding.parse}) ]
 
@@ -94,39 +94,39 @@ let chainable_mechanisms =
     [ ( ( "applicable si"
         , { on_root= false
           ; fn=
-              (fun ~pos ~parse value ->
-                let+ value = parse ~pos value in
+              (fun ~parse value ->
+                let+ value = parse value in
                 Applicable_if value ) } )
         : string * ('a, 'mark) chainable_mechanism parse_mechanism )
     ; ( "non applicable si"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Not_applicable_if value ) } )
     ; ( "plafond"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Ceiling value ) } )
     ; ( "plancher"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Floor value ) } )
     ; ( "abattement"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Abatement value ) } )
     ; ( "par défaut"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Default value ) } )
     ; ("contexte", {on_root= false; fn= Mecha_contexte.parse})
     ; ("type", {on_root= false; fn= Mecha_type.parse_type})
@@ -134,20 +134,20 @@ let chainable_mechanisms =
     ; ( "arrondi"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Round (Nearest, value) ) } )
     ; ( "arrondi à l'inférieur"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Round (Down, value) ) } )
     ; ( "arrondi au supérieur"
       , { on_root= false
         ; fn=
-            (fun ~pos ~parse value ->
-              let+ value = parse ~pos value in
+            (fun ~parse value ->
+              let+ value = parse value in
               Round (Up, value) ) } ) ]
 
 let find_parse_mechanism ~pos ~is_root hashtbl name =
@@ -161,39 +161,37 @@ let find_parse_mechanism ~pos ~is_root hashtbl name =
       message
   else Output.return fn
 
-let parse_value_mechanism ~pos ~parse ~is_root mapping :
+let parse_value_mechanism ~pos ~parse ~is_root (mapping : Yaml_parser.mapping) :
     ('a, 'mark) value_mechanism Mark.pos Output.t =
   (* 1. Check that there is at most one value mechanism *)
   let mechanism =
-    List.find mapping ~f:(fun (key, _) ->
+    List.find mapping ~f:(fun ((key, _), _) ->
         Hashtbl.mem value_mechanisms (get_value key) )
   in
   match mechanism with
   | None ->
       Output.return (Mark.mk_pos ~pos Not_defined)
-  | Some (key, value) ->
+  | Some ((key, Mark.{pos}), value) ->
       let mechanism_name = get_value key in
-      let pos = Mark.pos key in
       let* mechanism_fn =
         find_parse_mechanism ~pos ~is_root value_mechanisms mechanism_name
       in
-      let+ result = mechanism_fn ~pos ~parse value in
+      let+ result = mechanism_fn ~parse value in
       Mark.mk_pos ~pos result
 
-let parse_chainable_mechanisms ~parse ~is_root mapping :
+let parse_chainable_mechanisms ~parse ~is_root (mapping : Yaml_parser.mapping) :
     ('a, 'mark) chainable_mechanism Mark.pos list Output.t =
   let chainable_mechanism_entries =
-    List.filter mapping ~f:(fun (key, _) ->
+    List.filter mapping ~f:(fun ((key, _), _) ->
         Hashtbl.mem chainable_mechanisms (get_value key) )
   in
   List.map
-    ~f:(fun (key, value) ->
+    ~f:(fun ((key, Mark.{pos}), value) ->
       let mechanism_name = get_value key in
-      let pos = Mark.pos key in
       let* mechanism_fn =
         find_parse_mechanism ~pos ~is_root chainable_mechanisms mechanism_name
       in
-      let+ value = mechanism_fn ~pos ~parse value in
+      let+ value = mechanism_fn ~parse value in
       Mark.mk_pos ~pos value )
     chainable_mechanism_entries
   |> Output.all_keep_logs

@@ -200,10 +200,10 @@ Missing reference :
          n'existe pas
   
   E017 mécanisme invalide [syntax error]
-       ╒══  subjects/missing/rules.publicodes:21:3 ══
-    20 │   valeur: rule vendored c + 3
+       ╒══  subjects/missing/rules.publicodes:22:5 ══
     21 │   importer:
-       │   ˘˘˘˘˘˘˘˘
+    22 │     paquet: package a
+       │     ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
    Hint: clef `modèle` attendue
   [123]
 
