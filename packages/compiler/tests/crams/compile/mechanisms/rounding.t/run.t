@@ -37,7 +37,7 @@ Bad types for arrondi :
        ╒══  type_error/rules.publicodes:14:3 ══
     13 │   valeur: 5€
     14 │   arrondi:
-       │   ˘˘˘˘˘˘˘˘ est n'importe quelle valeur
+       │   ˘˘˘˘˘˘˘ est n'importe quelle valeur
    Hint: arrondi doit être un nombre ou un booléen
   
   E022 type invalide détecté [type error]

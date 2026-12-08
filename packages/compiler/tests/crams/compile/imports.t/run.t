@@ -203,7 +203,7 @@ Missing reference :
        ╒══  subjects/missing/rules.publicodes:21:3 ══
     20 │   valeur: rule vendored c + 3
     21 │   importer:
-       │   ˘˘˘˘˘˘˘˘˘
+       │   ˘˘˘˘˘˘˘˘
    Hint: clef `modèle` attendue
   [123]
 
@@ -231,7 +231,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:3:13 ══
      2 │   valeur: rule vendored a + 3
      3 │   importer: foo/../bar # invalide
-       │             ˘˘˘˘˘˘˘˘˘˘˘
+       │             ˘˘˘˘˘˘˘˘˘˘
    Hint: 'foo/../bar' n'est pas une valeur de modèle
          valide
   
@@ -239,7 +239,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:8:13 ══
      7 │   importer:
      8 │     paquet: ../node_modules/foo # invalide
-       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
    Hint: '../node_modules/foo' n'est pas une valeur de
          paquet valide
   
@@ -247,7 +247,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:15:13 ══
     14 │     paquet: package a
     15 │     modèle: bar/../toot # invalide
-       │             ˘˘˘˘˘˘˘˘˘˘˘˘
+       │             ˘˘˘˘˘˘˘˘˘˘˘
    Hint: 'bar/../toot' n'est pas une valeur de modèle
          valide
   
@@ -255,7 +255,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:21:13 ══
     20 │     paquet: package a
     21 │     modèle: bar/./toot # invalide
-       │             ˘˘˘˘˘˘˘˘˘˘˘
+       │             ˘˘˘˘˘˘˘˘˘˘
    Hint: 'bar/./toot' n'est pas une valeur de modèle
          valide
   
@@ -263,7 +263,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:26:13 ══
     25 │   importer:
     26 │     paquet: ./foo # invalide
-       │             ˘˘˘˘˘˘
+       │             ˘˘˘˘˘
    Hint: './foo' n'est pas une valeur de paquet valide
   [123]
 

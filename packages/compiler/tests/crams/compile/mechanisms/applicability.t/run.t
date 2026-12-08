@@ -66,6 +66,6 @@ Should correctly detect namespace cycle:
        ╒══  ./namespace_cycle/rules.publicodes:4:3 ══
      3 │   non applicable si: b
      4 │   rend la branche applicable: oui
-       │   ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ règle 'a' référencée de nouveau
+       │   ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ règle 'a' référencée de nouveau
   
   [123]

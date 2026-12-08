@@ -170,7 +170,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:20:10 ══
     19 │   valeur: c
     20 │   unité: kg # KO
-       │          ˘˘˘ unité: kg
+       │          ˘˘ unité: kg
   
   
   E025 unités non compatibles [type error]
@@ -181,7 +181,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:30:10 ══
     29 │   valeur: d
     30 │   unité: kg # KO
-       │          ˘˘˘ unité: kg
+       │          ˘˘ unité: kg
   
   [123]
 
@@ -194,7 +194,7 @@ Infer composed `unit` with contexte :
        ╒══  unit-inference-with-contexte/rules.publicodes:3:3 ══
      2 │   unité: €
      3 │   produit:
-       │   ˘˘˘˘˘˘˘˘ unité: €/jour
+       │   ˘˘˘˘˘˘˘ unité: €/jour
        ╒══  unit-inference-with-contexte/rules.publicodes:41:31 ══
     40 │   contexte:
     41 │     chiffre d'affaires . TJM: 600 € # KO : should be €/jour

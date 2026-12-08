@@ -7,7 +7,7 @@ Replacements should be correctly be inferred in enumerations:
        ╒══  ./input/rules.publicodes:31:1 ══
     30 │   public: oui
     31 │ c4: # type unknown
-       │ ˘˘˘
+       │ ˘˘
    Hint: Spécifiez le type de la règle.
    Hint: Par exemple :
          
@@ -19,7 +19,7 @@ Replacements should be correctly be inferred in enumerations:
        ╒══  ./input/rules.publicodes:79:5 ══
     78 │       valeur: c
     79 │     c: # type unknown
-       │     ˘˘
+       │     ˘
    Hint: Spécifiez le type de la règle.
    Hint: Par exemple :
          

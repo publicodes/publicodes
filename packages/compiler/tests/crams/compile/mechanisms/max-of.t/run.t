@@ -5,7 +5,7 @@ Bad types for arrondi :
        ╒══  type_error/rules.publicodes:2:3 ══
      1 │ a:
      2 │   le maximum de: non
-       │   ˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+       │   ˘˘˘˘˘˘˘˘˘˘˘˘˘
   
   
   E025 unités non compatibles [type error]

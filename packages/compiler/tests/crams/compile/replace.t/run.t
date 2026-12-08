@@ -159,7 +159,7 @@ Multiple definitions :
        ╒══  multiple_definitions/rules.publicodes:3:7 ══
      2 │   remplace:
      3 │     - références à:
-       │       ˘˘˘˘˘˘˘˘˘˘˘˘˘
+       │       ˘˘˘˘˘˘˘˘˘˘˘˘
    Hint: Une seule règle peut être référencée à la
          fois dans un « références à »
    Hint: Utilisez plusieurs « références à: » au sein
