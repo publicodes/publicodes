@@ -11,23 +11,23 @@ let def_min = -1000000.0
 
 let def_max = 100000000.0
 
-let parse ~pos ~(parse : parse_value_fn) yaml =
+let parse ~(parse : parse_value_fn) yaml =
   let _ = parse in
   match yaml with
-  | `Scalar with_ ->
-      let+ with_ = parse_ref with_ in
+  | `Scalar with_, Mark.{pos} ->
+      let+ with_ = parse_scalar_ref ~pos with_ in
       let with_ = [with_] in
       let tolerance = def_tolerance in
       let min = def_min in
       let max = def_max in
       Root_finding {with_; tolerance; min; max}
-  | `A with_ ->
-      let+ with_ = parse_refs ~pos with_ in
+  | `A with_, _ ->
+      let+ with_ = parse_refs with_ in
       let tolerance = def_tolerance in
       let min = def_min in
       let max = def_max in
       Root_finding {with_; tolerance; min; max}
-  | `O mapping ->
+  | `O mapping, Mark.{pos} ->
       let* _ =
         check_authorized_keys
           ~keys:["avec"; "tolérance d'erreur"; "min"; "max"]
@@ -35,16 +35,16 @@ let parse ~pos ~(parse : parse_value_fn) yaml =
       in
       let* with_ =
         map_value ~pos mapping "avec" ~f:(function
-          | `A with_, {pos= pos_with} ->
-              parse_refs ~pos:pos_with with_
+          | `A with_, {pos= _} ->
+              parse_refs with_
           | _ ->
               let code, message = Err.parsing_should_be_array in
               fatal_error ~pos ~kind:`Syntax ~code message )
       in
       let map_float default =
         let parse_float = function
-          | value, Mark.{pos} ->
-              let* scalar = get_scalar ~pos value in
+          | value ->
+              let* scalar, Mark.{pos} = get_scalar value in
               let value = get_value scalar in
               get_float ~pos value
         in

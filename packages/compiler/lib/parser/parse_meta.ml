@@ -13,18 +13,17 @@ let reserved_meta =
   ; "note"
   ; "rend la branche applicable" ]
 
-let parse_custom_meta ~pos yaml =
+let parse_custom_meta (yaml : yaml) =
   match yaml with
-  | `A _ | `Scalar _ ->
+  | `A _, Mark.{pos} | `Scalar _, Mark.{pos} ->
       let code, err = Err.parsing_should_be_object in
       Output.fatal_error ~pos ~code ~kind:`Syntax err
-  | `O mapping ->
+  | `O mapping, Mark.{pos} ->
       let reserved_keys =
-        List.filter_map
-          ~f:(fun (k, _) ->
+        List.filter
+          ~f:(fun ((k, _), _) ->
             let key = Yaml_parser.get_value k in
-            if List.exists ~f:(String.equal key) reserved_meta then Some k
-            else None )
+            List.exists ~f:(String.equal key) reserved_meta )
           mapping
       in
       if not (List.is_empty reserved_keys) then
@@ -32,8 +31,7 @@ let parse_custom_meta ~pos yaml =
         (* let open Stdlib.Format in *)
         let reserved_keys_label =
           List.map
-            ~f:(fun k ->
-              let pos = Mark.pos k in
+            ~f:(fun ((k, Mark.{pos}), _) ->
               let key = Yaml_parser.get_value k in
               Mark.mk_pos ~pos key )
             reserved_keys
@@ -48,31 +46,32 @@ let parse_custom_meta ~pos yaml =
             ]
           err
       else
-        let meta = Custom_meta (Yaml_parser.to_json (`O mapping)) in
+        let meta =
+          Custom_meta
+            (Yaml_parser.to_json (Mark.mk_pos ~pos:Pos.dummy (`O mapping)))
+        in
         Output.return (Mark.mk_pos ~pos meta)
 
 let parse mapping =
-  let parse_key (key, value) =
-    let pos = Mark.pos key in
-    let ret value = Output.return (Mark.mk_pos ~pos value) in
+  let parse_key ((key, _), value) =
     match get_value key with
     | "description" ->
-        let* value = get_scalar ~pos value in
-        ret (Description (get_value value))
+        let* value, Mark.{pos} = get_scalar value in
+        Output.return (Mark.mk_pos ~pos (Description (get_value value)))
     | "titre" ->
-        let* value = get_scalar ~pos value in
-        ret (Title (get_value value))
+        let* value, Mark.{pos} = get_scalar value in
+        Output.return (Mark.mk_pos ~pos (Title (get_value value)))
     | "note" ->
-        let* value = get_scalar ~pos value in
-        ret (Note (get_value value))
+        let* value, Mark.{pos} = get_scalar value in
+        Output.return (Mark.mk_pos ~pos (Note (get_value value)))
     | "meta" ->
-        parse_custom_meta ~pos:(Mark.pos key) value
+        parse_custom_meta value
     | "public" ->
-        let* _ = Parser_utils.check_boolean ~pos value in
-        ret Public
+        let* _, Mark.{pos} = Parser_utils.check_boolean value in
+        Output.return (Mark.mk_pos ~pos Public)
     | "rend la branche applicable" ->
-        let* _ = Parser_utils.check_boolean ~pos value in
-        ret Make_namespace_applicable
+        let* _, Mark.{pos} = Parser_utils.check_boolean value in
+        Output.return (Mark.mk_pos ~pos Make_namespace_applicable)
     | _ ->
         Output.empty
   in
