@@ -6,6 +6,6 @@ Caractère non valide
   fin de fichier inattendue (il manque un caractère) [yaml error]
        ╒══  input/rules.publicodes:1:1 ══
      1 │ '
-       │ ˘
+       │ 
    Hint: Par exemple, `"`, `'`, ou `]`
   [123]

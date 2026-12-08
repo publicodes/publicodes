@@ -5,21 +5,21 @@ Correctly handle types:
     "charges": {
       "type": "number",
       "unit": "€",
-      "id": "0846e7223371e7695bc84fa24b152ae8",
+      "id": "945dd5d0d25598a3b3a1ae69ccb57d9d",
       "position": {
         "file": "./rules.publicodes",
         "start": { "index": 0, "line": 1, "column": 1 },
-        "end": { "index": 7, "line": 1, "column": 8 }
+        "end": { "index": 6, "line": 1, "column": 7 }
       },
       "value_mechanism": {
         "kind": "not_defined",
         "type": "number",
         "unit": "€",
-        "id": "0846e7223371e7695bc84fa24b152ae8",
+        "id": "945dd5d0d25598a3b3a1ae69ccb57d9d",
         "position": {
           "file": "./rules.publicodes",
           "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 7, "line": 1, "column": 8 }
+          "end": { "index": 6, "line": 1, "column": 7 }
         }
       },
       "chained_mechanisms": [
@@ -27,21 +27,21 @@ Correctly handle types:
           "kind": "not_applicable_if",
           "type": "number",
           "unit": "€",
-          "id": "c1859bafd56fe39b34c194f7d3c1177f",
+          "id": "7a8257422bc1a9193d695bb5429dca0f",
           "position": {
             "file": "./rules.publicodes",
             "start": { "index": 11, "line": 2, "column": 3 },
-            "end": { "index": 28, "line": 2, "column": 20 }
+            "end": { "index": 27, "line": 2, "column": 19 }
           },
           "parameters": {
             "value_mechanism": {
               "kind": "expr",
               "type": "boolean",
-              "id": "4b9bdf5bb6ea3b7b9af4cf02797ba5ac",
+              "id": "8302f2e86a2104e397d6e4823ba3b94b",
               "position": {
                 "file": "./rules.publicodes",
                 "start": { "index": 30, "line": 2, "column": 22 },
-                "end": { "index": 47, "line": 2, "column": 39 }
+                "end": { "index": 46, "line": 2, "column": 38 }
               },
               "parameters": {
                 "kind": "ref",
@@ -62,33 +62,33 @@ Correctly handle types:
           "kind": "default",
           "type": "number",
           "unit": "€",
-          "id": "876d863cce88f8f2cade5d2c7f2dac27",
+          "id": "5e1ddb62a295df8c3c3e8bc0047ffa11",
           "position": {
             "file": "./rules.publicodes",
             "start": { "index": 50, "line": 3, "column": 3 },
-            "end": { "index": 60, "line": 3, "column": 13 }
+            "end": { "index": 59, "line": 3, "column": 12 }
           },
           "parameters": {
             "value_mechanism": {
               "kind": "value",
               "type": "number",
               "unit": "€",
-              "id": "a405e95cbda165a714045e7b1f804dd1",
+              "id": "2f0044d929ffd43b13781fd19eda7d45",
               "position": {
                 "file": "./rules.publicodes",
                 "start": { "index": 66, "line": 4, "column": 5 },
-                "end": { "index": 72, "line": 4, "column": 11 }
+                "end": { "index": 71, "line": 4, "column": 10 }
               },
               "parameters": {
                 "value_mechanism": {
                   "kind": "expr",
                   "type": "number",
                   "unit": "€",
-                  "id": "ae69b98213f58d40bf6d5fe73989976f",
+                  "id": "318dbd2a53f9655b86867deada394506",
                   "position": {
                     "file": "./rules.publicodes",
                     "start": { "index": 74, "line": 4, "column": 13 },
-                    "end": { "index": 98, "line": 4, "column": 37 }
+                    "end": { "index": 97, "line": 4, "column": 36 }
                   },
                   "parameters": {
                     "kind": "mul",
@@ -140,22 +140,22 @@ Correctly handle types:
                 "kind": "floor",
                 "type": "number",
                 "unit": "€",
-                "id": "13f89c4e9c26afab53267f0febeac16f",
+                "id": "6019616f50f3f7b0dd930241c3649181",
                 "position": {
                   "file": "./rules.publicodes",
                   "start": { "index": 103, "line": 5, "column": 5 },
-                  "end": { "index": 111, "line": 5, "column": 13 }
+                  "end": { "index": 110, "line": 5, "column": 12 }
                 },
                 "parameters": {
                   "value_mechanism": {
                     "kind": "expr",
                     "type": "number",
                     "unit": "€",
-                    "id": "59d1f55bb391ebec202dd9796a529630",
+                    "id": "58085e5a21f2b75d4a980c107270175c",
                     "position": {
                       "file": "./rules.publicodes",
                       "start": { "index": 113, "line": 5, "column": 15 },
-                      "end": { "index": 117, "line": 5, "column": 19 }
+                      "end": { "index": 116, "line": 5, "column": 18 }
                     },
                     "parameters": {
                       "kind": "constant",
@@ -184,41 +184,41 @@ Correctly handle types:
     },
     "auto-entrepreneur": {
       "type": "boolean",
-      "id": "92c982ff24410dae46958c6bb3b3254b",
+      "id": "5ff8e18608e8eb7cbc8dcbf677eea055",
       "position": {
         "file": "./rules.publicodes",
         "start": { "index": 119, "line": 7, "column": 1 },
-        "end": { "index": 136, "line": 7, "column": 18 }
+        "end": { "index": 135, "line": 7, "column": 17 }
       },
       "value_mechanism": {
         "kind": "not_defined",
         "type": "boolean",
-        "id": "92c982ff24410dae46958c6bb3b3254b",
+        "id": "5ff8e18608e8eb7cbc8dcbf677eea055",
         "position": {
           "file": "./rules.publicodes",
           "start": { "index": 119, "line": 7, "column": 1 },
-          "end": { "index": 136, "line": 7, "column": 18 }
+          "end": { "index": 135, "line": 7, "column": 17 }
         }
       },
       "chained_mechanisms": [
         {
           "kind": "default",
           "type": "boolean",
-          "id": "b5b3089c3b04c7aec26114c947ab235b",
+          "id": "a5c1d0edd72dee5882ee407065b70239",
           "position": {
             "file": "./rules.publicodes",
             "start": { "index": 140, "line": 8, "column": 3 },
-            "end": { "index": 150, "line": 8, "column": 13 }
+            "end": { "index": 149, "line": 8, "column": 12 }
           },
           "parameters": {
             "value_mechanism": {
               "kind": "expr",
               "type": "boolean",
-              "id": "59fd21950c289c677035d01c2bf5301a",
+              "id": "b7e4ac299efe8a1b1438fcbfe8da7a1e",
               "position": {
                 "file": "./rules.publicodes",
                 "start": { "index": 152, "line": 8, "column": 15 },
-                "end": { "index": 155, "line": 8, "column": 18 }
+                "end": { "index": 154, "line": 8, "column": 17 }
               },
               "parameters": {
                 "kind": "constant",
@@ -240,32 +240,32 @@ Correctly handle types:
     "chiffre d'affaires": {
       "type": "number",
       "unit": "€",
-      "id": "234db2f513ac7f19f8e1d2d5b693fe29",
+      "id": "fdaad699ea97e0b12972464755003cb1",
       "position": {
         "file": "./rules.publicodes",
         "start": { "index": 157, "line": 10, "column": 1 },
-        "end": { "index": 175, "line": 10, "column": 19 }
+        "end": { "index": 174, "line": 10, "column": 18 }
       },
       "value_mechanism": {
         "kind": "value",
         "type": "number",
         "unit": "€",
-        "id": "757baf5818471e3cb036f7b903da16a2",
+        "id": "2c24cba616ec55b926c42c2065f0cb4c",
         "position": {
           "file": "./rules.publicodes",
           "start": { "index": 179, "line": 11, "column": 3 },
-          "end": { "index": 185, "line": 11, "column": 9 }
+          "end": { "index": 184, "line": 11, "column": 8 }
         },
         "parameters": {
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
             "unit": "€",
-            "id": "dc3cb5b648ba8291a99f727fe9fb3395",
+            "id": "e282f16536cd4d2e04d2d15b30e19871",
             "position": {
               "file": "./rules.publicodes",
               "start": { "index": 187, "line": 11, "column": 11 },
-              "end": { "index": 189, "line": 11, "column": 13 }
+              "end": { "index": 188, "line": 11, "column": 12 }
             },
             "parameters": {
               "kind": "constant",
@@ -288,11 +288,11 @@ Correctly handle types:
           "kind": "type_def",
           "type": "number",
           "unit": "€",
-          "id": "1e1eaf10eebaec02a8966af9f905b960",
+          "id": "6ec2c4163172bfabbd26094413859e59",
           "position": {
             "file": "./rules.publicodes",
             "start": { "index": 192, "line": 12, "column": 3 },
-            "end": { "index": 197, "line": 12, "column": 8 }
+            "end": { "index": 196, "line": 12, "column": 7 }
           },
           "parameters": { "type": "number", "unit": "€" }
         }
