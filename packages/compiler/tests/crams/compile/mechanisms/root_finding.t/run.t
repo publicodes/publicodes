@@ -172,34 +172,38 @@ Should correctly report invalid fields:
        ╒══  ./err_invalid_fields/rules.publicodes:7:5 ══
      6 │     max: 100000
      7 │     tolerance: 0.001
-       │     ˘˘˘˘˘˘˘˘˘˘
+       │     ˘˘˘˘˘˘˘˘˘
    Hint: La clé `tolerance` n'est pas valide
   
   E017 mécanisme invalide [syntax error]
-       ╒══  ./err_invalid_fields/rules.publicodes:12:3 ══
-    11 │ missing 'avec':
+       ╒══  ./err_invalid_fields/rules.publicodes:13:5 ══
     12 │   inversion numérique:
-       │   ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+    13 │     min: 0
+       │     ˘˘˘˘˘˘
+    14 │     max: 100000
+       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+    15 │     tolérance: 0.001
+       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
    Hint: clef `avec` attendue
   
   E015 mauvaise valeure [syntax error]
-       ╒══  ./err_invalid_fields/rules.publicodes:21:5 ══
+       ╒══  ./err_invalid_fields/rules.publicodes:21:10 ══
     20 │       - a
     21 │     max: oui
-       │     ˘˘˘˘
+       │          ˘˘˘
    Hint: valeure flotante invalide
   
   E015 mauvaise valeure [syntax error]
-       ╒══  ./err_invalid_fields/rules.publicodes:22:5 ══
+       ╒══  ./err_invalid_fields/rules.publicodes:22:10 ══
     21 │     max: oui
     22 │     min: oui
-       │     ˘˘˘˘
+       │          ˘˘˘
    Hint: valeure flotante invalide
   
   E015 mauvaise valeure [syntax error]
-       ╒══  ./err_invalid_fields/rules.publicodes:23:5 ══
+       ╒══  ./err_invalid_fields/rules.publicodes:23:16 ══
     22 │     min: oui
     23 │     tolérance: "valeur"
-       │     ˘˘˘˘˘˘˘˘˘˘
+       │                ˘˘˘˘˘˘˘˘
    Hint: valeure flotante invalide
   [123]
