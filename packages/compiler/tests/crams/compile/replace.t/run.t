@@ -156,10 +156,14 @@ Multiple definitions :
   $ publicodes compile multiple_definitions  -t debug_eval_tree -o -
   
   E017 mécanisme invalide [syntax error]
-       ╒══  multiple_definitions/rules.publicodes:3:7 ══
-     2 │   remplace:
+       ╒══  multiple_definitions/rules.publicodes:4:11 ══
      3 │     - références à:
-       │       ˘˘˘˘˘˘˘˘˘˘˘˘
+     4 │         - b
+       │           ˘
+     5 │         - x
+       │ ˘˘˘˘˘˘˘˘˘˘˘
+     6 │     - références à: c
+       │ ˘˘˘˘
    Hint: Une seule règle peut être référencée à la
          fois dans un « références à »
    Hint: Utilisez plusieurs « références à: » au sein

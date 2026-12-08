@@ -15,11 +15,11 @@ Correctly handle types:
         "kind": "not_defined",
         "type": "number",
         "unit": "€",
-        "id": "945dd5d0d25598a3b3a1ae69ccb57d9d",
+        "id": "32ab3bf83f2f984416bf205eb14ec2e8",
         "position": {
           "file": "./rules.publicodes",
-          "start": { "index": 0, "line": 1, "column": 1 },
-          "end": { "index": 6, "line": 1, "column": 7 }
+          "start": { "index": 11, "line": 2, "column": 3 },
+          "end": { "index": 116, "line": 5, "column": 18 }
         }
       },
       "chained_mechanisms": [
@@ -193,11 +193,11 @@ Correctly handle types:
       "value_mechanism": {
         "kind": "not_defined",
         "type": "boolean",
-        "id": "5ff8e18608e8eb7cbc8dcbf677eea055",
+        "id": "c2d2ad6d3bd18c8a7d61b876b830377b",
         "position": {
           "file": "./rules.publicodes",
-          "start": { "index": 119, "line": 7, "column": 1 },
-          "end": { "index": 135, "line": 7, "column": 17 }
+          "start": { "index": 140, "line": 8, "column": 3 },
+          "end": { "index": 154, "line": 8, "column": 17 }
         }
       },
       "chained_mechanisms": [

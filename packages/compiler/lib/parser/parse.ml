@@ -40,10 +40,10 @@ type context =
   ; current_module: File.t (* the current module path *) }
 
 let rec parse_rule ~default_to_public ~ctx (name, yaml) =
-  let* name, {pos} = parse_ref name in
+  let* name, {pos} = parse_yaml_ref name in
   let name = ctx.current_rule_name @ name in
   let* value =
-    Parse_value.parse_value ~error_if_undefined:false ~is_root:true ~pos yaml
+    Parse_value.parse_value ~error_if_undefined:false ~is_root:true yaml
   in
   let default_meta =
     if default_to_public then [Mark.mk_pos ~pos:Pos.dummy Public] else []
@@ -58,9 +58,9 @@ let rec parse_rule ~default_to_public ~ctx (name, yaml) =
     ; make_applicable= [] }
   in
   match yaml with
-  | `Scalar _ ->
+  | `Scalar _, _ ->
       Output.return [parsed_rule]
-  | `O yaml ->
+  | `O yaml, _ ->
       let* _ =
         Parser_utils.check_authorized_keys ~keys:authorized_keys
           ~hints:
@@ -71,8 +71,8 @@ let rec parse_rule ~default_to_public ~ctx (name, yaml) =
       let* meta = Parse_meta.parse yaml in
       let meta = default_meta @ meta in
       let* with_ =
-        map_value ~pos ~default:[] yaml "avec" ~f:(fun (rules, {pos}) ->
-            parse_rules ~default_to_public ~pos
+        map_value ~pos ~default:[] yaml "avec" ~f:(fun rules ->
+            parse_rules ~default_to_public
               ~ctx:{ctx with current_rule_name= name}
               rules )
       in
@@ -82,14 +82,13 @@ let rec parse_rule ~default_to_public ~ctx (name, yaml) =
           yaml
       in
       let* replace =
-        map_value ~pos ~default:[] yaml "remplace" ~f:(fun (replace, {pos}) ->
-            parse_one_or_many ~f:(Parse_replace.parse_replace ~pos) replace )
+        map_value ~pos ~default:[] yaml "remplace" ~f:(fun replace ->
+            parse_one_or_many ~f:Parse_replace.parse_replace replace )
       in
       let* make_not_applicable =
         map_value ~pos ~default:[] yaml "rend non applicable"
-          ~f:(fun (make_not_applicable, {pos}) ->
-            parse_one_or_many
-              ~f:(Parse_replace.parse_make_not_applicable ~pos)
+          ~f:(fun make_not_applicable ->
+            parse_one_or_many ~f:Parse_replace.parse_make_not_applicable
               make_not_applicable )
       in
       Output.return
@@ -101,15 +100,14 @@ let rec parse_rule ~default_to_public ~ctx (name, yaml) =
             ; make_not_applicable
             ; make_applicable= [] } ]
         @ with_ @ import )
-  | `A _ ->
+  | `A _, _ ->
       (* Should not happen because already checked by parse_value*)
       Output.empty
 
 and parse_import ~pos ~default_to_public ~ctx mapping =
-  let parse_package value pos =
-    let* scalar = get_scalar ~pos value in
+  let parse_package value =
+    let* scalar, Mark.{pos} = get_scalar value in
     let value = get_value scalar in
-    let pos = Mark.pos scalar in
     if not (File.is_valid_import_str value) then
       let code, message = Err.invalid_path in
       Output.fatal_error ~pos ~code ~kind:`Syntax message
@@ -181,20 +179,20 @@ and parse_import ~pos ~default_to_public ~ctx mapping =
         | `Scalar scalar ->
             let value = get_value scalar in
             let* module_ = check_module value in
-            Output.return (ctx.current_package, (module_, Mark.pos scalar))
+            Output.return (ctx.current_package, (module_, pos))
         | `O mapping ->
             let* module_ =
               let* value, pos =
-                map_value ~pos mapping "modèle" ~f:(fun (value, {pos}) ->
-                    let+ scalar = get_scalar ~pos value in
-                    (get_value scalar, Mark.pos scalar) )
+                map_value ~pos mapping "modèle" ~f:(fun value ->
+                    let+ scalar, Mark.{pos} = get_scalar value in
+                    (get_value scalar, pos) )
               in
               let* module_ = check_module value in
               Output.return (module_, pos)
             in
             map_value ~pos ~default:(ctx.current_package, module_)
-              mapping "paquet" ~f:(fun (package, {pos}) ->
-                let+ package = parse_package package pos in
+              mapping "paquet" ~f:(fun package ->
+                let+ package = parse_package package in
                 (Some package, module_) )
       in
       let* module_ =
@@ -290,7 +288,6 @@ and parse_files ~default_to_public ~ctx ?(pos = Pos.dummy) input_files =
         (* Parse the file content *)
         to_yaml ~filename file_content
         >>= parse_rules ~default_to_public
-              ~pos:(Pos.beginning_of_file filename)
               ~ctx:
                 { ctx with
                   files= ctx.files @ [filename]
@@ -301,21 +298,21 @@ and parse_files ~default_to_public ~ctx ?(pos = Pos.dummy) input_files =
     ~f:(fun acc program -> Ast.merge acc program)
     ~init:[] unresolved_programs
 
-and parse_rules ~default_to_public ~pos ~ctx yaml =
+and parse_rules ~default_to_public ~ctx (yaml : yaml) =
   match yaml with
-  | `O [] ->
+  | `O [], Mark.{pos} ->
       let code, message =
         if List.is_empty ctx.current_rule_name then Err.yaml_empty_file
         else Err.parsing_should_be_object
       in
       Output.fatal_error ~code ~pos ~kind:`Syntax message
-  | `O mapping ->
+  | `O mapping, _ ->
       let+ rules =
         List.map ~f:(parse_rule ~default_to_public ~ctx) mapping
         |> Output.all_keep_logs
       in
       List.concat rules
-  | _ ->
+  | _, Mark.{pos} ->
       let code, message = Err.parsing_should_be_object in
       Output.fatal_error ~pos ~code ~kind:`Syntax message
 
