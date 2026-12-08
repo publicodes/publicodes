@@ -7,43 +7,42 @@ open Parser_utils
 (* Parse a value (mechanisms or scalar) *)
 
 (** FIXME: should handle creating value with dummy mark *)
-let rec parse_value ?(error_if_undefined = true) ?(is_root = false) ~pos
-    (yaml : yaml) : Ast.value Output.t =
+let rec parse_value ?(error_if_undefined = true) ?(is_root = false) (yaml : yaml)
+    : Ast.value Output.t =
   match yaml with
-  | `Scalar ({value; style}, {pos= value_pos}) -> (
+  | `Scalar {value; style}, Mark.{pos} -> (
     match style with
     | `Single_quoted ->
         Output.return
           (Mark.mk_pos ~pos
              { value=
                  Mark.mk_pos ~pos
-                   (Expr (Mark.mk_pos ~pos:value_pos (Const (Symbol value))))
+                   (Expr (Mark.mk_pos ~pos (Const (Symbol value))))
              ; chainable_mechanisms= [] } )
     | `Double_quoted ->
         Output.return
           (Mark.mk_pos ~pos
              { value=
                  Mark.mk_pos ~pos
-                   (Expr (Mark.mk_pos ~pos:value_pos (Const (String value))))
+                   (Expr (Mark.mk_pos ~pos (Const (String value))))
              ; chainable_mechanisms= [] } )
     | _ when String.equal value "" ->
         let logs =
           if error_if_undefined then
             let code, message = Err.parsing_empty_value in
             [ Log.error ~pos ~code ~kind:`Syntax message
-                ~labels:[Mark.mk_pos ~pos:value_pos "valeur attendue ici"] ]
+                ~labels:[Mark.mk_pos ~pos "valeur attendue ici"] ]
           else []
         in
         Output.return ~logs
           (Mark.mk_pos ~pos
              {value= Mark.mk_pos ~pos Not_defined; chainable_mechanisms= []} )
     | _ ->
-        let* expr = Expr.parse ~pos:value_pos value in
+        let* expr = Expr.parse ~pos value in
         Output.return
-          (Mark.mk_pos ~pos:value_pos
-             { value= Mark.mk_pos ~pos:value_pos (Expr expr)
-             ; chainable_mechanisms= [] } ) )
-  | `O mapping ->
+          (Mark.mk_pos ~pos
+             {value= Mark.mk_pos ~pos (Expr expr); chainable_mechanisms= []} ) )
+  | `O mapping, Mark.{pos} ->
       let* mapping = remove_double mapping in
       let* value =
         (* NOTE: pourquoi avoir la fonction parse comme arguement si c'est
@@ -67,7 +66,7 @@ let rec parse_value ?(error_if_undefined = true) ?(is_root = false) ~pos
             []
       in
       Output.return ~logs (Mark.mk_pos ~pos {value; chainable_mechanisms})
-  | `A _ ->
+  | `A _, Mark.{pos} ->
       let logs =
         let code, message = Err.parsing_should_be_array in
         [ Log.error ~pos ~code ~kind:`Syntax message

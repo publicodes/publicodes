@@ -5,10 +5,16 @@ Should throw errors when the inferred type aren't a subset of the declared type:
   E040
   le symbole 'super' ne fait pas partie de l'énumération [type
   error]
-       ╒══  ./input/rules.publicodes:15:9 ══
-    14 │       type:
+       ╒══  ./input/rules.publicodes:16:13 ══
     15 │         une possibilité:
-       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+    16 │           - 'foo'
+       │             ˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+    17 │           - 'bar'
+       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+    18 │           - 'toot'
+       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+    19 │       variations:
+       │ ˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
        ╒══  ./input/rules.publicodes:16:13 ══
     15 │         une possibilité:
     16 │           - 'foo'
@@ -38,10 +44,16 @@ Should throw errors when the inferred type aren't a subset of the declared type:
   E040
   les symboles 'super', 'tata' ne font pas partie de l'énumération
   [type error]
-       ╒══  ./input/rules.publicodes:29:9 ══
-    28 │       type:
+       ╒══  ./input/rules.publicodes:30:13 ══
     29 │         une possibilité:
-       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+    30 │           - 'foo'
+       │             ˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+    31 │           - 'bar'
+       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+    32 │           - 'toot'
+       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
+    33 │       valeur:
+       │ ˘˘˘˘˘˘ est l'énum ['foo', 'bar', 'toot']
        ╒══  ./input/rules.publicodes:30:13 ══
     29 │         une possibilité:
     30 │           - 'foo'
@@ -71,10 +83,14 @@ Should throw errors when the inferred type aren't a subset of the declared type:
   E040
   le symbole 'toot' ne fait pas partie de l'énumération [type
   error]
-       ╒══  ./input/rules.publicodes:42:9 ══
-    41 │       type:
+       ╒══  ./input/rules.publicodes:43:13 ══
     42 │         une possibilité:
-       │         ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar']
+    43 │           - 'foo'
+       │             ˘˘˘˘˘ est l'énum ['foo', 'bar']
+    44 │           - 'bar'
+       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l'énum ['foo', 'bar']
+    45 │       valeur:
+       │ ˘˘˘˘˘˘ est l'énum ['foo', 'bar']
        ╒══  ./input/rules.publicodes:43:13 ══
     42 │         une possibilité:
     43 │           - 'foo'

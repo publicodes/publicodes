@@ -53,18 +53,11 @@ Wrongly formatted variations :
    Hint: La clé `sinon` n'est pas valide
   
   E017 mécanisme invalide [syntax error]
-       ╒══  ./syntax_error/rules.publicodes:8:3 ══
-     7 │ b:
-     8 │   variations:
-       │   ˘˘˘˘˘˘˘˘˘˘
+       ╒══  ./syntax_error/rules.publicodes:11:7 ══
+    10 │       alors: 200
+    11 │     - si: 300 # KO
+       │       ˘˘˘˘˘˘˘
    Hint: clef `alors` attendue
-  
-  E017 mécanisme invalide [syntax error]
-       ╒══  ./syntax_error/rules.publicodes:14:3 ══
-    13 │ c:
-    14 │   variations:
-       │   ˘˘˘˘˘˘˘˘˘˘
-   Hint: clef `si` attendue
   
   E017 mécanisme invalide [syntax error]
        ╒══  ./syntax_error/rules.publicodes:15:7 ══
@@ -74,10 +67,17 @@ Wrongly formatted variations :
    Hint: La clé `sinon` n'est pas valide
   
   E017 mécanisme invalide [syntax error]
-       ╒══  ./syntax_error/rules.publicodes:20:3 ══
-    19 │ d:
+       ╒══  ./syntax_error/rules.publicodes:15:7 ══
+    14 │   variations:
+    15 │     - sinon: 200 # KO
+       │       ˘˘˘˘˘˘˘˘˘˘
+   Hint: clef `si` attendue
+  
+  E017 mécanisme invalide [syntax error]
+       ╒══  ./syntax_error/rules.publicodes:21:7 ══
     20 │   variations:
-       │   ˘˘˘˘˘˘˘˘˘˘
+    21 │     - sinon: 340 # KO
+       │       ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
    Hint: Il doit y avoir au moins une variation en plus de
          la clause « sinon »
   [123]
