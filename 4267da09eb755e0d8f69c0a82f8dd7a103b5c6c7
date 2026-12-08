@@ -49,6 +49,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0a870dae_976b4fcc",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:49:34Z",
+      "side": 1,
+      "message": "En faite, il y aurait juste besoin d\u0027une hash table `rule_name -\u003e Set[RuleName]` non ? Y a-t-il un besoin particulier pour passer par un graphe ?",
+      "parentUuid": "2d9d78d7_a340b14d",
+      "range": {
+        "startLine": 21,
+        "startChar": 36,
+        "endLine": 21,
+        "endChar": 51
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e9038b81_39e57184",
         "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
         "patchSetId": 4
