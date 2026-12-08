@@ -2,10 +2,10 @@ Bad types for arrondi :
   $ publicodes compile type_error -t debug_eval_tree -o -
   
   E011 tableau attendu [syntax error]
-       ╒══  type_error/rules.publicodes:2:3 ══
+       ╒══  type_error/rules.publicodes:2:18 ══
      1 │ a:
      2 │   le maximum de: non
-       │   ˘˘˘˘˘˘˘˘˘˘˘˘˘
+       │                  ˘˘˘
   
   
   E025 unités non compatibles [type error]
