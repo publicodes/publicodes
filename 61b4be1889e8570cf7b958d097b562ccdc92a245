@@ -16,6 +16,29 @@
       "message": "A very agg",
       "revId": "61b4be1889e8570cf7b958d097b562ccdc92a245",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2bc24bdb_2cbed64c",
+        "filename": "packages/compiler/lib/parser/yaml_parser/ast.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T15:47:33Z",
+      "side": 1,
+      "message": "On est d\u0027accord que la position ici correspond à l\u0027exemple de l\u0027expression `\u003ckey\u003e: \u003cvalue\u003e` et pas simplement `\u003ckey\u003e` ? Au quel cas, il serait peut-être plus judicieux d\u0027avoir\n\n```\nmapping \u003d (scalar * yaml) Mark.pos list\n```\n\nJe sais pas à quel point c\u0027est plus ergonomique d\u0027avoir la position sur le scalaire, mais pour moi c\u0027est plus clair de savoir à quoi la position correspond.",
+      "range": {
+        "startLine": 19,
+        "startChar": 14,
+        "endLine": 19,
+        "endChar": 38
+      },
+      "revId": "61b4be1889e8570cf7b958d097b562ccdc92a245",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
