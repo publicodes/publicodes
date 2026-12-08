@@ -17,9 +17,9 @@ Should return a type error when context usage is inconsistent:
     19 │         contexte:
     20 │           ref: 2 euro
        │                ˘˘˘˘˘˘ unité: euro
-       ╒══  ./input/rules.publicodes:22:5 ══
-    21 │   avec:
+       ╒══  ./input/rules.publicodes:23:7 ══
     22 │     ref:
-       │     ˘˘˘ unité: euros
+    23 │       public: oui
+       │       ˘˘˘˘˘˘˘˘˘˘˘ unité: euros
   
   [123]

@@ -5,17 +5,16 @@ open Output.Let_syntax
 open Shared.Typ
 open Yaml_parser
 
-let parse_symbol ~pos yaml =
+let parse_symbol yaml =
   match yaml with
-  | `Scalar scalar ->
-      let pos = Mark.pos scalar in
-      let {value; style} = Mark.remove scalar in
+  | `Scalar scalar, Mark.{pos} ->
+      let {value; style} = scalar in
       if Poly.( = ) style `Single_quoted then
         Output.return (Mark.mk_pos ~pos (LSymbol value))
       else
         let code, message = Err.invalid_symbol in
         Output.fatal_error ~pos ~kind:`Syntax ~code message
-  | _ ->
+  | _, {pos} ->
       let code, message = Err.invalid_symbol in
       Output.fatal_error ~pos ~kind:`Syntax ~code message
 
@@ -24,40 +23,39 @@ let parse_possibility ~pos (mapping : Yaml_parser.mapping) =
     | `A consts, Mark.{pos} ->
         let* symbols =
           (* FIXME: we should handle all the literals here, not just symbols. *)
-          List.map consts ~f:(parse_symbol ~pos) |> Output.all_keep_logs
+          List.map consts ~f:parse_symbol |> Output.all_keep_logs
         in
         Output.return (Shared_ast.Type (Mark.mk_pos ~pos (TEnum symbols)))
-    | _ ->
+    | _, Mark.{pos} ->
         let code, message = Err.parsing_should_be_array in
         Output.fatal_error ~pos ~kind:`Syntax ~code message )
 
-let parse_type ~pos ~parse:_ value =
+let parse_type ~parse:_ value =
   match value with
-  | `Scalar scalar -> (
-      let pos = Mark.pos scalar in
-      match Yaml_parser.get_value scalar with
-      | "texte" ->
-          Output.return (Shared_ast.Type (Mark.mk_pos ~pos TString))
-      | "booléen" ->
-          Output.return (Shared_ast.Type (Mark.mk_pos ~pos TBool))
-      | "date" ->
-          Output.return (Shared_ast.Type (Mark.mk_pos ~pos TDate))
-      | "nombre" ->
-          Output.return (Shared_ast.Type (Mark.mk_pos ~pos (TNumber None)))
-      | "" ->
-          let code, message = Err.parsing_empty_value in
-          Output.fatal_error ~pos ~kind:`Syntax ~code message
-      | _ ->
-          (* FIXME: should be an invalid_type error *)
-          let code, message = Err.invalid_value in
-          Output.fatal_error ~pos ~kind:`Syntax ~code message
-            ~labels:
-              [ Mark.mk_pos ~pos
-                  "Les types valides sont `texte`, `booléen`, `date` ou \
-                   `nombre`." ] )
-  | `O mapping ->
+  | `Scalar scalar, Mark.{pos} -> (
+    match Yaml_parser.get_value scalar with
+    | "texte" ->
+        Output.return (Shared_ast.Type (Mark.mk_pos ~pos TString))
+    | "booléen" ->
+        Output.return (Shared_ast.Type (Mark.mk_pos ~pos TBool))
+    | "date" ->
+        Output.return (Shared_ast.Type (Mark.mk_pos ~pos TDate))
+    | "nombre" ->
+        Output.return (Shared_ast.Type (Mark.mk_pos ~pos (TNumber None)))
+    | "" ->
+        let code, message = Err.parsing_empty_value in
+        Output.fatal_error ~pos ~kind:`Syntax ~code message
+    | _ ->
+        (* FIXME: should be an invalid_type error *)
+        let code, message = Err.invalid_value in
+        Output.fatal_error ~pos ~kind:`Syntax ~code message
+          ~labels:
+            [ Mark.mk_pos ~pos
+                "Les types valides sont `texte`, `booléen`, `date` ou `nombre`."
+            ] )
+  | `O mapping, Mark.{pos} ->
       parse_possibility ~pos mapping
-  | _ ->
+  | _, Mark.{pos} ->
       let code, message = Err.parsing_should_be_scalar in
       Output.fatal_error ~pos ~kind:`Syntax ~code message
         ~hints:
@@ -65,10 +63,9 @@ let parse_type ~pos ~parse:_ value =
              tableau a été trouvé."
           ; "Vérifiez l'indentation." ]
 
-let parse_units ~pos ~parse:_ value =
-  let* scalar = Parser_utils.get_scalar ~pos value in
+let parse_units ~parse:_ value =
+  let* scalar, Mark.{pos} = Parser_utils.get_scalar value in
   let value = Yaml_parser.get_value scalar in
-  let pos = Mark.pos scalar in
   match value with
   | "" ->
       Output.return

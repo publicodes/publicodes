@@ -1022,11 +1022,11 @@ Valid json doc :
         "kind": "not_defined",
         "type": "number",
         "unit": "aucune",
-        "id": "f908b43d24058caa2b466a2dec01dfcf",
+        "id": "ed282c7af3158bb37ca9ca3594e174c1",
         "position": {
           "file": "./rules.publicodes",
-          "start": { "index": 528, "line": 44, "column": 1 },
-          "end": { "index": 528, "line": 44, "column": 1 }
+          "start": { "index": 533, "line": 45, "column": 3 },
+          "end": { "index": 561, "line": 46, "column": 16 }
         }
       },
       "chained_mechanisms": [
@@ -1266,11 +1266,11 @@ Valid json doc :
         "kind": "not_defined",
         "type": "number",
         "unit": "aucune",
-        "id": "feb0419b5ba3943aedd3daad71c8ca70",
+        "id": "5406acb47c400416d4bf2a80a64d7c6a",
         "position": {
           "file": "./rules.publicodes",
-          "start": { "index": 622, "line": 53, "column": 1 },
-          "end": { "index": 622, "line": 53, "column": 1 }
+          "start": { "index": 627, "line": 54, "column": 3 },
+          "end": { "index": 638, "line": 54, "column": 14 }
         }
       },
       "chained_mechanisms": [
@@ -1326,11 +1326,11 @@ Valid json doc :
         "kind": "not_defined",
         "type": "number",
         "unit": "aucune",
-        "id": "bc2956781cef1d6b192a53f236957ce4",
+        "id": "3845f322834ca830e57c8997bd012476",
         "position": {
           "file": "./rules.publicodes",
-          "start": { "index": 640, "line": 55, "column": 1 },
-          "end": { "index": 640, "line": 55, "column": 1 }
+          "start": { "index": 645, "line": 56, "column": 3 },
+          "end": { "index": 670, "line": 56, "column": 28 }
         }
       },
       "chained_mechanisms": [
@@ -1386,11 +1386,11 @@ Valid json doc :
         "kind": "not_defined",
         "type": "number",
         "unit": "aucune",
-        "id": "2e34e40ae3e1e5f74ea181ba6d14615a",
+        "id": "63e7e5b054395406113171ff8c23acbc",
         "position": {
           "file": "./rules.publicodes",
-          "start": { "index": 672, "line": 57, "column": 1 },
-          "end": { "index": 672, "line": 57, "column": 1 }
+          "start": { "index": 677, "line": 58, "column": 3 },
+          "end": { "index": 701, "line": 58, "column": 27 }
         }
       },
       "chained_mechanisms": [
@@ -1568,9 +1568,9 @@ Valid json doc :
   function _j(ctx, params, ctxValue) {
     return /** @type {number} */ (
       $ret("1f587736b64cef6029098dfc0693bb85", ctx, $cond(
-        $ret("1f587736b64cef6029098dfc0693bb85", ctx, (isNotDefined($ret("f908b43d24058caa2b466a2dec01dfcf", ctx, $cond(
-          $ret("f908b43d24058caa2b466a2dec01dfcf", ctx, (isNotDefined($ret("f908b43d24058caa2b466a2dec01dfcf", ctx, ctxValue)))), () => $ret("f908b43d24058caa2b466a2dec01dfcf", ctx, $get("j", ctx, params)), () => $ret("f908b43d24058caa2b466a2dec01dfcf", ctx, ctxValue)))))), () => $ret("e5d045027455ff26040f109c5564cb35", ctx, 20.), () => $ret("f908b43d24058caa2b466a2dec01dfcf", ctx, $cond(
-          $ret("f908b43d24058caa2b466a2dec01dfcf", ctx, (isNotDefined($ret("f908b43d24058caa2b466a2dec01dfcf", ctx, ctxValue)))), () => $ret("f908b43d24058caa2b466a2dec01dfcf", ctx, $get("j", ctx, params)), () => $ret("f908b43d24058caa2b466a2dec01dfcf", ctx, ctxValue)))))
+        $ret("1f587736b64cef6029098dfc0693bb85", ctx, (isNotDefined($ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, $cond(
+          $ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, (isNotDefined($ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, ctxValue)))), () => $ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, $get("j", ctx, params)), () => $ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, ctxValue)))))), () => $ret("e5d045027455ff26040f109c5564cb35", ctx, 20.), () => $ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, $cond(
+          $ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, (isNotDefined($ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, ctxValue)))), () => $ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, $get("j", ctx, params)), () => $ret("ed282c7af3158bb37ca9ca3594e174c1", ctx, ctxValue)))))
     )
   
   function _k(ctx, params, ctxValue) {
@@ -1603,18 +1603,18 @@ Valid json doc :
   
   function _m(ctx, params, ctxValue) {
     return /** @type {number} */ (
-      $ret("8d5540fd0d1c6d8cf6546ac4daaddb77", ctx, $round("nearest", $ret("feb0419b5ba3943aedd3daad71c8ca70", ctx, $cond(
-        $ret("feb0419b5ba3943aedd3daad71c8ca70", ctx, (isNotDefined($ret("feb0419b5ba3943aedd3daad71c8ca70", ctx, ctxValue)))), () => $ret("feb0419b5ba3943aedd3daad71c8ca70", ctx, $get("m", ctx, params)), () => $ret("feb0419b5ba3943aedd3daad71c8ca70", ctx, ctxValue))), () => $ret("b4deafa85c38cdc602b0c120fc8d2211", ctx, 2.3)))
+      $ret("8d5540fd0d1c6d8cf6546ac4daaddb77", ctx, $round("nearest", $ret("5406acb47c400416d4bf2a80a64d7c6a", ctx, $cond(
+        $ret("5406acb47c400416d4bf2a80a64d7c6a", ctx, (isNotDefined($ret("5406acb47c400416d4bf2a80a64d7c6a", ctx, ctxValue)))), () => $ret("5406acb47c400416d4bf2a80a64d7c6a", ctx, $get("m", ctx, params)), () => $ret("5406acb47c400416d4bf2a80a64d7c6a", ctx, ctxValue))), () => $ret("b4deafa85c38cdc602b0c120fc8d2211", ctx, 2.3)))
     )
   
   function _n(ctx, params, ctxValue) {
     return /** @type {number} */ (
-      $ret("678bf07e09565916a3f61acb89de8d54", ctx, $round("down", $ret("bc2956781cef1d6b192a53f236957ce4", ctx, $cond(
-        $ret("bc2956781cef1d6b192a53f236957ce4", ctx, (isNotDefined($ret("bc2956781cef1d6b192a53f236957ce4", ctx, ctxValue)))), () => $ret("bc2956781cef1d6b192a53f236957ce4", ctx, $get("n", ctx, params)), () => $ret("bc2956781cef1d6b192a53f236957ce4", ctx, ctxValue))), () => $ret("dfb36252a0bc10b16ced275825540b0d", ctx, 2.3)))
+      $ret("678bf07e09565916a3f61acb89de8d54", ctx, $round("down", $ret("3845f322834ca830e57c8997bd012476", ctx, $cond(
+        $ret("3845f322834ca830e57c8997bd012476", ctx, (isNotDefined($ret("3845f322834ca830e57c8997bd012476", ctx, ctxValue)))), () => $ret("3845f322834ca830e57c8997bd012476", ctx, $get("n", ctx, params)), () => $ret("3845f322834ca830e57c8997bd012476", ctx, ctxValue))), () => $ret("dfb36252a0bc10b16ced275825540b0d", ctx, 2.3)))
     )
   
   function _o(ctx, params, ctxValue) {
     return /** @type {number} */ (
-      $ret("7349f6b8921332c6222b2649ebba9b69", ctx, $round("up", $ret("2e34e40ae3e1e5f74ea181ba6d14615a", ctx, $cond(
-        $ret("2e34e40ae3e1e5f74ea181ba6d14615a", ctx, (isNotDefined($ret("2e34e40ae3e1e5f74ea181ba6d14615a", ctx, ctxValue)))), () => $ret("2e34e40ae3e1e5f74ea181ba6d14615a", ctx, $get("o", ctx, params)), () => $ret("2e34e40ae3e1e5f74ea181ba6d14615a", ctx, ctxValue))), () => $ret("0d24e8b18fc3c30944b34f9a5a2b17d1", ctx, 2.3)))
+      $ret("7349f6b8921332c6222b2649ebba9b69", ctx, $round("up", $ret("63e7e5b054395406113171ff8c23acbc", ctx, $cond(
+        $ret("63e7e5b054395406113171ff8c23acbc", ctx, (isNotDefined($ret("63e7e5b054395406113171ff8c23acbc", ctx, ctxValue)))), () => $ret("63e7e5b054395406113171ff8c23acbc", ctx, $get("o", ctx, params)), () => $ret("63e7e5b054395406113171ff8c23acbc", ctx, ctxValue))), () => $ret("0d24e8b18fc3c30944b34f9a5a2b17d1", ctx, 2.3)))
     )

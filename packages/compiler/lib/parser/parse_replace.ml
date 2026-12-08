@@ -7,17 +7,17 @@ open Parser_utils
 exception Invalid_rule_name of string
 
 let parse_context_references = function
-  | `Scalar ref, _ ->
-      let+ ref = parse_ref ref in
+  | `Scalar ref, Mark.{pos} ->
+      let+ ref = parse_scalar_ref ~pos ref in
       [ref]
-  | `A refs, Mark.{pos} ->
-      parse_refs ~pos refs
+  | `A refs, _ ->
+      parse_refs refs
   | `O _, Mark.{pos} ->
       let code, message = Err.parsing_should_not_be_object in
       Output.fatal_error ~pos ~kind:`Syntax ~code message
 
-let parse_exclusive (value, Mark.{pos}) =
-  let* scalar = get_scalar ~pos value in
+let parse_exclusive value =
+  let* scalar, Mark.{pos} = get_scalar value in
   match get_value scalar with
   | "oui" ->
       Output.return true
@@ -41,16 +41,16 @@ let multiple_references_error ~pos =
 let parse_reference = function
   | `A _, Mark.{pos} ->
       multiple_references_error ~pos
-  | yaml, Mark.{pos} ->
-      let* scalar = get_scalar ~pos yaml in
-      parse_ref scalar
+  | yaml ->
+      let* scalar = get_scalar yaml in
+      parse_yaml_ref scalar
 
-let parse_replace ~pos yaml =
+let parse_replace (yaml : Yaml_parser.yaml) =
   match yaml with
-  | `Scalar s ->
-      let+ reference = parse_ref s in
+  | `Scalar s, Mark.{pos} ->
+      let+ reference = parse_scalar_ref ~pos s in
       {reference; only_in= []; except_in= []; exclusive= false}
-  | `O mapping ->
+  | `O mapping, Mark.{pos} ->
       let* _ =
         check_authorized_keys
           ~keys:["références à"; "dans"; "sauf dans"; "exclusif"]
@@ -73,16 +73,16 @@ let parse_replace ~pos yaml =
         Output.combine_4 reference only_in except_in exclusive
       in
       {reference; only_in; except_in; exclusive}
-  | `A _ ->
+  | `A _, Mark.{pos} ->
       let code, message = Err.parsing_should_not_be_array in
       Output.fatal_error ~pos ~kind:`Syntax ~code message
 
-let parse_make_not_applicable ~pos yaml =
+let parse_make_not_applicable yaml =
   match yaml with
-  | `Scalar s ->
-      let+ reference = parse_ref s in
+  | `Scalar s, Mark.{pos} ->
+      let+ reference = parse_scalar_ref ~pos s in
       {reference; only_in= []; except_in= []; exclusive= false}
-  | `O mapping ->
+  | `O mapping, Mark.{pos} ->
       let* _ =
         check_authorized_keys
           ~keys:["références à"; "dans"; "sauf dans"]
@@ -102,6 +102,6 @@ let parse_make_not_applicable ~pos yaml =
         Output.combine_3 reference only_in except_in
       in
       {reference; only_in; except_in; exclusive= false}
-  | `A _ ->
+  | `A _, Mark.{pos} ->
       let code, message = Err.parsing_should_not_be_array in
       Output.fatal_error ~pos ~kind:`Syntax ~code message
