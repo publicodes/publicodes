@@ -39,6 +39,30 @@
       },
       "revId": "61b4be1889e8570cf7b958d097b562ccdc92a245",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "99c0ab3e_eef56260",
+        "filename": "packages/compiler/lib/parser/yaml_parser/ast.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-08T16:11:32Z",
+      "side": 1,
+      "message": "Non ici c\u0027est vraiment la position de la clef. Elle se trouvais sur Ast.scalar, mais comme elle a été déplacé sur Ast.yaml, il faut de nouveau l\u0027ajouter ici pour conserver la position des clefs des objets.\n\nAlternativement on pourrais avoir un Ast.naked_array, Ast.naked_object, et ajouter la pos sur Ast.array et Ast.object. Mais ca m\u0027a semblé plus simple de le mettre sur le Ast.yaml pour acter que chaque noeud a une clef.",
+      "parentUuid": "2bc24bdb_2cbed64c",
+      "range": {
+        "startLine": 19,
+        "startChar": 14,
+        "endLine": 19,
+        "endChar": 38
+      },
+      "revId": "61b4be1889e8570cf7b958d097b562ccdc92a245",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
