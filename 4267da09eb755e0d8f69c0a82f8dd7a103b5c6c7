@@ -1,0 +1,280 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1a6e26f1_2d1aa154",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/parameter_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "Je pense que l\u0027on pourrait simplement tout regrouper dans un seul module `parameter_graph`, qu\u0027est-ce que tu en penses ?",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 40
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d9d78d7_a340b14d",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "Un `Graph.Imperative.Digraph.Concrete` serait suffisant ici vu que l\u0027on ne stocke rien sur les arrêtes.",
+      "range": {
+        "startLine": 21,
+        "startChar": 36,
+        "endLine": 21,
+        "endChar": 51
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e9038b81_39e57184",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "Ces modules sont inutilisés non ?",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 24,
+        "endChar": 40
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "83e330a8_ca28a083",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "Je trouve que la fonction est suffisamment profonde pour être factorisée.",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 77
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ccd88bd2_dcce1d24",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "Pourquoi ne pas simplement stocker les noms de règles dans `done_` plutôt que les nœuds entier ? Il ne serait plus nécessaire de le mapper avant vérification de cette façon.",
+      "range": {
+        "startLine": 29,
+        "startChar": 16,
+        "endLine": 29,
+        "endChar": 21
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4197c4ff_a522cb4e",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "`not (has_value || stack_contains)` pour éviter de parcourir le stack de contextes de toutes les règles, j\u0027imagine qu\u0027avec des très gros modèles ça peut être non négligeable ?",
+      "range": {
+        "startLine": 39,
+        "startChar": 5,
+        "endLine": 40,
+        "endChar": 78
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "65e3985a_2f84ab9a",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "J\u0027ai du mal à comprendre à quoi correspond `root_finding_reverts`.\n\nDe ce que j\u0027en comprends, ça correspond à la liste des dépendances directes de `rule_name`, pour lesquels au moins une de leurs références de l\u0027inversion numérique a déjà été traitée.",
+      "range": {
+        "startLine": 52,
+        "startChar": 10,
+        "endLine": 52,
+        "endChar": 30
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba58a01b_003cfa61",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "Pourquoi ne pas le faire dans la même itération que l\u0027ajout de l\u0027arrête ?",
+      "range": {
+        "startLine": 84,
+        "startChar": 2,
+        "endLine": 86,
+        "endChar": 32
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf8eae5c_d1200f07",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.mli",
+        "patchSetId": 4
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "Je n\u0027ai pas trouvé la documentation sur la construction du graphe. Il faudrait préciser à quoi il sert, pourquoi le graphe de dépendances ne suffit pas et comment il est construit.",
+      "range": {
+        "startLine": 38,
+        "startChar": 39,
+        "endLine": 38,
+        "endChar": 79
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "24b32bf5_dabdb227",
+        "filename": "packages/compiler/lib/compiler.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "Si le graphe est inutilisé, autant le supprimer ? Je trouve ça un peu bizarre d\u0027avoir un graphe de dépendances et des paramètres, mais j\u0027imagine que ça permet de simplifier les vérifications.",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 28
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6e7fb1c_c34fd307",
+        "filename": "packages/compiler/lib/shared/shared_ast.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 265,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "nitpicks: commentaire oublié",
+      "range": {
+        "startLine": 260,
+        "startChar": 0,
+        "endLine": 265,
+        "endChar": 2
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "960948f3_ad80547c",
+        "filename": "packages/compiler/lib/shared/shared_ast.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-08T11:07:08Z",
+      "side": 1,
+      "message": "nitpicks: la convention en ocaml est de retourner un type option par défaut, et spécifier dans le nom lorsque la fonction peut lever une exception avec le postfixe `_exn`.",
+      "range": {
+        "startLine": 267,
+        "startChar": 4,
+        "endLine": 267,
+        "endChar": 19
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
