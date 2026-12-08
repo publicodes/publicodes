@@ -201,7 +201,11 @@ export function parseRules<RuleNames extends string>(
 		let rule = rules[dottedName]
 
 		if (typeof rule === 'string' || typeof rule === 'number') {
-			rule = { valeur: `${rule}` }
+			const value = String(rule)
+			// The text parser does not support exponent notation.
+			rule = {
+				valeur: typeof rule === 'number' && value.includes('e') ? rule : value,
+			}
 		}
 		if (typeof rule !== 'object') {
 			throw new PublicodesError(
