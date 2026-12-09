@@ -121,6 +121,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "83fc8a71_732ce1df",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T15:29:46Z",
+      "side": 1,
+      "message": "Oui, je suis d\u0027avis d\u0027utiliser la structure de donnée la plus simple tant que l\u0027on utilise pas des algorithmes sur les graphes.",
+      "parentUuid": "3dd7e7f7_c4d8828c",
+      "range": {
+        "startLine": 21,
+        "startChar": 36,
+        "endLine": 21,
+        "endChar": 51
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e9038b81_39e57184",
         "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
         "patchSetId": 4
@@ -215,6 +239,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "1673bcb2_c5c048e4",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T15:29:46Z",
+      "side": 1,
+      "message": "Comment ça ? Tu as déjà essayé de factoriser le corps de la fonction et ça ne fonctionnait pas ?",
+      "parentUuid": "b35d40b5_b2265cf3",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 77
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ccd88bd2_dcce1d24",
         "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
         "patchSetId": 4
@@ -250,6 +298,30 @@
       "side": 1,
       "message": "Je ne suis pas sur de comprendre. On vas tourner en boucle sur extract, et on peux retomber sur la même regle mais avec un contexte différent. Il faut bien qu\u0027on puisse distinguer les deux",
       "parentUuid": "ccd88bd2_dcce1d24",
+      "range": {
+        "startLine": 29,
+        "startChar": 16,
+        "endLine": 29,
+        "endChar": 21
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f6894ef_9edb036e",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T15:29:46Z",
+      "side": 1,
+      "message": "Hmm, il manque des tests alors. Actuellement, aucuns des tests ne passent par la branche `[]` du `if List.exists done_` et si on compare uniquement le nom des règles, les tests passent quand même.",
+      "parentUuid": "c7c93c5d_7fd2e7f5",
       "range": {
         "startLine": 29,
         "startChar": 16,
@@ -307,6 +379,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2167542f_b42ce34d",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T15:29:46Z",
+      "side": 1,
+      "message": "Oui c\u0027est vrai tu as raison 👍",
+      "parentUuid": "21bfdcf8_0f215aba",
+      "range": {
+        "startLine": 39,
+        "startChar": 5,
+        "endLine": 40,
+        "endChar": 78
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "65e3985a_2f84ab9a",
@@ -344,6 +440,30 @@
       "side": 1,
       "message": "C\u0027est pour traiter le cas où une de nos dépendance a un root_finding qui nous pointe en retour (ou une autre règle qu\u0027on a parcourus). On dois ici ajouter cette règle en paramètre. C\u0027est une de nos flèches qu\u0027on a du ajouter lorsqu\u0027on a fais notre séance de coloriage.",
       "parentUuid": "65e3985a_2f84ab9a",
+      "range": {
+        "startLine": 52,
+        "startChar": 10,
+        "endLine": 52,
+        "endChar": 30
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7dc5f467_5211ba14",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T15:29:46Z",
+      "side": 1,
+      "message": "Le fait de se baser sur la liste nœuds déjà parcourus ne risque-t-il pas de poser un problème en fonction de l\u0027ordre de parcours ?",
+      "parentUuid": "fb54ec1a_154e1dc5",
       "range": {
         "startLine": 52,
         "startChar": 10,
