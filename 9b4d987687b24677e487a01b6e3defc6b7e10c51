@@ -16,6 +16,29 @@
       "message": "Bonne idée d\u0027ajouter plus de précision sur les positions du Yaml !\n\nSur leur utilisation, notamment lorsque la position s\u0027étend sur plusieurs lignes, je verrai ce que ça donne en reprenant mes modifs sur l\u0027amélioration des messages d\u0027erreurs.",
       "revId": "9b4d987687b24677e487a01b6e3defc6b7e10c51",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4c8f633_c3197b06",
+        "filename": "packages/compiler/lib/parser/yaml_parser/ast.ml",
+        "patchSetId": 2
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T14:33:59Z",
+      "side": 1,
+      "message": "Pourquoi ne pas avoir une définition de fonction classique ici ?\n\n```\nlet get_value {value; _} \u003d value\n```\n\nJe me demande d\u0027ailleurs de l\u0027intérêt de cette fonction si on peut simplement accéder la valeur avec `.value` ? Pour moi ça n\u0027aurait de sens qu\u0027uniquement si le type `scalar` était opaque.",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 58
+      },
+      "revId": "9b4d987687b24677e487a01b6e3defc6b7e10c51",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
