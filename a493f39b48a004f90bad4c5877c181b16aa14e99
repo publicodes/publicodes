@@ -109,6 +109,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4986e214_83174812",
+        "filename": "packages/compiler/lib/parser/mecha_type.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:50:54Z",
+      "side": 1,
+      "message": "Ah okay je vois, c\u0027est de guillemets dont je parle en vérité",
+      "parentUuid": "56db7bae_6a6800c3",
+      "range": {
+        "startLine": 22,
+        "startChar": 55,
+        "endLine": 23,
+        "endChar": 27
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0ecb4999_e4a7d85c",
         "filename": "packages/compiler/lib/parser/mecha_type.ml",
         "patchSetId": 3
@@ -239,6 +263,30 @@
       "side": 1,
       "message": "`Ast.mk_literal` ne peut pas échouer donc le `let values` n\u0027est pas de type `Output.t`.",
       "parentUuid": "ba83590e_637bd8c0",
+      "range": {
+        "startLine": 631,
+        "startChar": 13,
+        "endLine": 634,
+        "endChar": 16
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b05fbb95_d9779e73",
+        "filename": "packages/compiler/lib/typing/type_check.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 634,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:50:54Z",
+      "side": 1,
+      "message": "Je pense avoir enfin compris ta question. Je le déplace dans ce scope parce qu\u0027on n\u0027en a besoin qu\u0027ici, pour ce fold. C\u0027est un moyen de regrouper cette logique dans un seul groupe.",
+      "parentUuid": "3e955ce4_cdb8833b",
       "range": {
         "startLine": 631,
         "startChar": 13,
