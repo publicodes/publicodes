@@ -232,6 +232,10 @@ let has_value rule_def =
   let value = Mark.remove rule_def.value in
   match Mark.remove value.value with Not_defined -> false | _ -> true
 
+let get_value rule_def =
+  let value = Mark.remove rule_def.value in
+  Mark.remove value.value
+
 let merge (p1 : ('ref, 'mark) t) (p2 : ('ref, 'mark) t) = List.append p1 p2
 
 let find_exn rule_name =

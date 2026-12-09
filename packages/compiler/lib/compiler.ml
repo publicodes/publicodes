@@ -18,7 +18,7 @@ let compile
   let* { replacement_graph
        ; make_not_applicable_graph
        ; make_applicable_graph
-       ; parameter_hash } =
+       ; parameters } =
     Analysis.mk_and_checks resolved_ast
   in
   let inlined_ast =
@@ -27,7 +27,7 @@ let compile
   in
   let* typed_ast = Typing.type_check inlined_ast in
   let* outputs =
-    Analysis.extract_outputs parameter_hash ~ast:typed_ast
+    Analysis.extract_outputs parameters typed_ast
       ~warn_types:(not default_to_public)
   in
   let eval_tree = Eval_tree.from_typed_ast typed_ast in
