@@ -2,13 +2,12 @@ open Shared
 module Dependency_graph = Dependency_graph
 module Inline_replacements = Inline_replacements
 module Replacement_graph = Replacement_graph
-module Parameter_hash = Parameter_hash
 
 type t =
   { replacement_graph: Replacement_graph.t
   ; make_not_applicable_graph: Replacement_graph.t
   ; make_applicable_graph: Replacement_graph.t
-  ; parameter_hash: Parameter_hash.t }
+  ; parameters: Parameters.t }
 
 val mk_and_checks : Shared_ast.resolved -> t Utils.Output.t
 (** [mk_and_checks resolved_ast] constructs and performs checks on the
@@ -16,8 +15,8 @@ val mk_and_checks : Shared_ast.resolved -> t Utils.Output.t
     the provided [resolved_ast]. *)
 
 val extract_outputs :
-     Parameter_hash.t
-  -> ast:Shared_ast.typed
+     Parameters.t
+  -> Shared_ast.typed
   -> warn_types:bool
   -> Model_output.t list Utils.Output.t
 (** [extract_outputs dependency_graph ~ast ~warn_types ] extracts the
