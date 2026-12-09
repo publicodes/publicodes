@@ -257,13 +257,6 @@ let get_applicable_on_namespace_exn rule_def =
     ~f:(function Make_namespace_applicable, _ -> true | _ -> false)
     rule_def.meta
 
-(*
-let get_applicable_on_namespace_opt rule_def =
-  List.find_map
-    ~f:(function Make_namespace_applicable, pos -> Some pos | _ -> None)
-    rule_def.meta
-*)
-
 let children (ast : resolved) parent_name =
   (* TODO: optimize list matching *)
   List.filter ast ~f:(fun {name; _} ->
