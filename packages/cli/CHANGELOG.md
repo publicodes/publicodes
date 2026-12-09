@@ -1,5 +1,39 @@
 # @publicodes/cli
 
+## 2.0.0-alpha.6
+
+### Patch Changes
+
+- [#902](https://github.com/publicodes/publicodes/pull/902) [`9caa804`](https://github.com/publicodes/publicodes/commit/9caa8047352985598348b2e192aaba1e7ad6d6f7) Thanks [@EmileRolley](https://github.com/EmileRolley)! - Fix - a `not defined` value now propagates through a negation instead of throwing, a list mechanism keeps the order of its members, and a month-only date keeps its year.
+
+    `publicodes compile -t json` replaces `-t json_doc`: the document is built from the typed AST, and now carries the inferred types and each rule's dependency graph (`referenced_by`, `parameters`).
+
+- [#940](https://github.com/publicodes/publicodes/pull/940) [`3f30b26`](https://github.com/publicodes/publicodes/commit/3f30b262e52e303c6c978f1a06d687b21b02fd6a) Thanks [@EmileRolley](https://github.com/EmileRolley)! - fix: binops operators are now left associative (except for the exponentiation)
+
+- [`5da0b32`](https://github.com/publicodes/publicodes/commit/5da0b325a171c262a2f313e2035b97b282e00603) Thanks [@stacyharper](https://github.com/stacyharper)! - Implement "applicabilité étendue"
+
+- [#933](https://github.com/publicodes/publicodes/pull/933) [`9607f27`](https://github.com/publicodes/publicodes/commit/9607f27f8e7deb93a4e8598851758c612e487c7e) Thanks [@stacyharper](https://github.com/stacyharper)! - Actually evaluate chainable mecanisms when providing a value.
+
+- [#926](https://github.com/publicodes/publicodes/pull/926) [`c4ee9eb`](https://github.com/publicodes/publicodes/commit/c4ee9eb2e242cb595cd7a536fa1ea8731b6209d2) Thanks [@stacyharper](https://github.com/stacyharper)! - fix duplicate cycle errors because of different contexts
+
+- [#933](https://github.com/publicodes/publicodes/pull/933) [`63e2e65`](https://github.com/publicodes/publicodes/commit/63e2e6546b5a9cf180328e3a8aa57c09bed9849b) Thanks [@stacyharper](https://github.com/stacyharper)! - Consider replaces and make not applicables for rule roots too, not just references.
+
+- [`af978f0`](https://github.com/publicodes/publicodes/commit/af978f0895c784520447a8776ab32ec90248a957) Thanks [@stacyharper](https://github.com/stacyharper)! - Rename "rend la branche applicable"
+
+- [`9bc2001`](https://github.com/publicodes/publicodes/commit/9bc20016aca417e14148aa3f6d6d3218e3a81af2) Thanks [@stacyharper](https://github.com/stacyharper)! - Make "applicabilité etendue" consistent with other "rends non applicable".
+
+- [`d7f2c58`](https://github.com/publicodes/publicodes/commit/d7f2c58c4ae0a0be11a398c57d6132681f121fa9) Thanks [@stacyharper](https://github.com/stacyharper)! - Implement "abattement"
+
+- [#922](https://github.com/publicodes/publicodes/pull/922) [`1a9481d`](https://github.com/publicodes/publicodes/commit/1a9481d7414c4e445dfa6fe4289e1d158ac633d8) Thanks [@johangirod](https://github.com/johangirod)! - The JSON AST now carries replacements: each rule lists the `replaces` / `makes_not_applicable` clauses its author wrote, and a `ref`'s `parameters` names the rule it reads with the `replaced_by` / `made_not_applicable_by` tree resolved for its site. `publicodes compile -t json` emits them, and `@publicodes/autodoc-core` types them.
+
+- [`d3f7bfd`](https://github.com/publicodes/publicodes/commit/d3f7bfdb5b7daf1affda62c9a1f172711e008c35) Thanks [@stacyharper](https://github.com/stacyharper)! - Detect replacement cycles between "remplace" and "rends non applicable"
+
+- [`a9c1ca2`](https://github.com/publicodes/publicodes/commit/a9c1ca2202f6916a12fb25e67b9f0c633d14d26b) Thanks [@stacyharper](https://github.com/stacyharper)! - Suppport for non-euclidian division and modulo
+
+- [#926](https://github.com/publicodes/publicodes/pull/926) [`adb0d08`](https://github.com/publicodes/publicodes/commit/adb0d088317adf1a9d73816921b555fae33ba149) Thanks [@stacyharper](https://github.com/stacyharper)! - Implement "inversion numérique"
+
+- [#940](https://github.com/publicodes/publicodes/pull/940) [`1752b2a`](https://github.com/publicodes/publicodes/commit/1752b2a9cba9874051e988a8aac329812e392eb2) Thanks [@EmileRolley](https://github.com/EmileRolley)! - fix: the exponent of an exponentiation can be of unit none
+
 ## 2.0.0-alpha.5
 
 ### Patch Changes
