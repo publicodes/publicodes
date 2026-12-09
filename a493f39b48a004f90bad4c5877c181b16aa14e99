@@ -85,6 +85,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "56db7bae_6a6800c3",
+        "filename": "packages/compiler/lib/parser/mecha_type.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T14:41:57Z",
+      "side": 1,
+      "message": "Mais du coup on n\u0027aurait jamais des expressions sous parenthèses ici. Quels cas as-tu en tête pour suggérer qu\u0027il manquerait des parenthèses ?",
+      "parentUuid": "aee043fb_2ca68403",
+      "range": {
+        "startLine": 22,
+        "startChar": 55,
+        "endLine": 23,
+        "endChar": 27
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0ecb4999_e4a7d85c",
         "filename": "packages/compiler/lib/parser/mecha_type.ml",
         "patchSetId": 3
@@ -120,6 +144,30 @@
       "side": 1,
       "message": "Oui pourquoi pas, juste après",
       "parentUuid": "0ecb4999_e4a7d85c",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 54
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4cb01b92_b71d8219",
+        "filename": "packages/compiler/lib/parser/mecha_type.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T14:41:57Z",
+      "side": 1,
+      "message": "Je l\u0027aurais fait avant pour simplifier ce commit mais ça me va 👍",
+      "parentUuid": "5a8b1a7e_d5481f78",
       "range": {
         "startLine": 42,
         "startChar": 0,
@@ -167,6 +215,30 @@
       "side": 1,
       "message": "Si? Ca error si les types des éléments ne sont pas uniformes, grâce à ce `Output.fold`",
       "parentUuid": "2bc3b252_8a273286",
+      "range": {
+        "startLine": 631,
+        "startChar": 13,
+        "endLine": 634,
+        "endChar": 16
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e955ce4_cdb8833b",
+        "filename": "packages/compiler/lib/typing/type_check.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 634,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-09T14:41:57Z",
+      "side": 1,
+      "message": "`Ast.mk_literal` ne peut pas échouer donc le `let values` n\u0027est pas de type `Output.t`.",
+      "parentUuid": "ba83590e_637bd8c0",
       "range": {
         "startLine": 631,
         "startChar": 13,
