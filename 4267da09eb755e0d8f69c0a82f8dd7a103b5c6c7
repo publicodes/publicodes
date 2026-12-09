@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a986f5cb_ca87293a",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/parameter_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "Comme tu l\u0027as soulevé au dessus, le vertex edge ne contient pas de position, donc il faut un Rule_graph dédié. Et du coup c\u0027est plus propre de lui dédier un module",
+      "parentUuid": "1a6e26f1_2d1aa154",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 40
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2d9d78d7_a340b14d",
         "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
         "patchSetId": 4
@@ -73,6 +97,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3dd7e7f7_c4d8828c",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "Oui complètement, et je me suis aussi faite cette réflexion. C\u0027est juste que ca fitais moins dans notre Analysis.t qui contient des graphs. Mais je peux toujours faire ce changement si tu estimes que c\u0027est préférable.",
+      "parentUuid": "0a870dae_976b4fcc",
+      "range": {
+        "startLine": 21,
+        "startChar": 36,
+        "endLine": 21,
+        "endChar": 51
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e9038b81_39e57184",
         "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
         "patchSetId": 4
@@ -84,6 +132,30 @@
       "writtenOn": "2026-12-08T11:07:08Z",
       "side": 1,
       "message": "Ces modules sont inutilisés non ?",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 24,
+        "endChar": 40
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0af23857_a9eb27fb",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e9038b81_39e57184",
       "range": {
         "startLine": 23,
         "startChar": 0,
@@ -119,6 +191,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b35d40b5_b2265cf3",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "nombre de tentative +1 on utilises trop de parametre un peu partout, ca rends pas le code plus simple",
+      "parentUuid": "83e330a8_ca28a083",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 77
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ccd88bd2_dcce1d24",
         "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
         "patchSetId": 4
@@ -130,6 +226,30 @@
       "writtenOn": "2026-12-08T11:07:08Z",
       "side": 1,
       "message": "Pourquoi ne pas simplement stocker les noms de règles dans `done_` plutôt que les nœuds entier ? Il ne serait plus nécessaire de le mapper avant vérification de cette façon.",
+      "range": {
+        "startLine": 29,
+        "startChar": 16,
+        "endLine": 29,
+        "endChar": 21
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7c93c5d_7fd2e7f5",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "Je ne suis pas sur de comprendre. On vas tourner en boucle sur extract, et on peux retomber sur la même regle mais avec un contexte différent. Il faut bien qu\u0027on puisse distinguer les deux",
+      "parentUuid": "ccd88bd2_dcce1d24",
       "range": {
         "startLine": 29,
         "startChar": 16,
@@ -165,6 +285,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "21bfdcf8_0f215aba",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "mhh je pense que ca change rien? si la regle a une valeur alors on n\u0027execute jamais le reste de la condition ici également",
+      "parentUuid": "4197c4ff_a522cb4e",
+      "range": {
+        "startLine": 39,
+        "startChar": 5,
+        "endLine": 40,
+        "endChar": 78
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "65e3985a_2f84ab9a",
         "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
         "patchSetId": 4
@@ -176,6 +320,30 @@
       "writtenOn": "2026-12-08T11:07:08Z",
       "side": 1,
       "message": "J\u0027ai du mal à comprendre à quoi correspond `root_finding_reverts`.\n\nDe ce que j\u0027en comprends, ça correspond à la liste des dépendances directes de `rule_name`, pour lesquels au moins une de leurs références de l\u0027inversion numérique a déjà été traitée.",
+      "range": {
+        "startLine": 52,
+        "startChar": 10,
+        "endLine": 52,
+        "endChar": 30
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fb54ec1a_154e1dc5",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "C\u0027est pour traiter le cas où une de nos dépendance a un root_finding qui nous pointe en retour (ou une autre règle qu\u0027on a parcourus). On dois ici ajouter cette règle en paramètre. C\u0027est une de nos flèches qu\u0027on a du ajouter lorsqu\u0027on a fais notre séance de coloriage.",
+      "parentUuid": "65e3985a_2f84ab9a",
       "range": {
         "startLine": 52,
         "startChar": 10,
@@ -209,6 +377,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d81e6f2f_d9a3e74c",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "complêtement. Parce qu\u0027a un moment j\u0027utiliais le dep_grah et non l\u0027ast ici.",
+      "parentUuid": "ba58a01b_003cfa61",
+      "range": {
+        "startLine": 84,
+        "startChar": 2,
+        "endLine": 86,
+        "endChar": 32
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cf8eae5c_d1200f07",
@@ -222,6 +414,30 @@
       "writtenOn": "2026-12-08T11:07:08Z",
       "side": 1,
       "message": "Je n\u0027ai pas trouvé la documentation sur la construction du graphe. Il faudrait préciser à quoi il sert, pourquoi le graphe de dépendances ne suffit pas et comment il est construit.",
+      "range": {
+        "startLine": 38,
+        "startChar": 39,
+        "endLine": 38,
+        "endChar": 79
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8735cc4e_1bdd7a03",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.mli",
+        "patchSetId": 4
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cf8eae5c_d1200f07",
       "range": {
         "startLine": 38,
         "startChar": 39,
@@ -255,6 +471,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9867e501_9fa5bdf9",
+        "filename": "packages/compiler/lib/compiler.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "Oui retirons le. En fait les deux nous permettent de faire des vérifications spécifiques. Mais seul le parameter_graph nous est utiles après ça.",
+      "parentUuid": "24b32bf5_dabdb227",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 28
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e6e7fb1c_c34fd307",
@@ -278,6 +518,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7fad319c_a7222d38",
+        "filename": "packages/compiler/lib/shared/shared_ast.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 265,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e6e7fb1c_c34fd307",
+      "range": {
+        "startLine": 260,
+        "startChar": 0,
+        "endLine": 265,
+        "endChar": 2
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "960948f3_ad80547c",
@@ -291,6 +555,30 @@
       "writtenOn": "2026-12-08T11:07:08Z",
       "side": 1,
       "message": "nitpicks: la convention en ocaml est de retourner un type option par défaut, et spécifier dans le nom lorsque la fonction peut lever une exception avec le postfixe `_exn`.",
+      "range": {
+        "startLine": 267,
+        "startChar": 4,
+        "endLine": 267,
+        "endChar": 19
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a51ccf1d_75c4ecfa",
+        "filename": "packages/compiler/lib/shared/shared_ast.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:33:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "960948f3_ad80547c",
       "range": {
         "startLine": 267,
         "startChar": 4,
