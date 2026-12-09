@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "253a0c3c_68d2b7f6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:34:07Z",
+      "side": 1,
+      "message": "Pour l\u0027instant il n\u0027y a pas de références. Seules les constantes sont autorisés ici. Mais oui on pourras considérer de rendre les enums associatifs. Notre implémentation du type checking nous le permet en tout cas. Par exemple:\n\n```yaml\na:\n  type:\n    une possibilité:\n      - 10\n      - 20\n      - b\nb:\n  variations:\n    - si: foo\n      alors: 30\n    - sinon: 40\n```",
+      "parentUuid": "95f5dd25_8d918081",
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "223cc48c_b1a938dc",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-12-08T14:39:33Z",
       "side": 1,
       "message": "Comment ça ? Tu avais en tête de pouvoir accepter des expressions arbitraires ici ?",
+      "range": {
+        "startLine": 22,
+        "startChar": 55,
+        "endLine": 23,
+        "endChar": 27
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aee043fb_2ca68403",
+        "filename": "packages/compiler/lib/parser/mecha_type.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:34:07Z",
+      "side": 1,
+      "message": "Non justement, ce check empêche ca",
+      "parentUuid": "223cc48c_b1a938dc",
       "range": {
         "startLine": 22,
         "startChar": 55,
@@ -66,6 +108,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5a8b1a7e_d5481f78",
+        "filename": "packages/compiler/lib/parser/mecha_type.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:34:07Z",
+      "side": 1,
+      "message": "Oui pourquoi pas, juste après",
+      "parentUuid": "0ecb4999_e4a7d85c",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 54
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2bc3b252_8a273286",
         "filename": "packages/compiler/lib/typing/type_check.ml",
         "patchSetId": 3
@@ -77,6 +143,30 @@
       "writtenOn": "2026-12-08T14:39:33Z",
       "side": 1,
       "message": "Pourquoi le mettre dans le `let* _ \u003d  in`, cette expression de ne retourne pas d\u0027`Output.t`.",
+      "range": {
+        "startLine": 631,
+        "startChar": 13,
+        "endLine": 634,
+        "endChar": 16
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba83590e_637bd8c0",
+        "filename": "packages/compiler/lib/typing/type_check.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 634,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:34:07Z",
+      "side": 1,
+      "message": "Si? Ca error si les types des éléments ne sont pas uniformes, grâce à ce `Output.fold`",
+      "parentUuid": "2bc3b252_8a273286",
       "range": {
         "startLine": 631,
         "startChar": 13,
@@ -110,6 +200,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b87239db_6ba12e5a",
+        "filename": "packages/compiler/lib/typing/type_check.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 635,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:34:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "29436de9_2cb1d068",
+      "range": {
+        "startLine": 635,
+        "startChar": 18,
+        "endLine": 635,
+        "endChar": 21
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "446fa411_b8207182",
@@ -123,6 +237,30 @@
       "writtenOn": "2026-12-08T14:39:33Z",
       "side": 1,
       "message": "On pourrait rajouter des tests pour les cas où il y autre choses que des littéraux.",
+      "range": {
+        "startLine": 1,
+        "startChar": 1,
+        "endLine": 1,
+        "endChar": 2
+      },
+      "revId": "a493f39b48a004f90bad4c5877c181b16aa14e99",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f4b6a687_ac672ebc",
+        "filename": "packages/compiler/tests/crams/compile/types/err_not_uniform_declaration.t/input/rules.publicodes",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-09T14:34:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "446fa411_b8207182",
       "range": {
         "startLine": 1,
         "startChar": 1,
