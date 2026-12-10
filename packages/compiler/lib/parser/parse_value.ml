@@ -12,14 +12,7 @@ let rec parse_value ?(error_if_undefined = true) ?(is_root = false) (yaml : yaml
   match yaml with
   | `Scalar {value; style}, Mark.{pos} -> (
     match style with
-    | `Single_quoted ->
-        Output.return
-          (Mark.mk_pos ~pos
-             { value=
-                 Mark.mk_pos ~pos
-                   (Expr (Mark.mk_pos ~pos (Const (Symbol value))))
-             ; chainable_mechanisms= [] } )
-    | `Double_quoted ->
+    | `Single_quoted | `Double_quoted ->
         Output.return
           (Mark.mk_pos ~pos
              { value=

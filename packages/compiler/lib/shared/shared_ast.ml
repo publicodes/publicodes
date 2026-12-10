@@ -10,7 +10,6 @@ type constant =
   | Number of float * Units.t option
   | Bool of bool
   | String of string
-  | Symbol of string
   | Date of date
 [@@deriving equal, compare, show, sexp]
 

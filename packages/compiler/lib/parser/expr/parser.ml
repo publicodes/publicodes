@@ -157,9 +157,6 @@ and parse_primary tokens ctx :
   | (STRING s, {pos}) :: rest ->
       let value = Shared_ast.String s in
       (mk_expr ~pos Shared_ast.(Const value), rest)
-  | (SYMBOL s, {pos}) :: rest ->
-      let value = Shared_ast.Symbol s in
-      (mk_expr ~pos Shared_ast.(Const value), rest)
   | (BOOLEAN b, {pos}) :: rest ->
       let value = Shared_ast.Bool b in
       (mk_expr ~pos Shared_ast.(Const value), rest)

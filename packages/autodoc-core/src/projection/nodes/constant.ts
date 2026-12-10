@@ -10,7 +10,6 @@ const literalOf = (expression: Ast.ConstantExpression) => {
 	switch (parameters?.kind) {
 		case 'const_number':
 		case 'const_text':
-		case 'const_symbol':
 		case 'const_boolean':
 			return parameters.value
 		case 'const_date':

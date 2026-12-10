@@ -44,25 +44,21 @@ String :
     if is_not_defined ctx_value
     then "bla"foo"
     else ctx_value
-
-Symbol :
-
-  $ publicodes compile symbol  -t debug_eval_tree -o -
-  a:
+  
+  d:
     if is_not_defined ctx_value
-    then 'ouaha ouhah'
+    then "ouaha ouhah"
     else ctx_value
   
-  b:
+  e:
     if is_not_defined ctx_value
-    then 'No : "foo"'
+    then "No : "foo""
     else ctx_value
   
-  c:
+  f:
     if is_not_defined ctx_value
-    then 'boo'hou'
+    then "boo'hou"
     else ctx_value
-
 
 Number with unit :
 

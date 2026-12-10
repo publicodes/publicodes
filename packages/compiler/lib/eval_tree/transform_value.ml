@@ -12,8 +12,6 @@ let convert_constant expr_const =
       Bool b
   | String s ->
       String s
-  | Symbol s ->
-      Symbol s
   | Date d ->
       Date d
 

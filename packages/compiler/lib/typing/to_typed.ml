@@ -16,9 +16,7 @@ let transform_typ typ =
     | KString ->
         Some Typ.TString
     | KDate ->
-        Some Typ.TDate
-    | KSymbol ->
-        Some (Typ.TEnum []) )
+        Some Typ.TDate )
   | Ast.Typed (_, (Literal lit | Enum [lit])) ->
       Some (Typ.Literal (Ast.literal_to_shared_typ lit))
   | Ast.Typed (_, Enum values) ->
@@ -36,8 +34,6 @@ let rec to_expr (expr : Ast.typing_expr) : Shared_ast.typed_expr Output.t =
   | Const (Bool _) as expr ->
       Output.return (expr, {Shared_ast.pos; typ})
   | Const (String _) as expr ->
-      Output.return (expr, {Shared_ast.pos; typ})
-  | Const (Symbol _) as expr ->
       Output.return (expr, {Shared_ast.pos; typ})
   | Const (Date (Day _)) as expr ->
       Output.return (expr, {Shared_ast.pos; typ})
