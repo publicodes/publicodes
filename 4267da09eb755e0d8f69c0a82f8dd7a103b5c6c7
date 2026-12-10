@@ -143,6 +143,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "74f59c6f_6b1fab4f",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-10T10:09:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "83fc8a71_732ce1df",
+      "range": {
+        "startLine": 21,
+        "startChar": 36,
+        "endLine": 21,
+        "endChar": 51
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e9038b81_39e57184",
@@ -263,6 +287,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "52a54952_291d40db",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-10T10:09:15Z",
+      "side": 1,
+      "message": "Oui je ne vois pas bien comment améliorer ce code",
+      "parentUuid": "1673bcb2_c5c048e4",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 77
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ccd88bd2_dcce1d24",
         "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
         "patchSetId": 4
@@ -322,6 +370,30 @@
       "side": 1,
       "message": "Hmm, il manque des tests alors. Actuellement, aucuns des tests ne passent par la branche `[]` du `if List.exists done_` et si on compare uniquement le nom des règles, les tests passent quand même.",
       "parentUuid": "c7c93c5d_7fd2e7f5",
+      "range": {
+        "startLine": 29,
+        "startChar": 16,
+        "endLine": 29,
+        "endChar": 21
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8580dcc7_f0d553d0",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-10T10:09:15Z",
+      "side": 1,
+      "message": "Bien vu. Je me demande si c\u0027est pas unreachable, puisqu\u0027on a déjà vérifié les cycles avec le dependency cycle. Je le retire pour le moment, ca fais déja gagner un niveau d\u0027indentation.",
+      "parentUuid": "6f6894ef_9edb036e",
       "range": {
         "startLine": 29,
         "startChar": 16,
@@ -464,6 +536,30 @@
       "side": 1,
       "message": "Le fait de se baser sur la liste nœuds déjà parcourus ne risque-t-il pas de poser un problème en fonction de l\u0027ordre de parcours ?",
       "parentUuid": "fb54ec1a_154e1dc5",
+      "range": {
+        "startLine": 52,
+        "startChar": 10,
+        "endLine": 52,
+        "endChar": 30
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "331f802b_7a6f7b63",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-10T10:09:15Z",
+      "side": 1,
+      "message": "Non je pense pas que ca puisse poser de problèmes. Quand bien même c\u0027est un paramètre intermédiaire qui a le revert, notre règle de base doit elle aussi avoir le root_finding dans ses propres paramètres. En reprenant notre cas de test:\n\n```yaml\na: d + 10 # params b, d, e\nb: c - 10 + e # params a, d, e\nc: d # params a, b, e\nd: # params a, b, e\n  inversion numérique:\n    - a\n    - b\ne: # params e\nf: a # params b, d, e\ng: d # params a, b, e\n```\n\nOn comprends bien que \u0027a\u0027 et \u0027b\u0027 doivent avoir \u0027d\u0027 comme paramètre. Ici \u0027a\u0027 est directement revert par \u0027d\u0027, alors pour \u0027b\u0027 c\u0027est \u0027c\u0027, sa dépendance, qui est revert.\n\nEt on ne peux pas du tout utiliser de graph transivite ici, puisqu\u0027on perdrais le chemin qui nous a conduit jusqu\u0027au root_finding, et ca joue sur le fait que ce soit un paramètre ou non. Un exemple ici, mais ca causerais d\u0027autre soucis, ca rajouterais \u0027a\u0027 comme paramètre sur \u0027f\u0027.",
+      "parentUuid": "7dc5f467_5211ba14",
       "range": {
         "startLine": 52,
         "startChar": 10,
