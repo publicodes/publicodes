@@ -19,11 +19,12 @@ jobs:
       - uses: ./.github/actions/install
       - run: pnpm run build
       - name: Continuously Release
+        if: github.repository == 'publicodes/publicodes'
         run: npx pkg-pr-new publish './packages/*'
 
   test:
     name: Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
