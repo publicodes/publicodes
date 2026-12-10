@@ -122,8 +122,8 @@ let type_missing_enums enums =
     | [] ->
         failwith "empty enums"
     | [symbol] ->
-        Stdlib.Format.asprintf
-          "le symbole %s ne fait pas partie de l'énumération" symbol
+        Stdlib.Format.asprintf "le texte %s ne fait pas partie de l'énumération"
+          symbol
     | _ ->
         String.concat ~sep:", " enums
         |> Stdlib.Format.asprintf

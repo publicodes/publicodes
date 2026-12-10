@@ -16,20 +16,20 @@ Should fail with type mismatch errors:
        ╒══  ./input/rules.publicodes:1:13 ══
      1 │ string lit: "Test"
        │             ˘˘˘˘˘˘ est le texte "Test"
-       ╒══  ./input/rules.publicodes:10:13 ══
-     9 │ 
-    10 │ symbol lit: 'Test'
-       │             ˘˘˘˘˘˘ est le symbole 'Test'
+       ╒══  ./input/rules.publicodes:8:17 ══
+     7 │ 
+     8 │ d: string lit = "pas Test"
+       │                 ˘˘˘˘˘˘˘˘˘˘ est le texte "pas Test"
   
   
   E023 types non cohérents entre eux [type error]
        ╒══  ./input/rules.publicodes:30:12 ══
     29 │   avec:
     30 │     super: 'super'
-       │            ˘˘˘˘˘˘˘ est le symbole 'super'
+       │            ˘˘˘˘˘˘˘ est le texte "super"
        ╒══  ./input/rules.publicodes:31:11 ══
     30 │     super: 'super'
     31 │     bien: 'bien'
-       │           ˘˘˘˘˘˘ est le symbole 'bien'
+       │           ˘˘˘˘˘˘ est le texte "bien"
   
   [123]

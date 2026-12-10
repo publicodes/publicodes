@@ -34,8 +34,6 @@ let from_rule_type (tree : Typ.t option Eval_tree.t) (rule_name : Rule_name.t) =
         Tobj [("type", Tstr "date"); ("year", Tint year); ("month", Tint month)]
     | LString s ->
         Tobj [("type", Tstr "text"); ("value", Tstr s)]
-    | LSymbol s ->
-        Tobj [("type", Tstr "symbol"); ("value", Tstr s)]
     | LNumber (n, Some u) ->
         Tobj
           [ ("type", Tstr "number")

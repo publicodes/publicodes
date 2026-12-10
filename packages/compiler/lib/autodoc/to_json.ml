@@ -56,8 +56,6 @@ let to_type (typ : Typ.t) =
       [("type", `String "boolean")]
   | Literal (LDate _, _) | TDate ->
       [("type", `String "date")]
-  | Literal (LSymbol _, _) ->
-      [("type", `String "symbol")]
   | TEnum _ ->
       [("type", `String "enum")]
 
@@ -84,8 +82,6 @@ let to_const const : Yojson.Basic.t =
         ("const_boolean", [("value", `Bool bool)])
     | String str ->
         ("const_text", [("value", `String str)])
-    | Symbol str ->
-        ("const_symbol", [("value", `String str)])
     | Date date ->
         let date =
           match date with

@@ -80,14 +80,14 @@ Replacements should be correctly be inferred in enumerations:
     type: "number",
     unit: "aucune",
   'inferred enum could be a subset of the explicit type':
-    value: ('foo'|'bar'|'toot')
-    type: "symbol",
+    value: ("foo"|"bar"|"toot")
+    type: "text",
   'inferred enum from variation with context':
-    value: ('foo'|'bar'|'too'|'zoo'|'tutu')
-    type: "symbol",
+    value: ("foo"|"bar"|"too"|"zoo"|"tutu")
+    type: "text",
   'inferred enum from variation with context . enum':
-    value: ('foo'|'bar'|'too'|'zoo'|'tutu'|'default')
-    type: "symbol",
+    value: ("foo"|"bar"|"too"|"zoo"|"tutu"|"default")
+    type: "text",
   'c4':
     value: unknown
     type: "unknown",

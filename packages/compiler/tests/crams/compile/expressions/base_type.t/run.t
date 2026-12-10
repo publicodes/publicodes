@@ -50,17 +50,17 @@ Symbol :
   $ publicodes compile symbol  -t debug_eval_tree -o -
   a:
     if is_not_defined ctx_value
-    then 'ouaha ouhah'
+    then "ouaha ouhah"
     else ctx_value
   
   b:
     if is_not_defined ctx_value
-    then 'No : "foo"'
+    then "No : "foo""
     else ctx_value
   
   c:
     if is_not_defined ctx_value
-    then 'boo'hou'
+    then "boo'hou"
     else ctx_value
 
 

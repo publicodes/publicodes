@@ -209,10 +209,10 @@ let check_generalize ?(grow = true) (typ1 : Ast.typ) (typ2 : Ast.typ) :
   in
   let symbolize_any kind precision =
     match (kind, precision) with
-    | Ast.KSymbol, Ast.Literal lit ->
-        Ast.Typed (Ast.KSymbol, Ast.mk_enum_precision [lit])
-    | Ast.KSymbol, Ast.Enum e ->
-        Ast.Typed (Ast.KSymbol, Ast.mk_enum_precision e)
+    | Ast.KString, Ast.Literal lit ->
+        Ast.Typed (Ast.KString, Ast.mk_enum_precision [lit])
+    | Ast.KString, Ast.Enum e ->
+        Ast.Typed (Ast.KString, Ast.mk_enum_precision e)
     | _ ->
         Ast.Typed (kind, Ast.Any_kind (Ast.Any.mk ()))
   in
@@ -228,27 +228,30 @@ let check_generalize ?(grow = true) (typ1 : Ast.typ) (typ2 : Ast.typ) :
       set_typ1 (symbolize_any k p)
   | Ast.Typed (k, p), Ast.Any _ ->
       set_typ2 (symbolize_any k p)
-  | Ast.Typed (Ast.KSymbol, p1), Ast.Typed (Ast.KSymbol, p2) -> (
+  | Ast.Typed (Ast.KString, p1), Ast.Typed (Ast.KString, p2) -> (
     match (p1, p2) with
-    | Ast.Literal (Ast.LSymbol s1, _), Ast.Literal (Ast.LSymbol s2, _) ->
+    | Ast.Literal (Ast.LString s1, _), Ast.Literal (Ast.LString s2, _) ->
         if String.equal s1 s2 then Output.return ()
         else error_typ_mismatch typ1 typ2
     | Ast.Enum e, Ast.Literal lit ->
         if grow then
-          set_typ1 Ast.(Typed (KSymbol, mk_enum_precision (e @ [lit])))
+          set_typ1 Ast.(Typed (KString, mk_enum_precision (e @ [lit])))
         else return_error_if_missing_literals typ2 typ1 [lit] e
     | Ast.Literal lit, Ast.Enum e ->
         if grow then
-          set_typ2 Ast.(Typed (KSymbol, mk_enum_precision (e @ [lit])))
+          set_typ2 Ast.(Typed (KString, mk_enum_precision (e @ [lit])))
         else return_error_if_missing_literals typ1 typ2 e [lit]
     | Ast.Enum e1, Ast.Enum e2 ->
         if grow then
           let merged =
-            Ast.Typed (Ast.KSymbol, Ast.mk_enum_precision (e1 @ e2))
+            Ast.Typed (Ast.KString, Ast.mk_enum_precision (e1 @ e2))
           in
           let _ = set_typ1 merged in
           set_typ2 merged
         else return_error_if_missing_literals typ2 typ1 e2 e1
+    | Ast.Literal (Ast.LString _, _), Ast.General
+    | Ast.General, Ast.Literal (Ast.LString _, _) ->
+        Output.return ()
     | _ ->
         error_typ_mismatch typ1 typ2 )
   | Ast.Typed (k1, _), Ast.Typed (k2, _) when Ast.is_kind_equal k1 k2 ->

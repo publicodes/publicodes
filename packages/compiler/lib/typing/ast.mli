@@ -15,7 +15,6 @@ type literal =
   | LNumber of float * Number_unit.t
   | LBool of bool
   | LString of string
-  | LSymbol of string
   | LDate of Shared.Typ.date
 
 val equal_literal : literal -> literal -> bool
@@ -40,7 +39,7 @@ val literal_to_string_short : literal -> string
 
 (** {3 Kinds and precision} *)
 
-type kind = KNumber of Number_unit.t | KString | KBool | KDate | KSymbol
+type kind = KNumber of Number_unit.t | KString | KBool | KDate
 
 type precision =
   | Any_kind of Any.t
@@ -141,8 +140,6 @@ val mk_lit_number : pos:Utils.Pos.t -> float -> Shared.Units.t option -> typ
 val mk_lit_bool : bool -> pos:Utils.Pos.t -> typ
 
 val mk_lit_string : string -> pos:Utils.Pos.t -> typ
-
-val mk_lit_symbol : string -> pos:Utils.Pos.t -> typ
 
 val mk_lit_day : int -> int -> int -> pos:Utils.Pos.t -> typ
 
