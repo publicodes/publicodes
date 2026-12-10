@@ -36,9 +36,7 @@ let parse_literal ~pos yaml =
       | _ ->
           let code, message = Err.invalid_literal in
           Output.fatal_error ~pos ~kind:`Syntax ~code message )
-  | `Single_quoted ->
-      Output.return (Mark.mk_pos ~pos (LSymbol value))
-  | `Double_quoted ->
+  | `Single_quoted | `Double_quoted ->
       Output.return (Mark.mk_pos ~pos (LString value))
   | _ ->
       let code, message = Err.invalid_literal in
