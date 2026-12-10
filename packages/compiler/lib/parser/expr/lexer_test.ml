@@ -50,11 +50,9 @@ let%test_unit "Lex Number" =
 
 let%test_unit "Lex string" =
   [%test_eq: Tokens.t] (STRING "abc") (Mark.remove (lexstr "\"abc\"")) ;
-  [%test_eq: Tokens.t] (STRING "1239") (Mark.remove (lexstr "\"1239\""))
-
-let%test_unit "Lex symbol" =
-  [%test_eq: Tokens.t] (SYMBOL "abc") (Mark.remove (lexstr "'abc'")) ;
-  [%test_eq: Tokens.t] (SYMBOL "1239") (Mark.remove (lexstr "'1239'"))
+  [%test_eq: Tokens.t] (STRING "1239") (Mark.remove (lexstr "\"1239\"")) ;
+  [%test_eq: Tokens.t] (STRING "abc") (Mark.remove (lexstr "'abc'")) ;
+  [%test_eq: Tokens.t] (STRING "1239") (Mark.remove (lexstr "'1239'"))
 
 let%test_unit "Lex Rule Name" =
   [%test_eq: Tokens.t] (RULE_NAME "rule_name")

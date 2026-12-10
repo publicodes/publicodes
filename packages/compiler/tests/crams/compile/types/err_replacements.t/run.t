@@ -14,11 +14,11 @@ Should have error when replaces don't match:
        ╒══  ./input/rules.publicodes:9:10 ══
      8 │   valeur: 'toto'
      9 │ c1: a1 = b1 # erreur: pas possible de comparer un [10] avec ['toto']
-       │          ˘˘˘ est l'énum ['toto']
+       │          ˘˘˘ est l'énum ["toto"]
        ╒══  ./input/rules.publicodes:8:11 ══
      7 │   remplace: b1
      8 │   valeur: 'toto'
-       │           ˘˘˘˘˘˘ avec le symbole 'toto'
+       │           ˘˘˘˘˘˘ avec le texte "toto"
   
   
   E025 unités non compatibles [type error]
