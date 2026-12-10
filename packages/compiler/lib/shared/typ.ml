@@ -9,7 +9,6 @@ type literal =
   | LNumber of float * Units.t option
   | LBool of bool
   | LString of string
-  | LSymbol of string
   | LDate of date
 [@@deriving equal, compare, show, sexp]
 
@@ -35,8 +34,6 @@ let literal_to_string : literal -> string = function
       Printf.sprintf "%d-%02d" year month
   | LString s ->
       "\"" ^ s ^ "\""
-  | LSymbol s ->
-      "'" ^ s ^ "'"
   | LNumber (n, Some u) ->
       Stdlib.Format.asprintf "%f%a" n Units.pp u
   | LNumber (n, None) ->

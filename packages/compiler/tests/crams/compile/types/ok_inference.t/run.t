@@ -19,9 +19,9 @@ Type inference should be ok:
   d:
     if is_not_defined ctx_value
     then if (@a > 50.) = true
-      then 'foo'
+      then "foo"
       else if (@a > 40.) = true
-        then 'bar'
+        then "bar"
         else not_applicable
     else ctx_value
   
@@ -33,9 +33,9 @@ Type inference should be ok:
   f:
     if is_not_defined ctx_value
     then if (20. = 50.) = true
-      then 'foo'
+      then "foo"
       else if (20. > 50.) = true
-        then 'bar'
+        then "bar"
         else not_applicable
     else ctx_value
   
@@ -50,12 +50,12 @@ Type inference should be ok:
   
   g . a:
     if is_not_defined ctx_value
-    then 'foo'
+    then "foo"
     else ctx_value
   
   g . b:
     if is_not_defined ctx_value
-    then 'bar'
+    then "bar"
     else ctx_value
   
   h:
@@ -71,17 +71,17 @@ Type inference should be ok:
   
   h . a:
     if is_not_defined ctx_value
-    then 'foo'
+    then "foo"
     else ctx_value
   
   h . b:
     if is_not_defined ctx_value
-    then 'bar'
+    then "bar"
     else ctx_value
   
   h . c:
     if is_not_defined ctx_value
-    then 'toot'
+    then "toot"
     else ctx_value
   
   i:
@@ -101,22 +101,22 @@ Type inference should be ok:
   
   i . a:
     if is_not_defined ctx_value
-    then 'foo'
+    then "foo"
     else ctx_value
   
   i . b:
     if is_not_defined ctx_value
-    then 'bar'
+    then "bar"
     else ctx_value
   
   i . c:
     if is_not_defined ctx_value
-    then 'super'
+    then "super"
     else ctx_value
   
   i . d:
     if is_not_defined ctx_value
-    then 'toot'
+    then "toot"
     else ctx_value
   
   test a:
@@ -136,15 +136,15 @@ Type inference should be ok:
   
   test d:
     if is_not_defined ctx_value
-    then @d = 'foo'
+    then @d = "foo"
     else ctx_value
   
   test e:
     if is_not_defined ctx_value
-    then @e = 'bar'
+    then @e = "bar"
     else ctx_value
   
   test f:
     if is_not_defined ctx_value
-    then @f = 'toot'
+    then @f = "toot"
     else ctx_value

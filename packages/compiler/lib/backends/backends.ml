@@ -34,8 +34,6 @@ let from_rule_type (tree : Typ.t option Eval_tree.t) (rule_name : Rule_name.t) =
         Tobj [("type", Tstr "date"); ("year", Tint year); ("month", Tint month)]
     | LString s ->
         Tobj [("type", Tstr "text"); ("value", Tstr s)]
-    | LSymbol s ->
-        Tobj [("type", Tstr "symbol"); ("value", Tstr s)]
     | LNumber (n, Some u) ->
         Tobj
           [ ("type", Tstr "number")
@@ -153,8 +151,6 @@ let node_of_number id value units =
 
 let node_of_text id value = node_of id "text" @@ Tstr value
 
-let node_of_symbol id value = node_of id "symbol" @@ Tstr value
-
 let node_of_bool id value = node_of id "bool" @@ Tbool value
 
 let node_of_date id value =
@@ -249,8 +245,6 @@ let rec node_of_tree_val (name : Shared.Rule_name.t)
       node_of_number id n units
   | Const (String s) ->
       node_of_text id s
-  | Const (Symbol s) ->
-      node_of_symbol id s
   | Const (Bool b) ->
       node_of_bool id b
   | Const (Date d) ->

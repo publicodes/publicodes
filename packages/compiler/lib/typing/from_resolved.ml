@@ -12,8 +12,6 @@ let rec transform_expr (expr : Shared_ast.inlined_expr) : Ast.typing_expr =
       (expr, mk (Ast.mk_lit_bool ~pos bool))
   | Const (String string) as expr ->
       (expr, mk (Ast.mk_lit_string ~pos string))
-  | Const (Symbol symbol) as expr ->
-      (expr, mk (Ast.mk_lit_symbol ~pos symbol))
   | Const (Date (Day {day; year; month})) as expr ->
       (expr, mk (Ast.mk_lit_day ~pos day year month))
   | Const (Date (Month {year; month})) as expr ->

@@ -62,8 +62,6 @@
 		{%- endif -%}
 	{%- case "text" -%}
 		"{{ literal.value }}"
-	{%- case "symbol" -%}
-		'{{ literal.value }}'
 	{%- case "number" -%}
 		{{ printf('%f', literal.value) }}
 	{%- endswitch %}
@@ -77,8 +75,6 @@
 		date
 	{%- case "text" -%}
 		text
-	{%- case "symbol" -%}
-		symbol
 	{%- case "number" -%}
 		number
 	{%- endswitch %}
@@ -144,8 +140,6 @@
 	{%- case "number" -%}
 		{{ node_value.number }}
 	{%- case "text" -%}
-		"{{ fmt_esc(node_value) }}"
-	{%- case "symbol" -%}
 		"{{ fmt_esc(node_value) }}"
 	{%- case "bool" -%}
 		{{ node_value }}

@@ -12,8 +12,8 @@ Handle all parsed enumerables:
     value: true
     type: "boolean",
   'd':
-    value: ('foo'|'bar')
-    type: "symbol",
+    value: ("foo"|"bar")
+    type: "text",
   'e':
     value: ("foo"|"bar")
     type: "text",

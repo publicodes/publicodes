@@ -21,7 +21,6 @@ type t =
   | DATE_LITERAL of [`Day of int * int * int | `Month of int * int]
   | NUMBER of float * string option
   | STRING of string
-  | SYMBOL of string
   | RULE_NAME of string
   | BOOLEAN of bool
 [@@deriving equal, compare, show, sexp]
@@ -71,8 +70,6 @@ let to_string = function
       Printf.sprintf "%g" n
   | STRING s ->
       Printf.sprintf "\"%s\"" s
-  | SYMBOL s ->
-      Printf.sprintf "'%s'" s
   | RULE_NAME name ->
       Printf.sprintf "%s" name
   | BOOLEAN true ->

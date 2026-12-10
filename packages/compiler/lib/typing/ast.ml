@@ -7,10 +7,9 @@ type literal =
   | LNumber of float * Number_unit.t
   | LBool of bool
   | LString of string
-  | LSymbol of string
   | LDate of Typ.date
 
-type kind = KNumber of Number_unit.t | KString | KBool | KDate | KSymbol
+type kind = KNumber of Number_unit.t | KString | KBool | KDate
 
 type precision =
   | Any_kind of Any.t (* Any_number, Any_string, Any_bool, Any_date *)
@@ -26,7 +25,7 @@ let equal_literal l1 l2 =
       Float.equal v1 v2 && Number_unit.equal u1 u2
   | LBool v1, LBool v2 ->
       Bool.equal v1 v2
-  | LString v1, LString v2 | LSymbol v1, LSymbol v2 ->
+  | LString v1, LString v2 ->
       String.equal v1 v2
   | LDate v1, LDate v2 ->
       Typ.equal_date v1 v2
@@ -40,7 +39,7 @@ let compare_literal l1 l2 =
       else Number_unit.compare u1 u2
   | LBool v1, LBool v2 ->
       Bool.compare v1 v2
-  | LString v1, LString v2 | LSymbol v1, LSymbol v2 ->
+  | LString v1, LString v2 ->
       String.compare v1 v2
   | LDate d1, LDate d2 ->
       Typ.compare_date d1 d2
@@ -70,8 +69,6 @@ let literal_to_string : literal -> string = function
       Printf.sprintf "la date %d-%02d" year month
   | LString s ->
       "le texte \"" ^ s ^ "\""
-  | LSymbol s ->
-      "le symbole '" ^ s ^ "'"
   | LNumber (n, _) ->
       (* TODO: why not print the unit? *)
       Stdlib.Format.asprintf "le nombre %s" (Float.to_string n)
@@ -87,8 +84,6 @@ let literal_to_string_short : literal -> string = function
       Printf.sprintf "%d-%02d" year month
   | LString s ->
       "\"" ^ s ^ "\""
-  | LSymbol s ->
-      "'" ^ s ^ "'"
   | LNumber (n, _) ->
       (* TODO: why not print the unit? *)
       Stdlib.Format.asprintf "%s" (Float.to_string n)
@@ -104,9 +99,6 @@ let to_string ?(sep = ", ") = function
       "n'importe quel texte"
   | Typed (KDate, Any_kind _) ->
       "n'importe quelle date"
-  | Typed (KSymbol, Any_kind _) ->
-      (* NOTE: should not happen, but we keep it for completeness *)
-      "n'importe quel symbole"
   | Typed (_, Literal (lit, _)) ->
       literal_to_string lit
   | Typed (KString, General) ->
@@ -117,8 +109,6 @@ let to_string ?(sep = ", ") = function
       "une date"
   | Typed (KNumber _, General) ->
       Stdlib.Format.asprintf "un nombre"
-  | Typed (KSymbol, General) ->
-      Stdlib.Format.asprintf "un symbole"
   | Typed (_, Enum values) ->
       sort_enum values |> List.map ~f:fst
       |> List.map ~f:literal_to_string_short
@@ -213,8 +203,6 @@ let kind_of_literal = function
       KBool
   | LString _ ->
       KString
-  | LSymbol _ ->
-      KSymbol
   | LDate _ ->
       KDate
 
@@ -235,8 +223,6 @@ let mk_lit_number ~pos number unit =
 let mk_lit_bool bool = mk_literal (LBool bool)
 
 let mk_lit_string string = mk_literal (LString string)
-
-let mk_lit_symbol symbol = mk_literal (LSymbol symbol)
 
 let mk_lit_day day year month = mk_literal (LDate (Typ.Day {day; year; month}))
 
@@ -292,8 +278,6 @@ let mk_typ_lit ~pos (typ : Typ.literal) =
       mk_lit_month ~pos year month
   | LString s ->
       mk_lit_string ~pos s
-  | LSymbol s ->
-      mk_lit_symbol ~pos s
   | LNumber (n, u) ->
       mk_lit_number ~pos n u
 
@@ -307,8 +291,6 @@ let literal_of_shared_typ ((lit, pos) : Typ.literal Mark.pos) =
       (LBool b, pos)
   | LString s ->
       (LString s, pos)
-  | LSymbol s ->
-      (LSymbol s, pos)
   | LDate d ->
       (LDate d, pos)
 
@@ -321,8 +303,6 @@ let literal_to_shared_typ ((lit, pos) : literal Mark.pos) =
       (Typ.LBool b, pos)
   | LString s ->
       (Typ.LString s, pos)
-  | LSymbol s ->
-      (Typ.LSymbol s, pos)
   | LDate d ->
       (Typ.LDate d, pos)
 
@@ -350,8 +330,6 @@ let mk_typ ~pos (typ : Typ.t) =
                 (LBool b, pos)
             | Typ.LString s ->
                 (LString s, pos)
-            | Typ.LSymbol s ->
-                (LSymbol s, pos)
             | Typ.LDate d ->
                 (LDate d, pos) )
       in
@@ -375,8 +353,6 @@ let is_kind_equal k1 k2 =
   | KString, KString ->
       true
   | KDate, KDate ->
-      true
-  | KSymbol, KSymbol ->
       true
   | _ ->
       false
