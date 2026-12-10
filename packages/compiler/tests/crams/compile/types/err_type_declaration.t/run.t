@@ -16,7 +16,7 @@ Should allow to specify type with `type` key:
   
   E015 mauvaise valeure [syntax error]
        ╒══  ./input/rules.publicodes:20:13 ══
-    19 │     symbol:
+    19 │     text:
     20 │       type: 'foo'
        │             ˘˘˘˘˘ Les types valides sont `texte`, `booléen`, `date` ou `nombre`.
   

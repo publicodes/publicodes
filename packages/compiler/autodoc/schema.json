@@ -155,7 +155,6 @@
 						"type": {
 							"anyOf": [
 								{ "const": "text" },
-								{ "const": "symbol" },
 								{ "const": "boolean" },
 								{ "const": "date" },
 								{ "const": "enum" },
@@ -933,17 +932,6 @@
 										"properties": {
 											"kind": {
 												"const": "const_text"
-											},
-											"value": {
-												"type": "string"
-											}
-										}
-									},
-									{
-										"required": ["kind", "value"],
-										"properties": {
-											"kind": {
-												"const": "const_symbol"
 											},
 											"value": {
 												"type": "string"

@@ -81,31 +81,27 @@ mineur: majeur = non
 ## Textes
 
 Une règle peut contenir un texte (ou chaine de charactère). Les textes sont
-délimités par des guillemets doubles `"` (et **non** des guillemets simples
-`'`, voir [symboles](#symboles)) :
+délimités par des guillemets :
 
 ```publicodes
 # Utiliser des guillemets imbriqués
 a: "Bonjour"
 b: |
     "Bonjour"
+c: 'Coucou'
 ```
 
-## Symboles
-
-Les symboles ont la particularité de s'énumerer deux mêmes, simplement
-en les utilisants. Contrairement aux textes, ils sont délimités par des
-guillemets simples `'`. Les symboles ne sont pas des textes, et les deux ne sont
-donc pas interchangables :
+Les textes ont la particularité de s'énumerer deux mêmes, simplement
+en les utilisants :
 
 ```publicodes
-majorité civile: # ('mineur' | 'majeur')
+majorité civile: # ("mineur" | "majeur")
 
 peut acheter de l'alcool:
   variations:
-      - si: majorité civile = 'mineur'
+      - si: majorité civile = "mineur"
         alors: oui
-      - si: majorité civile = 'majeur'
+      - si: majorité civile = "majeur"
         alors: non
 ```
 

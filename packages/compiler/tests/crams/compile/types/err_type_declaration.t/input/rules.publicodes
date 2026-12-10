@@ -16,7 +16,7 @@ not compatible type should fail:
 # NOTE: is it really wanted
 can't declare literal type:
   avec:
-    symbol:
+    text:
       type: 'foo'
 
     number:

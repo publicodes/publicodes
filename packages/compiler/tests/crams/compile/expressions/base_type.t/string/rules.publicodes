@@ -1,3 +1,6 @@
 a: "bla"
 b: "'foo'bar'"
 c: "bla\"foo"
+d: 'ouaha ouhah'
+e: 'No : "foo"'
+f: 'boo''hou'
