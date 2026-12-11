@@ -48,13 +48,15 @@ export function Explanation({
 	// pas sur une ligne à elle, et ses entrées se rangent dans les colonnes de la règle
 	const table = sheet?.header ?? null
 	const label = view.label ?? ''
+	const summary =
+		view.control === 'term' && view.address === null && !view.termIsMechanism
 	const note = view.parameterNote ?? undefined
 	const termNote = view.gutter === '' ? note : undefined
 	const control = (className: string) => (
 		<button
 			type="button"
 			className={className}
-			title={view.description ?? undefined}
+			title={view.description ?? (summary ? label : undefined)}
 			aria-expanded={view.open}
 			onClick={() => view.key !== null && toggleRow(view.key)}
 		>
@@ -112,6 +114,7 @@ export function Explanation({
 				{view.control === 'term' ?
 					control(
 						'publicodes-row__control' +
+							(summary ? ' publicodes-row__control--summary' : '') +
 							(view.termIsMechanism ?
 								' publicodes-row__label publicodes-row__label--word'
 							:	''),

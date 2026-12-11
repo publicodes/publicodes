@@ -287,6 +287,14 @@
 	text-align: inherit;
 	cursor: pointer;
 }
+/* Un résumé d'expression dépliable tient sur une ligne : le détail vit un clic plus bas. */
+.publicodes-row__control--summary {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
 /* ── la colonne des opérateurs : un signe, un mot du langage ──
    Un signe reste nu. Il marque, il ne se survole pas, il ne s'ouvre pas, et le voile qui fait
    une pastille le ferait passer pour un mot du langage. Le mot, lui, porte le voile et le coin
