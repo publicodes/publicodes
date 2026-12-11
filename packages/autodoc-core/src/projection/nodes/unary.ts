@@ -12,7 +12,7 @@ export function unaryMechanism(
 	expression: Ast.UnaryOperationExpression,
 	ctx: Ctx,
 ): MechanismView {
-	const text = expressionText(ctx.ast, expression)
+	const text = expressionText(ctx.ast, expression, ctx.path)
 	return {
 		keyword: null,
 		inlineTerm: text,

@@ -80,7 +80,7 @@ export function binaryMechanism(
 	}
 	return {
 		keyword: 'expression',
-		inlineTerm: expressionText(ctx.ast, expression),
+		inlineTerm: expressionText(ctx.ast, expression, ctx.path),
 		operands: rows,
 		modifiers: [],
 		result: lookupValue(
@@ -102,7 +102,7 @@ export function projectBinary(
 		name: null,
 		address: null,
 		description: null,
-		term: expressionText(ctx.ast, expression),
+		term: expressionText(ctx.ast, expression, ctx.path),
 		named: null,
 		value: equation.result,
 		detail: finishEquation(
