@@ -113,6 +113,45 @@ transitivity in replacement and exclusivity :
     else ctx_value
 
 
+transitivity through an exclusive replacement :
+
+  $ publicodes compile transitivity_through_exclusive  -t debug_eval_tree -o -
+  a:
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
+  
+  b:
+    if is_not_defined ctx_value
+    then 5.
+    else ctx_value
+  
+  b prime:
+    if (is_not_defined if @a != not_applicable
+      then @a
+      else @b != not_applicable) || (((if @a != not_applicable
+      then @a
+      else @b != not_applicable) = false) || ((if @a != not_applicable
+      then @a
+      else @b != not_applicable) = not_applicable))
+    then if is_not_defined ctx_value
+      then 15.
+      else ctx_value
+    else not_applicable
+  
+  c:
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
+  
+  x:
+    if is_not_defined ctx_value
+    then exclusive_replacement(@c, [@b prime, if @a != not_applicable
+      then @a
+      else @b])
+    else ctx_value
+
+
 replacement dans / sauf dans :
 
   $ publicodes compile dans_sauf_dans  -t debug_eval_tree -o -
