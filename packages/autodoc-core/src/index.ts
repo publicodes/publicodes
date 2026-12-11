@@ -18,6 +18,7 @@ export type {
 	NameSource,
 } from './declared-api'
 export {
+	NOT_PROVIDED,
 	projectContextBlock,
 	projectExplanation,
 	projectUsageRows,
@@ -28,6 +29,7 @@ export {
 } from './projection'
 export type {
 	ContextBlockView,
+	ContextEntryView,
 	EquationView,
 	Evaluation,
 	ValuesMode,

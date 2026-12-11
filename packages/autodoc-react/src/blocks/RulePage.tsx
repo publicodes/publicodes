@@ -27,6 +27,8 @@ export interface RulePageProps {
 	stack?: string
 	/** A host that evaluates elsewhere (a full engine) passes its own trace. */
 	evaluation?: Evaluation
+	/** Enables editing context values in `RuleContext` (overrides `<Autodoc editableContext>`). */
+	editableContext?: boolean
 }
 
 /**
@@ -41,6 +43,7 @@ export function RulePage({
 	context,
 	stack: given,
 	evaluation,
+	editableContext,
 }: RulePageProps): ReactElement {
 	const carried = useContextStack()
 	const { rule, contextBlock, usage, page } = useRulePage({
@@ -50,6 +53,7 @@ export function RulePage({
 		context,
 		stack: given ?? carried,
 		evaluation,
+		editableContext,
 	})
 	return (
 		<AutodocPageContext.Provider value={page}>

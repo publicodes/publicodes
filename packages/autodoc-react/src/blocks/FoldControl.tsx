@@ -1,6 +1,7 @@
 import type { FoldView } from '@publicodes/autodoc-core'
 import type { ReactElement } from 'react'
 import { useAutodocPage } from '../components/AutodocPageContext'
+import { ControlButton, ControlIcon } from './Control'
 
 /**
  * Holds back the terms that had no effect on the value, and says how many. It sits
@@ -10,25 +11,19 @@ import { useAutodocPage } from '../components/AutodocPageContext'
 export function FoldControl({ fold }: { fold: FoldView }): ReactElement {
 	const { toggleFold } = useAutodocPage()
 	return (
-		<button
-			type="button"
-			className="publicodes-control publicodes-fold"
+		<ControlButton
+			label={fold.label}
+			className="publicodes-fold"
 			aria-expanded={fold.expanded}
-			aria-label={fold.label}
-			title={fold.label}
 			onClick={() => toggleFold(fold.id, !fold.expanded)}
 		>
-			<svg
-				className="publicodes-control__icon"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-			>
+			<ControlIcon>
 				<path d="m7 6 5 5 5-5" />
 				<path d="m7 13 5 5 5-5" />
-			</svg>
+			</ControlIcon>
 			{!fold.expanded && (
 				<span className="publicodes-fold__count">{fold.count}</span>
 			)}
-		</button>
+		</ControlButton>
 	)
 }

@@ -1,5 +1,12 @@
+import type { TraceValue } from '@publicodes/autodoc-core'
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react'
-import { createContext, useContext, useMemo } from 'react'
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useMemo,
+	useState,
+} from 'react'
 
 /** What a host's link receives: which rule, under which stack, with what class. */
 export interface AutodocLinkProps {
@@ -10,15 +17,33 @@ export interface AutodocLinkProps {
 	children: ReactNode
 }
 
+/** Shared context editing state across pages under `<Autodoc>`. */
+export interface ContextEditorState {
+	editable: boolean
+	editing: boolean
+	overrides: Record<string, TraceValue>
+	toggleEditing: () => void
+	setOverride: (address: string, value: TraceValue) => void
+	clearOverride: (address: string) => void
+}
+
 /** What the library needs from a site: how to lead to a rule, where its stack is written. */
 interface AutodocLinks {
 	Link?: ComponentType<AutodocLinkProps>
 	stackFrom?: () => string
 }
 
+export interface AutodocProps extends AutodocLinks {
+	/** Allows editing calculation context values in `RuleContext`, persisted across pages. */
+	editableContext?: boolean
+}
+
 const LinksContext = createContext<AutodocLinks>({})
+const EditorContext = createContext<ContextEditorState | null>(null)
 
 export const useAutodocLinks = (): AutodocLinks => useContext(LinksContext)
+export const useAutodocContextEditor = (): ContextEditorState | null =>
+	useContext(EditorContext)
 
 /**
  * The host's way of leading from a rule to another, set once for the whole site: an anchor,
@@ -28,8 +53,49 @@ export const useAutodocLinks = (): AutodocLinks => useContext(LinksContext)
 export function Autodoc({
 	Link,
 	stackFrom,
+	editableContext = false,
 	children,
-}: PropsWithChildren<AutodocLinks>) {
+}: PropsWithChildren<AutodocProps>) {
 	const links = useMemo(() => ({ Link, stackFrom }), [Link, stackFrom])
-	return <LinksContext.Provider value={links}>{children}</LinksContext.Provider>
+	const [editing, setEditing] = useState(false)
+	const [overrides, setOverrides] = useState<Record<string, TraceValue>>({})
+	const toggleEditing = useCallback(() => setEditing((open) => !open), [])
+	const setOverride = useCallback(
+		(address: string, value: TraceValue) =>
+			setOverrides((previous) => ({ ...previous, [address]: value })),
+		[],
+	)
+	const clearOverride = useCallback(
+		(address: string) =>
+			setOverrides((previous) => {
+				if (!(address in previous)) return previous
+				const next = { ...previous }
+				delete next[address]
+				return next
+			}),
+		[],
+	)
+	const editor = useMemo<ContextEditorState>(
+		() => ({
+			editable: editableContext,
+			editing,
+			overrides,
+			toggleEditing,
+			setOverride,
+			clearOverride,
+		}),
+		[
+			editableContext,
+			editing,
+			overrides,
+			toggleEditing,
+			setOverride,
+			clearOverride,
+		],
+	)
+	return (
+		<LinksContext.Provider value={links}>
+			<EditorContext.Provider value={editor}>{children}</EditorContext.Provider>
+		</LinksContext.Provider>
+	)
 }
