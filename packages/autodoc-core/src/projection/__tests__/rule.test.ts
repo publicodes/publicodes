@@ -1,6 +1,6 @@
 /** La vue d'une règle : son nom, sa réponse, son contexte, son état de remplissage. */
 import { describe, it, expect } from 'vitest'
-import type { Trace } from '../../trace'
+import { NotApplicable, NotDefined, type Trace } from '../../trace'
 import type { Evaluation } from '../types'
 import { projectContextBlock, projectExplanation, projectRule } from '../index'
 import {
@@ -340,6 +340,167 @@ describe('l’ordre de la chaîne', () => {
 		// une somme sous un `applicable si` : la condition se lit d'abord, les termes ensuite
 		const rows = projectRule(doc, 'commerce').equation?.rows ?? []
 		expect(rows.map((row) => row.gutter)).toEqual(['applicable si', '=', '+'])
+	})
+
+	it('garde la valeur d’un littéral dès qu’il est accompagné d’un mécanisme chaîné', () => {
+		const conditioned = build({
+			drapeau: { value: notDefined() },
+			taux: {
+				value: expr(constant(15)),
+				unit: '%',
+				chain: [applicableIf(expr(ref('drapeau')))],
+			},
+		})
+		const rows = projectRule(conditioned, 'taux').equation?.rows ?? []
+		expect(rows.map((row) => [row.gutter, row.value.text])).toEqual([
+			['applicable si', null],
+			['=', '15 %'],
+		])
+	})
+
+	it('replie un « non applicable si » quand sa condition est non applicable', () => {
+		const doc = build({
+			cond: { value: notDefined() },
+			part: {
+				value: sum(expr(constant(10)), expr(constant(5))),
+				chain: [notApplicableIf(expr(ref('cond')))],
+			},
+		})
+		const evalTrace: Trace = {
+			part: { '': 15 },
+			'part.not_applicable_if': { '': 15 },
+			'part.not_applicable_if.condition': { '': NotApplicable },
+			'part.not_applicable_if.condition.expr': { '': NotApplicable },
+			'part.0.expr': { '': 10 },
+			'part.1.expr': { '': 5 },
+		}
+		const rows =
+			projectRule(doc, 'part', { evaluation: { trace: evalTrace } }).equation
+				?.rows ?? []
+		const condRow = rows.find((row) => row.gutter === 'non applicable si')
+		expect(condRow?.inert).toBe(true)
+		expect(condRow?.folded).toBe(true)
+	})
+
+	it('replie un « applicable si » quand sa condition est vraie et le montre quand elle bloque le calcul', () => {
+		const doc = build({
+			cond: { value: notDefined() },
+			part: {
+				value: sum(expr(constant(10)), expr(constant(5))),
+				chain: [applicableIf(expr(ref('cond')))],
+			},
+		})
+		const traceFor = (
+			cond: boolean | typeof NotApplicable | typeof NotDefined,
+		): Trace => ({
+			part: { '': cond === true ? 15 : NotApplicable },
+			'part.applicable_if': { '': cond === true ? 15 : NotApplicable },
+			'part.applicable_if.condition': { '': cond },
+			'part.applicable_if.condition.expr': { '': cond },
+			'part.0.expr': { '': 10 },
+			'part.1.expr': { '': 5 },
+		})
+		const condRowOf = (trace?: Trace) =>
+			(
+				projectRule(doc, 'part', trace ? { evaluation: { trace } } : {})
+					.equation?.rows ?? []
+			).find((row) => row.gutter === 'applicable si')
+
+		expect(condRowOf(traceFor(true))?.folded).toBe(true)
+		expect(condRowOf(traceFor(false))?.folded).toBe(false)
+		expect(condRowOf(traceFor(NotApplicable))?.folded).toBe(false)
+		expect(condRowOf(traceFor(NotDefined))?.folded).toBe(false)
+		expect(condRowOf()?.folded).toBe(false)
+	})
+
+	it('utilise le type et l’unité du nœud de référence quand la règle visée est typée enum', () => {
+		const doc = build({
+			total: { value: sum(expr(ref('taux')), expr(constant(1))) },
+			taux: { value: notDefined() },
+		})
+		// Simule une règle `variations` typée `enum` sans unité, référencée avec `type: number, unit: %`
+		const tauxRule = doc.taux as unknown as Record<string, unknown>
+		tauxRule.type = 'enum'
+		delete tauxRule.unit
+		const tauxVm = doc.taux.value_mechanism as unknown as Record<
+			string,
+			unknown
+		>
+		tauxVm.type = 'enum'
+		delete tauxVm.unit
+		const refNode = (
+			doc.total.value_mechanism as unknown as {
+				parameters: Array<{
+					value_mechanism: { parameters: Record<string, unknown> }
+				}>
+			}
+		).parameters[0].value_mechanism.parameters
+		refNode.type = 'number'
+		refNode.unit = '%'
+
+		const evalTrace: Trace = {
+			total: { '': 22.2 },
+			'total.0': { '': 21.2 },
+			'total.0.expr': { '': 21.2 },
+			'total.1.expr': { '': 1 },
+		}
+		const row = projectRule(doc, 'total', {
+			evaluation: { trace: evalTrace },
+		}).equation?.rows[0]
+		expect(row?.value.text).toBe('21,2 %')
+	})
+
+	it('replie la valeur non définie quand un `par défaut` défini prend le relais', () => {
+		const doc = build({
+			total: { value: notDefined() },
+			a: { value: expr(constant(100)) },
+			b: { value: expr(constant(50)) },
+			ca: {
+				value: expr(ref('total')),
+				chain: [defaultTo(sum(expr(ref('a')), expr(ref('b'))))],
+			},
+		})
+		const trace: Trace = {
+			total: { '': NotDefined },
+			ca: { '': NotDefined },
+			'ca.default': { '': 150 },
+			'ca.default.body': { '': 150 },
+			'ca.default.body.0': { '': 100 },
+			'ca.default.body.1': { '': 50 },
+		}
+		const view = projectRule(doc, 'ca', { evaluation: { trace } })
+		expect(
+			view.equation?.rows.map((row) => [row.label, row.gutter, row.folded]),
+		).toEqual([
+			['Total', '', true],
+			['A + B', 'par défaut', false],
+		])
+		expect(view.equation?.fold?.count).toBe(1)
+		expect(view.equation?.fold?.expanded).toBe(false)
+	})
+
+	it('garde la valeur non définie visible quand le `par défaut` est lui aussi non défini', () => {
+		const doc = build({
+			total: { value: notDefined() },
+			secours: { value: notDefined() },
+			ca: {
+				value: expr(ref('total')),
+				chain: [defaultTo(expr(ref('secours')))],
+			},
+		})
+		const trace: Trace = {
+			total: { '': NotDefined },
+			secours: { '': NotDefined },
+			ca: { '': NotDefined },
+			'ca.default': { '': NotDefined },
+			'ca.default.body': { '': NotDefined },
+		}
+		const view = projectRule(doc, 'ca', { evaluation: { trace } })
+		expect(view.equation?.rows.map((row) => [row.gutter, row.folded])).toEqual([
+			['=', false],
+			['par défaut', false],
+		])
+		expect(view.equation?.fold).toBeNull()
 	})
 })
 

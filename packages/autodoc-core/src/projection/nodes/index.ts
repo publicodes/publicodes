@@ -45,10 +45,25 @@ export function projectNode(
 	): EquationView | null => {
 		if (view === null) return null
 		const bound = contextModifier(node, under, ctx)
+		const result = valueOfChain(node, under, ctx) ?? view.result
+		const defaultMod = view.modifiers.find(
+			(m) => m.gutter === 'par défaut' && !m.inert,
+		)
+		// Quand la valeur propre est non définie et que `par défaut` décide, ses opérandes sont sans effet.
+		const defaulted =
+			view.result.state === 'not_defined' &&
+			defaultMod !== undefined &&
+			(defaultMod.value.state === 'value' ||
+				(defaultMod.value.state === 'absent' && result.state === 'value'))
+		const operands =
+			defaulted ?
+				view.operands.map((row) => ({ ...row, inert: true }))
+			:	view.operands
 		const equation = finishEquation(
 			{
 				...view,
-				result: valueOfChain(node, under, ctx) ?? view.result,
+				operands,
+				result,
 				modifiers: bound === null ? view.modifiers : [...view.modifiers, bound],
 			},
 			ctx,

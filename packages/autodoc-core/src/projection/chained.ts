@@ -232,10 +232,10 @@ export function projectModifiers(
 }
 
 /**
- * Whether the modifier decided the value it hangs under. `applicable si` decides
- * the answer either way; `non applicable si` only when its condition is not
- * false; `par défaut` and the caps are the ones in force when the result is
- * theirs; an arrondi is part of the computation, not a term that may do nothing.
+ * Whether the modifier decided the value it hangs under. `applicable si` and
+ * `non applicable si` only decide when they block the rule; `par défaut` and
+ * the caps are the ones in force when the result is theirs; an arrondi is part
+ * of the computation, not a term that may do nothing.
  */
 function decided(
 	kind: ModifierKind,
@@ -246,13 +246,14 @@ function decided(
 ): boolean {
 	switch (kind) {
 		case 'applicable_if':
+			return !(argument.state === 'value' && Boolean(argument.value))
+		case 'not_applicable_if':
+			return argument.state === 'value' && Boolean(argument.value)
 		case 'round_up':
 		case 'round_down':
 		case 'round_nearest':
 		case 'context':
 			return true
-		case 'not_applicable_if':
-			return argument.value !== false
 		default:
 			// un littéral se lit : s'il vaut le résultat, c'est lui qui l'a donné. Une
 			// expression de défaut, elle, n'est pas tracée : c'est le contexte qui répond
