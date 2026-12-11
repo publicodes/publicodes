@@ -317,3 +317,19 @@ cross-graph cycle (remplace + rend non applicable) — must be detected, not han
   available>
    Hint: a -> b -> a
   [123]
+
+incompatible replacement type on a root exported rule :
+
+  $ publicodes compile root_incompatible_type -o -
+  
+  E023 types non cohérents entre eux [type error]
+       ╒══  root_incompatible_type/rules.publicodes:3:11 ══
+     2 │   public: oui
+     3 │   valeur: 10 €
+       │           ˘˘˘˘ est le nombre 10.
+       ╒══  root_incompatible_type/rules.publicodes:7:11 ══
+     6 │   remplace: a
+     7 │   valeur: oui
+       │           ˘˘˘ est le booléan oui
+  
+  [123]
