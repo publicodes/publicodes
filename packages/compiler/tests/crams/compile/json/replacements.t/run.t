@@ -153,7 +153,8 @@ Replacements — exception chain :
       "chained_mechanisms": []
     },
     "x": {
-      "type": "enum",
+      "type": "number",
+      "unit": "€",
       "id": "b4b9a1fb704c6967acebf49c87ea430c",
       "position": {
         "file": "./chain/rules.publicodes",
@@ -162,7 +163,8 @@ Replacements — exception chain :
       },
       "value_mechanism": {
         "kind": "expr",
-        "type": "enum",
+        "type": "number",
+        "unit": "€",
         "id": "9ff29b53d410eb82613e50ad3a2d382a",
         "position": {
           "file": "./chain/rules.publicodes",
@@ -171,7 +173,8 @@ Replacements — exception chain :
         },
         "parameters": {
           "kind": "ref",
-          "type": "enum",
+          "type": "number",
+          "unit": "€",
           "parameters": {
             "rule": "base",
             "replaced_by": [
@@ -345,7 +348,8 @@ Replacements — exclusive candidates :
       "chained_mechanisms": []
     },
     "x": {
-      "type": "enum",
+      "type": "number",
+      "unit": "€",
       "id": "1a9c7f7d1cff385783a39843a6339614",
       "position": {
         "file": "./exclusive/rules.publicodes",
@@ -354,7 +358,8 @@ Replacements — exclusive candidates :
       },
       "value_mechanism": {
         "kind": "expr",
-        "type": "enum",
+        "type": "number",
+        "unit": "€",
         "id": "7e1be69b2a4d685fabc9e3d11c004c15",
         "position": {
           "file": "./exclusive/rules.publicodes",
@@ -363,7 +368,8 @@ Replacements — exclusive candidates :
         },
         "parameters": {
           "kind": "ref",
-          "type": "enum",
+          "type": "number",
+          "unit": "€",
           "parameters": {
             "rule": "other",
             "replaced_by": [ { "rule": "b" }, { "rule": "a" } ]
