@@ -7,12 +7,9 @@ can't compare string with number:
 
 d: string lit = "pas Test"
 
-symbol lit: 'Test'
+text lit: 'Test'
 
-can't compare string with symbol:
-  valeur: string lit = symbol lit
-
-symbol enum:
+text enum:
   variations:
     - si: number lit > 50
       alors: 'foo'
@@ -22,7 +19,7 @@ symbol enum:
       alors: 'toot'
 
 enum should include literal to compare:
-  valeur: symbol enum = 'nak' # add this enumeration
+  valeur: text enum = 'nak' # add this enumeration
 
 can't compare two literals with different values:
   valeur: super = bien

@@ -110,7 +110,7 @@ let invalid_meta = (Code.Parsing_invalid_meta, "meta invalide")
 
 let invalid_rule_name = (Code.Parsing_invalid_rule_name, "nom de règle invalide")
 
-let invalid_symbol = (Code.Parsing_invalid_value, "symbole invalide")
+let invalid_literal = (Code.Parsing_invalid_value, "valeur litérale invalide")
 
 let type_invalid_type = (Code.Type_invalid_type, "type invalide détecté")
 
@@ -121,13 +121,13 @@ let type_missing_enums enums =
     match enums with
     | [] ->
         failwith "empty enums"
-    | [symbol] ->
-        Stdlib.Format.asprintf
-          "le symbole %s ne fait pas partie de l'énumération" symbol
+    | [string] ->
+        Stdlib.Format.asprintf "le texte %s ne fait pas partie de l'énumération"
+          string
     | _ ->
         String.concat ~sep:", " enums
         |> Stdlib.Format.asprintf
-             "les symboles %s ne font pas partie de l'énumération"
+             "les textes %s ne font pas partie de l'énumération"
   in
   (Code.Type_missing_enums, msg)
 

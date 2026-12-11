@@ -1,0 +1,6 @@
+a:
+  type:
+    une possibilité:
+      - "foo"
+      - b
+b: "bar"
