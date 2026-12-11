@@ -35,15 +35,19 @@ export function projectExpr(
 	const only = ctx.projectExpression(mechanism.parameters, ctx)
 	const inlineTerm = expressionText(ctx.ast, mechanism.parameters)
 	const value = own.state === 'absent' ? only.value : own
-	// a single literal that reads as the expression itself decomposes into nothing,
-	// so the row keeps its value and opens onto nothing
+	const modifiers = projectModifiers(node, ctx, value)
+	// Un littéral seul n'a rien à décomposer ; entouré d'un mécanisme chaîné (`applicable si`,
+	// `plancher`…), sa valeur doit rester visible dans la fiche.
+	const hasChain = node.chained_mechanisms.some((m) => m.kind !== 'type_def')
 	const literal =
-		only.address === null && (only.term ?? only.value.text) === inlineTerm
+		!hasChain &&
+		only.address === null &&
+		(only.term ?? only.value.text) === inlineTerm
 	return {
 		keyword: 'expression',
 		inlineTerm,
 		operands: literal ? [] : [finishRow(only, ctx, null, null)],
-		modifiers: projectModifiers(node, ctx, value),
+		modifiers,
 		result: value,
 	}
 }
