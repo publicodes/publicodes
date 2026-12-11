@@ -28,7 +28,7 @@ const pages = createPathNavigation({
 /** Le calcul, sur un vrai modèle : 306 règles, un import, huit résultats publics. */
 export function EkofestDoc() {
 	return (
-		<Autodoc Link={createPathLink(pages)}>
+		<Autodoc Link={createPathLink(pages)} editableContext>
 			<DocumentationPage
 				module={model}
 				ast={asAst(ast)}

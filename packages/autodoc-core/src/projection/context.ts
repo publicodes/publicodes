@@ -9,20 +9,10 @@ const isDefault = (
 	mechanism: Ast.ChainedMechanism,
 ): mechanism is Ast.DefaultMechanism => mechanism.kind === 'default'
 
-const ORDER: Record<ContextEntryView['state'], number> = {
-	'non renseignée': 0,
-	'par défaut': 1,
-	fournie: 2,
-}
-
 /**
  * The context of the computation: the parameters the evaluation reached, each
- * with the state its value is in. A parameter the rule could reach but this
- * evaluation never needed is not listed — there is nothing to say about it.
- * Missing entries come first because they are the ones a reader can act on.
- *
- * `reached` is the evaluation's own `needed` list. With none supplied — no
- * evaluation, so no context — the rule's declared parameters stand in.
+ * with the state its value is in, sorted alphabetically so rows stay put when
+ * values change.
  */
 export function projectContext(
 	rule: Ast.RuleDefinition,
@@ -70,6 +60,8 @@ export function projectContext(
 		return {
 			name: displayName(ctx.ast, address),
 			address,
+			type,
+			unit,
 			state,
 			bound: false,
 			// la page du paramètre, quand le modèle en déclare une
@@ -78,5 +70,5 @@ export function projectContext(
 		}
 	})
 
-	return entries.sort((a, b) => ORDER[a.state] - ORDER[b.state])
+	return entries.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
