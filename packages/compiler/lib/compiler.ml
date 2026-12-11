@@ -14,13 +14,14 @@ let compile
     {input_files; module_path; output_type; default_to_public; without_trace} =
   let* ast = Parser.parse_files ~default_to_public ~module_path input_files in
   let* resolved_ast = Resolver.from_parsed_ast ast in
-  let resolved_ast = Resolver.add_export_references resolved_ast in
   let* { replacement_graph
        ; make_not_applicable_graph
        ; make_applicable_graph
        ; rule_parameters } =
     Analysis.mk_and_checks resolved_ast
   in
+  let parameters = Analysis.Rule_parameters.get_all rule_parameters in
+  let resolved_ast = Resolver.add_export_references resolved_ast parameters in
   let inlined_ast =
     Analysis.Inline_replacements.inline ~replacement_graph
       ~make_not_applicable_graph ~make_applicable_graph resolved_ast

@@ -2,6 +2,7 @@ open Shared
 module Dependency_graph = Dependency_graph
 module Inline_replacements = Inline_replacements
 module Replacement_graph = Replacement_graph
+module Rule_parameters = Rule_parameters
 
 type t =
   { replacement_graph: Replacement_graph.t

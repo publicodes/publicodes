@@ -52,6 +52,21 @@ Bad types for arrondi :
 
 Ok arrondi :
   $ publicodes compile ok -t debug_eval_tree -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __c:
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
+  
+  __est arrondi:
+    if is_not_defined ctx_value
+    then @est arrondi
+    else ctx_value
+  
   a:
     round to: if true
       then 1.

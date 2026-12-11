@@ -1,5 +1,15 @@
 Ok :
   $ publicodes compile -t debug_eval_tree ok_simple -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then @b + 10.
@@ -12,6 +22,16 @@ Ok :
 
 Ok :
   $ publicodes compile -t debug_eval_tree ok_verbose -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then @b + 10.
@@ -24,6 +44,16 @@ Ok :
 
 Ok :
   $ publicodes compile -t debug_eval_tree ok_array -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then @b + 10.
@@ -36,6 +66,26 @@ Ok :
 
 Ok :
   $ publicodes compile -t debug_eval_tree ok_context_1 -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
+  __c:
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
+  
+  __d:
+    if is_not_defined ctx_value
+    then @d
+    else ctx_value
+  
   a:
     with: {
       b = 10.
@@ -64,6 +114,16 @@ Ok :
 
 Ok :
   $ publicodes compile -t debug_eval_tree ok_context_2 -o -
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
+  __c:
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
+  
   a:
     with: {
       c = 15.

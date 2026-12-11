@@ -1,6 +1,26 @@
 Type inference should be ok:
 
   $ publicodes compile ./input/ -o - -t debug_eval_tree
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
+  __c:
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
+  
+  __e:
+    if is_not_defined ctx_value
+    then @e
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then get_context(a)

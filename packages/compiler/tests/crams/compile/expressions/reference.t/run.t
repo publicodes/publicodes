@@ -1,6 +1,11 @@
 Simple reference in value:
 
   $ publicodes compile ./ok/simple -t debug_eval_tree -o -
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
   __b__a:
     if is_not_defined ctx_value
     then @b . a
@@ -30,6 +35,26 @@ Should correctly resolve relative references by prioritizing direct children
 over siblings:
 
   $ publicodes compile ./ok/relative-references -t debug_eval_tree -o -
+  __a__b:
+    if is_not_defined ctx_value
+    then @a . b
+    else ctx_value
+  
+  __a__c:
+    if is_not_defined ctx_value
+    then @a . c
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
+  __d:
+    if is_not_defined ctx_value
+    then @d
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then (@a . b + @a . c) + @d
