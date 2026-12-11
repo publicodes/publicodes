@@ -51,18 +51,19 @@ const constantText = (
 export function expressionText(
 	ast: Ast.PublicodeAST,
 	expression: Ast.Expression,
+	scope?: readonly string[],
 ): string {
 	switch (expression.kind) {
 		case 'constant':
 			return expression.parameters ? constantText(expression.parameters) : ''
 		case 'ref':
-			return displayName(ast, expression.parameters.rule)
+			return displayName(ast, expression.parameters.rule, scope)
 		case 'neg':
-			return `−${expressionText(ast, expression.parameters)}`
+			return `−${expressionText(ast, expression.parameters, scope)}`
 		default: {
 			const { left, right } = expression.parameters
-			const leftText = expressionText(ast, left)
-			const rightText = expressionText(ast, right)
+			const leftText = expressionText(ast, left, scope)
+			const rightText = expressionText(ast, right, scope)
 			const leftOut =
 				needsParens(expression.kind, left.kind, 'left') ?
 					`(${leftText})`

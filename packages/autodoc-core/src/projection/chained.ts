@@ -109,7 +109,7 @@ export function boundRows(
 			// la ligne se nomme comme la règle liée, non comme l'expression qui la calcule
 			termIsMechanism: false,
 			named: null,
-			label: displayName(caller.ast, address),
+			label: displayName(caller.ast, address, caller.path),
 			address,
 			// ce que la règle liée vaut, à son type et à son unité : c'est elle qu'on lit
 			value: given.state === 'absent' ? row.value : given,
