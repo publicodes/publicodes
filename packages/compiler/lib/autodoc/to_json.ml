@@ -42,8 +42,7 @@ let to_meta meta =
   | Make_namespace_applicable ->
       ("applicable_on_namespace", `Bool true)
 
-(** TODO: handle enums and literal values *)
-let to_type (typ : Typ.t) =
+let rec to_type (typ : Typ.t) =
   match typ with
   | Literal (LNumber (_, None), _) | TNumber None ->
       [("type", `String "number")]
@@ -58,7 +57,9 @@ let to_type (typ : Typ.t) =
       [("type", `String "date")]
   | Literal (LSymbol _, _) ->
       [("type", `String "symbol")]
-  | TEnum _ ->
+  | TEnum (lit :: _) ->
+      to_type (Literal lit)
+  | TEnum [] ->
       [("type", `String "enum")]
 
 let to_type_opt (typ : Typ.t option) =

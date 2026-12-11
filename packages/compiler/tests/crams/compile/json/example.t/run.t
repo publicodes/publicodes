@@ -257,7 +257,8 @@ Valid json doc :
       },
       "value_mechanism": {
         "kind": "variations",
-        "type": "enum",
+        "type": "number",
+        "unit": "€",
         "id": "c52608930469dcbd5d92ae1c48d2ace7",
         "position": {
           "file": "./rules.publicodes",
