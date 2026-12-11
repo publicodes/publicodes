@@ -60,4 +60,23 @@ describe('Remplace > multiple', () => {
   `
 		expect(x.evaluate().value).toBe(20)
 	})
+
+	it('avec exclusif, premier candidat déclaré applicable', async () => {
+		const { x } = await yaml`
+    a:
+      remplace:
+        références à: c
+        exclusif: oui
+      valeur: 1
+    b:
+      applicable si: non
+      remplace:
+        références à: c
+        exclusif: oui
+      valeur: 2
+    c: 10
+    x: c
+  `
+		expect(x.evaluate().value).toBe(1)
+	})
 })
