@@ -4,6 +4,12 @@ open Shared
 
 type t = Rule_name.t list Rule_name.Hashtbl.t
 
+let get_exn (hash : t) from : Rule_name.t list = Hashtbl.find_exn hash from
+
+let get_all params : Rule_name.t list =
+  Hashtbl.data params |> List.concat
+  |> List.dedup_and_sort ~compare:Rule_name.compare
+
 let get_root_finding_withs rule_def : Rule_name.t list =
   match Shared_ast.get_value rule_def with
   | Root_finding root_finding ->
@@ -51,8 +57,6 @@ let mk (resolved_ast : Shared_ast.resolved) deps =
       in
       Hashtbl.set hash ~key:from ~data:parameters ) ;
   hash
-
-let get_exn (hash : t) from : Rule_name.t list = Hashtbl.find_exn hash from
 
 let forbidden_context_check (ast : Shared_ast.resolved) (hash : t) : Log.t list
     =

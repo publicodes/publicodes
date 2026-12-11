@@ -1,6 +1,11 @@
 Should correctly transform `applicable si` mechanism:
 
   $ publicodes compile ./applicable_if -t debug_eval_tree -o -
+  __condition:
+    if is_not_defined ctx_value
+    then @condition
+    else ctx_value
+  
   condition:
     if is_not_defined ctx_value
     then get_context(condition)
@@ -42,6 +47,11 @@ Should correctly transform `est non applicable` mechanism:
 Should correctly transform `non applicable si` mechanism:
 
   $ publicodes compile ./not_applicable_if -t debug_eval_tree -o -
+  __condition:
+    if is_not_defined ctx_value
+    then @condition
+    else ctx_value
+  
   condition:
     if is_not_defined ctx_value
     then get_context(condition)

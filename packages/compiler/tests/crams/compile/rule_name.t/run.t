@@ -1,6 +1,36 @@
 valid rule name :
 
   $ publicodes compile nom  -t debug_eval_tree -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __arrondi à 0.5 près:
+    if is_not_defined ctx_value
+    then @arrondi à 0.5 près
+    else ctx_value
+  
+  __arrondi à 2 décimales:
+    if is_not_defined ctx_value
+    then @arrondi à 2 décimales
+    else ctx_value
+  
+  __arrondi à l'unité:
+    if is_not_defined ctx_value
+    then @arrondi à l'unité
+    else ctx_value
+  
+  __garde-côte:
+    if is_not_defined ctx_value
+    then @garde-côte
+    else ctx_value
+  
+  __scénario T+3°C:
+    if is_not_defined ctx_value
+    then @scénario T+3°C
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then get_context(a)

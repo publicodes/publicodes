@@ -8,6 +8,11 @@ Simple :
 
 Ok with context, ctx comes first :
   $ publicodes compile -t debug_eval_tree ok_with_ctx -o -
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
   b:
     if is_not_defined ctx_value
     then get_context(b)

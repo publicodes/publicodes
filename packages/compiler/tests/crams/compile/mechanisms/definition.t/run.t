@@ -14,6 +14,11 @@ Should correctly transform `est défini` mechanism:
 Should correctly be used within `applicable si` mechanism:
 
   $ publicodes compile ./is_defined_in_applicable_if -t debug_eval_tree -o -
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
   a:
     if (is_not_defined (is_not_defined @b) = false) || ((((is_not_defined @b) = false) = false) || (((is_not_defined @b) = false) = not_applicable))
     then not_applicable

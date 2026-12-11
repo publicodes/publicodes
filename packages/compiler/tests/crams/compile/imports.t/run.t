@@ -1,6 +1,26 @@
 Nominal imports :
 
   $ publicodes compile subjects/ok -t debug_eval_tree -o -
+  __module a:
+    if is_not_defined ctx_value
+    then @module a
+    else ctx_value
+  
+  __module b:
+    if is_not_defined ctx_value
+    then @module b
+    else ctx_value
+  
+  __module c:
+    if is_not_defined ctx_value
+    then @module c
+    else ctx_value
+  
+  __module c__regle c:
+    if is_not_defined ctx_value
+    then @module c . regle c
+    else ctx_value
+  
   __result:
     if is_not_defined ctx_value
     then @result
@@ -360,6 +380,11 @@ Vendor relative import :
 
 Vendor distant :
   $ publicodes compile -C "subjects/distant/src" main -t debug_eval_tree -o -
+  __module a:
+    if is_not_defined ctx_value
+    then @module a
+    else ctx_value
+  
   module a:
     if is_not_defined ctx_value
     then get_context(module a)
