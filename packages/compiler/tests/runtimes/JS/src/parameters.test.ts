@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll } from 'bun:test'
-import { p, TestPublicodes, yaml } from './compile'
+import { compilePublicodesToJS, p, TestPublicodes, yaml } from './compile'
 
 describe('Needed parameters', () => {
 	let r: TestPublicodes
@@ -181,5 +181,23 @@ with constant:
 			},
 			value: 17,
 		})
+	})
+})
+
+describe('Evaluating a non-public parameter', () => {
+	test('evaluates an exported parameter directly', async () => {
+		const rules = await compilePublicodesToJS(
+			`
+sortie:
+  public: oui
+  valeur: entrée + 1
+
+entrée:
+  par défaut: 5
+`,
+			{ defaultToPublic: false },
+		)
+		expect(rules['entrée'].evaluate().value).toBe(5)
+		expect(rules['entrée'].evaluate({ entrée: 10 }).value).toBe(10)
 	})
 })
