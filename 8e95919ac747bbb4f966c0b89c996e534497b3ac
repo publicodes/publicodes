@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a07db63_f8485aee",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-11T14:38:18Z",
+      "side": 1,
+      "message": "Non ca ne marche pas du tout:\n\n```diff\ndiff --git a/packages/compiler/tests/crams/compile/mechanisms/root_finding.t/ok_params/rules.publicodes b/packages/compiler/tests/crams/compile/mechanisms/root_finding.t/ok_params/rules.publicodes\nindex 515f1cde1..74f6dca7c 100644\n--- a/packages/compiler/tests/crams/compile/mechanisms/root_finding.t/ok_params/rules.publicodes\n+++ b/packages/compiler/tests/crams/compile/mechanisms/root_finding.t/ok_params/rules.publicodes\n@@ -1,6 +1,6 @@\n a: d + 10 # params b, d, e\n-b: c - 10 + e # params a, d, e\n c: d # params a, b, e\n+b: c - 10 + e # params a, d, e\n d: # params a, b, e\n   inversion numérique:\n     - a\ndiff --git a/packages/compiler/tests/crams/compile/mechanisms/root_finding.t/run.t b/packages/compiler/tests/crams/compile/mechanisms/root_finding.t/run.t\nindex 671c1925f..c3149e66b 100644\n--- a/packages/compiler/tests/crams/compile/mechanisms/root_finding.t/run.t\n+++ b/packages/compiler/tests/crams/compile/mechanisms/root_finding.t/run.t\n@@ -88,14 +88,13 @@ Ok :\n       params: [\u0027b\u0027,\n                \u0027d\u0027,\n                \u0027e\u0027],\n-    \u0027b\u0027:\n-      params: [\u0027a\u0027,\n-               \u0027d\u0027,\n-               \u0027e\u0027],\n     \u0027c\u0027:\n       params: [\u0027a\u0027,\n                \u0027b\u0027,\n                \u0027e\u0027],\n+    \u0027b\u0027:\n+      params: [\u0027a\u0027,\n+               \u0027e\u0027],\n     \u0027d\u0027:\n       params: [\u0027a\u0027,\n                \u0027b\u0027,\n```\n\nEn changeant l\u0027ordre des règles, on vas parser \u0027c\u0027 avant \u0027b\u0027, et stocker ses paramètres. Lorsqu\u0027on vas évaluer \u0027b\u0027, on vas alors récupérer les paramètres de \u0027c\u0027, et donc perdre \u0027d\u0027.\n\nOn ne peux pas réutiliser les évaluations précédentes pour ce calcul de paramètre. Il faut vraiment tout re-mouliner depuis la règle cible. C\u0027est primordial pour l\u0027algorithme.",
+      "revId": "8e95919ac747bbb4f966c0b89c996e534497b3ac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
