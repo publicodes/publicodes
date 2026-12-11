@@ -1000,7 +1000,7 @@ describe('the results a parameter serves', () => {
 		)
 		const block = container.querySelector('.publicodes-rule-usage')
 		expect(block?.querySelector('h2')?.textContent).toBe(
-			'Utilisé pour le calcul',
+			'Cette valeur est utilisée dans les calculs suivants',
 		)
 		expect(
 			Array.from(block!.querySelectorAll('.publicodes-row__term')).map(
@@ -1045,18 +1045,53 @@ describe('the results a parameter serves', () => {
 		expect(container.querySelector('.publicodes-note')).toBeNull()
 	})
 
-	it('opens the result’s explanation, not a page: no title line under the row', () => {
+	it('links directly to each result’s page with its value, without inline unfolding', () => {
+		const evaluatedOutputs = {
+			total: {
+				params: ['part', 'forfait'],
+				evaluate: () => ({ value: 15, trace, needed: [], missing: [] }),
+			},
+			forfait: {
+				params: ['part'],
+				evaluate: () => ({
+					value: 5,
+					trace: { ...trace, n2: { '': 5 } },
+					needed: [],
+					missing: [],
+				}),
+			},
+		}
 		const { container } = render(
-			<Page ast={ast} rule="part" module={moduleWith(outputs)} />,
+			<Autodoc Link={linkTo((rule) => `/documentation/${rule}`)}>
+				<Page
+					ast={ast}
+					rule="part"
+					evaluation={{ trace }}
+					context={context}
+					module={{
+						default: evaluatedOutputs,
+						outputs: evaluatedOutputs,
+						parameters: {},
+					}}
+				/>
+			</Autodoc>,
 		)
-		const block = container.querySelector(
-			'.publicodes-rule-usage',
-		) as HTMLElement
-		fireEvent.click(block.querySelector('button.publicodes-row__control')!)
-		const sheet = block.querySelector('.publicodes-detail')
-		expect(sheet).not.toBeNull()
-		expect(sheet?.querySelector('.publicodes-row--head')).toBeNull()
-		expect(sheet?.querySelectorAll('.publicodes-row').length).toBeGreaterThan(0)
+		const block = container.querySelector('.publicodes-rule-usage')!
+		expect(block.querySelector('button.publicodes-row__control')).toBeNull()
+		expect(
+			Array.from(block.querySelectorAll('a')).map((link) => [
+				link.textContent,
+				link.getAttribute('href'),
+			]),
+		).toEqual([
+			['Total', '/documentation/total'],
+			['Forfait', '/documentation/forfait'],
+		])
+		expect(
+			Array.from(block.querySelectorAll('.publicodes-value')).map(
+				(el) => el.textContent,
+			),
+		).toEqual(['15 €', '5 €'])
 	})
 
 	it('leads to their pages by the URL the host writes', () => {
@@ -1157,5 +1192,99 @@ describe('the index of the declared API', () => {
 
 		const empty = renderIndex({ outputs: {}, parameters: {} })
 		expect(empty.container.querySelector('.publicodes-rule-index')).toBeNull()
+	})
+})
+
+describe('le site d’une référence', () => {
+	const siteAst = {
+		...ast,
+		total: {
+			...ast.total,
+			value_mechanism: {
+				...ast.total.value_mechanism,
+				parameters: [
+					expr('e1', {
+						kind: 'ref',
+						id: 'r1',
+						type: 'number',
+						unit: '€',
+						position,
+						parameters: {
+							rule: 'part',
+							replaced_by: [{ rule: 'autre' }],
+						},
+					}),
+					expr('e2', constant('c1', 5)),
+				],
+			},
+		},
+		autre: {
+			type: 'number',
+			unit: '€',
+			id: 'n3',
+			position,
+			title: 'Autre',
+			value_mechanism: {
+				kind: 'not_defined',
+				id: 'n3',
+				type: 'number',
+				unit: '€',
+				position,
+			},
+			chained_mechanisms: [],
+		},
+	} as unknown as PublicodeAST
+
+	const siteTrace = {
+		...trace,
+		e1: { '': 10 },
+		r1: { '': 10 },
+		n3: { '': 10 },
+	}
+
+	const renderSite = () =>
+		render(
+			<Page
+				ast={siteAst}
+				rule="total"
+				evaluation={{ trace: siteTrace }}
+				context={context}
+			/>,
+		)
+
+	it('laisse la référence fermée sur sa ligne, sans pli avant ouverture', () => {
+		const { container } = renderSite()
+		expect(computation(container).querySelector('.publicodes-fold')).toBeNull()
+		const terms = Array.from(
+			computation(container).querySelectorAll('.publicodes-row__term'),
+		).map((term) => term.textContent)
+		expect(terms).toContain('Part')
+	})
+
+	it('ouvre le remplacement actif au clic et cache la référence derrière le pli standard', () => {
+		const { container } = renderSite()
+		const button = Array.from(
+			computation(container).querySelectorAll<HTMLButtonElement>(
+				'.publicodes-row__control',
+			),
+		).find((el) => el.textContent === 'Part')!
+		fireEvent.click(button)
+
+		const fold = computation(container).querySelector('.publicodes-fold')
+		expect(fold?.getAttribute('aria-label')).toBe('Afficher 1 terme sans effet')
+		expect(fold?.getAttribute('aria-expanded')).toBe('false')
+
+		const visibleGutters = Array.from(
+			computation(container).querySelectorAll(
+				'.publicodes-row:not(.publicodes-row--folded) .publicodes-row__gutter',
+			),
+		).map((el) => el.textContent?.trim())
+		expect(visibleGutters).toContain('remplacé par')
+
+		fireEvent.click(fold!)
+		expect(fold?.getAttribute('aria-label')).toBe(
+			'Masquer les termes sans effet',
+		)
+		expect(fold?.getAttribute('aria-expanded')).toBe('true')
 	})
 })

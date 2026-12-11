@@ -1,12 +1,11 @@
 import type { OperandView } from '@publicodes/autodoc-core'
 import type { ReactElement } from 'react'
-import { Explanation } from './Explanation'
+import { RuleLink } from './RuleLink'
+import { Value } from './Value'
 
 /**
- * The results whose computation needs this rule, written as the lines of a computation:
- * a name, the way to its page, and nothing else. A result has none — the module lists
- * parameters, and only parameters — so this is the block a parameter gets and a result
- * does not.
+ * The results whose computation needs this rule: a direct link to each result's
+ * page alongside its evaluated value, without inline unfolding.
  */
 export function RuleUsage({
 	rows,
@@ -16,10 +15,17 @@ export function RuleUsage({
 	if (rows.length === 0) return null
 	return (
 		<section className="publicodes-rule-usage">
-			<h2>Utilisé pour le calcul</h2>
+			<h2>Cette valeur est utilisée dans les calculs suivants</h2>
 			<div className="publicodes-equation">
 				{rows.map((row) => (
-					<Explanation key={row.id} view={row} flush />
+					<div key={row.id} className="publicodes-row publicodes-row--flush">
+						<span className="publicodes-row__term">
+							{row.address !== null ?
+								<RuleLink address={row.address}>{row.label}</RuleLink>
+							:	row.label}
+						</span>
+						<Value value={row.value} />
+					</div>
 				))}
 			</div>
 		</section>
