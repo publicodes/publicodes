@@ -271,7 +271,3 @@ let children (ast : resolved) parent_name =
 let mk_rule_def ?(meta = []) ?(replace = []) ?(make_not_applicable = [])
     ?(make_applicable = []) name value module_id =
   {name; value; module_id; meta; replace; make_not_applicable; make_applicable}
-
-let scale_ceiling scale = scale.ceiling
-
-let scale_rate scale = scale.rate

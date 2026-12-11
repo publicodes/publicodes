@@ -2,63 +2,9 @@ Simple :
 
   $ publicodes compile ./simple -t debug_eval_tree -o -
   impôt sur le revenu:
-    if if is_not_defined ctx_value
-      then @revenu imposable
-      else ctx_value != not_applicable
-    then (((if (9807. € != not_applicable) && (0. % != not_applicable)
-      then (0. % / 100.) * ((9807. € - 0.) min (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - 0.))
-      else 0. + if (27086. € != not_applicable) && (14. % != not_applicable)
-      then (14. % / 100.) * ((27086. € - if (9807. € != not_applicable) && (0. % != not_applicable)
-        then 9807. €
-        else 0.) min (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - if (9807. € != not_applicable) && (0. % != not_applicable)
-        then 9807. €
-        else 0.))
-      else 0.) + if (72617. € != not_applicable) && (30. % != not_applicable)
-      then (30. % / 100.) * ((72617. € - (if (27086. € != not_applicable) && (14. % != not_applicable)
-        then 27086. €
-        else 0. max if (9807. € != not_applicable) && (0. % != not_applicable)
-        then 9807. €
-        else 0.)) min (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - (if (27086. € != not_applicable) && (14. % != not_applicable)
-        then 27086. €
-        else 0. max if (9807. € != not_applicable) && (0. % != not_applicable)
-        then 9807. €
-        else 0.)))
-      else 0.) + if (153783. € != not_applicable) && (41. % != not_applicable)
-      then (41. % / 100.) * ((153783. € - ((if (72617. € != not_applicable) && (30. % != not_applicable)
-        then 72617. €
-        else 0. max if (27086. € != not_applicable) && (14. % != not_applicable)
-        then 27086. €
-        else 0.) max if (9807. € != not_applicable) && (0. % != not_applicable)
-        then 9807. €
-        else 0.)) min (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - ((if (72617. € != not_applicable) && (30. % != not_applicable)
-        then 72617. €
-        else 0. max if (27086. € != not_applicable) && (14. % != not_applicable)
-        then 27086. €
-        else 0.) max if (9807. € != not_applicable) && (0. % != not_applicable)
-        then 9807. €
-        else 0.)))
-      else 0.) + if 45. % != not_applicable
-      then (45. % / 100.) * (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - (((if (9807. € != not_applicable) && (0. % != not_applicable)
-        then 9807. €
-        else 0. max if (27086. € != not_applicable) && (14. % != not_applicable)
-        then 27086. €
-        else 0.) max if (72617. € != not_applicable) && (30. % != not_applicable)
-        then 72617. €
-        else 0.) max if (153783. € != not_applicable) && (41. % != not_applicable)
-        then 153783. €
-        else 0.))
-      else 0.
-    else not_applicable
+    scale(if is_not_defined ctx_value
+    then @revenu imposable
+    else ctx_value, [[9807. €, 0. %], [27086. €, 14. %], [72617. €, 30. %], [153783. €, 41. %]], 45. %)
   
   revenu imposable:
     if is_not_defined ctx_value
@@ -69,63 +15,9 @@ Simple :
 
   $ publicodes compile ./typing -t debug_eval_tree -o -
   impôt sur le revenu:
-    if if is_not_defined ctx_value
-      then @revenu imposable
-      else ctx_value != not_applicable
-    then (((if (9807. != not_applicable) && (0. % != not_applicable)
-      then (0. % / 100.) * ((9807. - 0.) min (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - 0.))
-      else 0. + if (27086. != not_applicable) && (14. % != not_applicable)
-      then (14. % / 100.) * ((27086. - if (9807. != not_applicable) && (0. % != not_applicable)
-        then 9807.
-        else 0.) min (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - if (9807. != not_applicable) && (0. % != not_applicable)
-        then 9807.
-        else 0.))
-      else 0.) + if (72617. != not_applicable) && (30. % != not_applicable)
-      then (30. % / 100.) * ((72617. - (if (27086. != not_applicable) && (14. % != not_applicable)
-        then 27086.
-        else 0. max if (9807. != not_applicable) && (0. % != not_applicable)
-        then 9807.
-        else 0.)) min (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - (if (27086. != not_applicable) && (14. % != not_applicable)
-        then 27086.
-        else 0. max if (9807. != not_applicable) && (0. % != not_applicable)
-        then 9807.
-        else 0.)))
-      else 0.) + if (153783. != not_applicable) && (41. % != not_applicable)
-      then (41. % / 100.) * ((153783. - ((if (72617. != not_applicable) && (30. % != not_applicable)
-        then 72617.
-        else 0. max if (27086. != not_applicable) && (14. % != not_applicable)
-        then 27086.
-        else 0.) max if (9807. != not_applicable) && (0. % != not_applicable)
-        then 9807.
-        else 0.)) min (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - ((if (72617. != not_applicable) && (30. % != not_applicable)
-        then 72617.
-        else 0. max if (27086. != not_applicable) && (14. % != not_applicable)
-        then 27086.
-        else 0.) max if (9807. != not_applicable) && (0. % != not_applicable)
-        then 9807.
-        else 0.)))
-      else 0.) + if 45. % != not_applicable
-      then (45. % / 100.) * (if is_not_defined ctx_value
-        then @revenu imposable
-        else ctx_value - (((if (9807. != not_applicable) && (0. % != not_applicable)
-        then 9807.
-        else 0. max if (27086. != not_applicable) && (14. % != not_applicable)
-        then 27086.
-        else 0.) max if (72617. != not_applicable) && (30. % != not_applicable)
-        then 72617.
-        else 0.) max if (153783. != not_applicable) && (41. % != not_applicable)
-        then 153783.
-        else 0.))
-      else 0.
-    else not_applicable
+    scale(if is_not_defined ctx_value
+    then @revenu imposable
+    else ctx_value, [[9807., 0. %], [27086., 14. %], [72617., 30. %], [153783., 41. %]], 45. %)
   
   revenu imposable:
     if is_not_defined ctx_value
