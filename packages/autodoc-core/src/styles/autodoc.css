@@ -187,6 +187,7 @@
 }
 
 .publicodes-rule-context h2,
+.publicodes-rule-replacements h2,
 .publicodes-rule-usage h2 {
 	font-size: var(--publicodes-size-section);
 	font-weight: 700;
@@ -666,6 +667,7 @@
    `contexte`, un nom, un chiffre, le pli dans la marge — sans la colonne de l'opérateur. */
 /* la grille de chaque bloc, et non celle qu'une fiche porte sous elle */
 .publicodes-rule-context > .publicodes-equation,
+.publicodes-rule-replacements > .publicodes-equation,
 .publicodes-rule-usage > .publicodes-equation {
 	margin-top: var(--publicodes-space-m);
 }

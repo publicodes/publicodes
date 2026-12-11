@@ -177,7 +177,26 @@ export interface RuleSpec {
 	title?: string
 	unit?: string
 	parameters?: string[]
+	public?: boolean
+	replaces?: Ast.ReplaceClause[]
+	makesNotApplicable?: Ast.ReplaceClause[]
 }
+
+/** Construit une clause `remplace` ou `rend non applicable` pour les tests. */
+export const replaceClause = (
+	reference: string,
+	options: {
+		onlyIn?: string[]
+		exceptIn?: string[]
+		exclusive?: boolean
+	} = {},
+): Ast.ReplaceClause => ({
+	reference,
+	only_in: options.onlyIn ?? [],
+	except_in: options.exceptIn ?? [],
+	exclusive: options.exclusive ?? false,
+	position: POSITION,
+})
 
 /** The whole model: a rule per address, given by its value or by what it declares. */
 export function build(
@@ -202,8 +221,14 @@ export function build(
 }
 
 /** What the author wrote, without the keys they left out. */
-const authored = (spec: RuleSpec): Record<string, unknown> =>
-	spec.title === undefined ? {} : { title: spec.title }
+const authored = (spec: RuleSpec): Record<string, unknown> => ({
+	...(spec.title === undefined ? {} : { title: spec.title }),
+	...(spec.public === undefined ? {} : { public: spec.public }),
+	...(spec.replaces === undefined ? {} : { replaces: spec.replaces }),
+	...(spec.makesNotApplicable === undefined ?
+		{}
+	:	{ makes_not_applicable: spec.makesNotApplicable }),
+})
 
 /** The JSON of a node, with its id, its position and the unit of its rule. */
 const stamp = (

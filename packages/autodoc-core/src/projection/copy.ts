@@ -40,6 +40,13 @@ export function foldLabel(count: number, expanded: boolean): string {
 export const REPLACED_BY = 'remplacé par'
 export const MADE_NOT_APPLICABLE_BY = 'rendu non applicable par'
 
+/** Les mots du langage qu'une règle écrit pour ses clauses `remplace` et `rend non applicable`. */
+export const REPLACES = 'remplace'
+export const MAKES_NOT_APPLICABLE = 'rend non applicable'
+export const REPLACE_ONLY_IN = 'dans'
+export const REPLACE_EXCEPT_IN = 'sauf dans'
+export const REPLACE_EXCLUSIVE = 'exclusif'
+
 /** The same control, for the parameters a computation did not take from the reader. */
 export function contextFoldLabel(count: number, expanded: boolean): string {
 	if (expanded) return 'Masquer les paramètres sans valeur fournie'
