@@ -803,7 +803,7 @@ function $ret(id, ctx, value) {
  * replacements is applicable. Does not replace when none are applicable.
  * Throws error if more than 2 are applicable.
  *
- * @param {() => Value} target
+ * @param {[RuleName, Function]} target
  * @param {[RuleName, Function][]} replacements
  * @param {Context} ctx
  * @param {RuleName[]} params
@@ -821,7 +821,7 @@ function $exclusive_replacement(target, replacements, ctx, params) {
 
 	switch (applicableReplacements.length) {
 		case 0:
-			return target(ctx, params)
+			return $ref(target[0], target[1], ctx, params)
 		case 1:
 			return evaluatedReplacements[0][1]
 		default:
