@@ -72,7 +72,8 @@ export function openRow(
 			break
 		}
 		chained = true
-		line = sheet !== null && sheet.rows.length === 1 ? sheet.rows[0].key : null
+		const visible = sheet?.rows.filter((row) => !row.folded) ?? []
+		line = visible.length === 1 ? visible[0].key : null
 	}
 	return opened
 }
@@ -89,7 +90,8 @@ export function openedWithPage(
 	options: ProjectionOptions = {},
 ): ReadonlySet<string> {
 	const own = projectRule(ast, ruleName, options).equation?.rows ?? []
-	const only = own.length === 1 ? own[0] : null
+	const visible = own.filter((row) => !row.folded)
+	const only = visible.length === 1 ? visible[0] : null
 	return only?.key != null ?
 			openRow(ast, ruleName, only.key, options)
 		:	new Set(options.expanded ?? NOTHING_OPEN)

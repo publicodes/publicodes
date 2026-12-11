@@ -18,6 +18,8 @@ const pages = createPathNavigation({
 
 const context = {
 	"chiffre d'affaires . TJM": 800,
+	// le remplacement d'un taux, et la condition qui rend une charge non applicable
+	'auto-entrepreneur': true,
 }
 
 /** Le calcul sous un contexte fourni : le TJM du lecteur, et ses 21 jours par défaut. */

@@ -36,6 +36,10 @@ export function foldLabel(count: number, expanded: boolean): string {
 	return `Afficher ${count} terme${count > 1 ? 's' : ''} sans effet`
 }
 
+/** Les deux mots du langage qu'un site de remplacement écrit dans la colonne des marques. */
+export const REPLACED_BY = 'remplacé par'
+export const MADE_NOT_APPLICABLE_BY = 'rendu non applicable par'
+
 /** The same control, for the parameters a computation did not take from the reader. */
 export function contextFoldLabel(count: number, expanded: boolean): string {
 	if (expanded) return 'Masquer les paramètres sans valeur fournie'

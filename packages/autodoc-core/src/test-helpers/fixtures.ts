@@ -67,6 +67,32 @@ export const constant = (value: number): Node =>
 export const ref = (address: string): Node =>
 	node({ kind: 'ref', parameters: { rule: address } })
 
+export type SiteRefEntry = string | Ast.InlinedReference
+
+const toInlined = (entry: SiteRefEntry): Ast.InlinedReference =>
+	typeof entry === 'string' ? { rule: entry } : entry
+
+/** Une référence qui porte des remplacements ou des `rend non applicable` au site. */
+export const siteRef = (
+	address: string,
+	site: {
+		replacedBy?: SiteRefEntry[]
+		madeNotApplicableBy?: SiteRefEntry[]
+	},
+): Node =>
+	node({
+		kind: 'ref',
+		parameters: {
+			rule: address,
+			...(site.replacedBy === undefined ?
+				{}
+			:	{ replaced_by: site.replacedBy.map(toInlined) }),
+			...(site.madeNotApplicableBy === undefined ?
+				{}
+			:	{ made_not_applicable_by: site.madeNotApplicableBy.map(toInlined) }),
+		},
+	})
+
 export const binary = (
 	kind: Ast.BinaryOperationExpression['kind'],
 	left: Node,

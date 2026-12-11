@@ -11,7 +11,7 @@ import type {
 import { foldLabel } from './copy'
 import { mechanismName } from './mechanism-name'
 import { pageOf } from './pages'
-import { ABSENT } from './value'
+import { lookupValue, unitOf, ABSENT } from './value'
 
 /**
  * How a rule's value arrived, when the model does not compute it: given by the
@@ -160,7 +160,7 @@ export function finishRow(
 		) ?
 			raw.term
 		:	raw.named
-	const key = raw.address ?? raw.id
+	const key = raw.id ?? raw.address
 	// what a row opens is one gutter further in, and is projected by whoever holds the
 	// node: a rule here, a mechanism where its operand was read
 	const inner = { ...ctx, depth: ctx.depth + 1 }
@@ -179,11 +179,10 @@ export function finishRow(
 		mechanism !== undefined &&
 		(node?.chained_mechanisms.length ?? 0) === 0 &&
 		isLiteral(mechanism)
-	// ce qu'une ligne ouvre, sans projeter sa fiche : une référence qui n'est pas une constante,
-	// ou la fiche que le mécanisme porte déjà. La fiche d'une référence ne décide jamais d'un
-	// chevron — une constante n'en imprime aucune ligne
+	// ce qu'une ligne ouvre, sans projeter sa fiche : une référence qui n'est pas une constante
+	// (ou qui porte un site de remplacement), ou la fiche que le mécanisme porte déjà.
 	const opens =
-		(raw.address !== null && !constant) ||
+		(raw.address !== null && (!constant || raw.id !== null)) ||
 		(raw.detail !== null && raw.detail.size > 0)
 	// la règle qu'une ligne référence décide elle-même d'une branche : aucun opérateur ne
 	// l'écrit, et sa valeur est un choix parmi d'autres
@@ -198,11 +197,11 @@ export function finishRow(
 	// la fiche ne se projette que si la ligne l'imprime : projetée d'avance, elle coûtait tout
 	// le sous-arbre de chaque ligne refermée — le modèle entier pour une page de six lignes
 	const explanation =
-		opens && unfolded && raw.address !== null ?
+		opens && unfolded && raw.detail === null && raw.address !== null ?
 			ctx.projectExplanation(raw.address, inner)
 		:	null
 	const detail =
-		opens && key !== null && unfolded ? (explanation ?? raw.detail) : null
+		opens && key !== null && unfolded ? (raw.detail ?? explanation) : null
 	return {
 		gutter: keyword ?? operator ?? '',
 		id: raw.id ?? raw.address ?? '',
@@ -243,6 +242,28 @@ export function projectOperand(
 	operator: string | null,
 	keyword: string | null,
 ): OperandView {
+	// Une référence nue garde directement sa projection pour préserver sa profondeur et son site.
+	if (
+		child.chained_mechanisms.length === 0 &&
+		child.value_mechanism.kind === 'expr' &&
+		child.value_mechanism.parameters.kind === 'ref'
+	) {
+		const raw = ctx.projectExpression(child.value_mechanism.parameters, ctx)
+		const own = lookupValue(
+			ctx,
+			child.value_mechanism.id,
+			child.value_mechanism.type,
+			unitOf(child.value_mechanism),
+		)
+		return finishRow(
+			raw.value.state === 'absent' && own.state !== 'absent' ?
+				{ ...raw, value: own }
+			:	raw,
+			ctx,
+			operator,
+			keyword,
+		)
+	}
 	const equation = ctx.projectNode(child, { ...ctx, depth: ctx.depth + 1 })
 	const value = equation?.result ?? ABSENT
 	// a bare reference keeps its name and its address, so the row leads to it rather
