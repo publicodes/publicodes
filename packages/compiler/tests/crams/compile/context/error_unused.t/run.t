@@ -15,6 +15,11 @@ Context overriding a previous context rule that is not used before the second
 context should trigger a warning: 
 
   $ publicodes compile ./override/ -t debug_eval_tree -o -
+  __c:
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
+  
   a:
     with: {
       c = 1.

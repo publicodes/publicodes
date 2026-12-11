@@ -1,6 +1,31 @@
 should correctly handle precedence for binary operators:
 
   $ publicodes compile ./input -t debug_eval_tree -o -
+  __boolean comparisons__ref1:
+    if is_not_defined ctx_value
+    then @boolean comparisons . ref1
+    else ctx_value
+  
+  __boolean comparisons__ref2:
+    if is_not_defined ctx_value
+    then @boolean comparisons . ref2
+    else ctx_value
+  
+  __boolean comparisons__ref3:
+    if is_not_defined ctx_value
+    then @boolean comparisons . ref3
+    else ctx_value
+  
+  __division:
+    if is_not_defined ctx_value
+    then @division
+    else ctx_value
+  
+  __equality:
+    if is_not_defined ctx_value
+    then @equality
+    else ctx_value
+  
   addition:
     if is_not_defined ctx_value
     then (10. + 5.) + 8.

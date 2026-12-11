@@ -15,13 +15,13 @@ open Shared
  *)
 type t = Rule_name.t list Rule_name.Hashtbl.t
 
-val mk : Shared_ast.resolved -> Dependency_graph.t -> t
-(** [mk resolved_ast dependency_graph] creates a parameter hash {!t} from the
-    given [resolved_ast], and the [dependency_graph]. *)
+val mk_and_checks : Shared_ast.resolved -> Dependency_graph.t -> t Output.t
+(** [mk resolved_ast dependency_graph] returns the rule parameters from the
+    given [resolved_ast], and the [dependency_graph] and returns errors if any
+    of them are invalid. *)
 
 val get_exn : t -> Rule_name.t -> Rule_name.t list
-(** [get_exn hash rule] returns the rule parameters *)
+(** [get_exn rule_parameters rule] returns the parameters of [rule]. *)
 
-val mk_and_checks : Shared_ast.resolved -> Dependency_graph.t -> t Output.t
-(** [mk resolved_ast dependency_graph] creates a parameter hash {!t} from the
-    given [resolved_ast], and the [dependency_graph]. *)
+val get_all : t -> Rule_name.t list
+(** [get_all rule_parameters] returns all unique parameters. *)

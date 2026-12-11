@@ -1,6 +1,26 @@
 Nested definitions should be correctly resolved:
 
   $ publicodes compile ./ok/ -t debug_eval_tree -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __a__a:
+    if is_not_defined ctx_value
+    then @a . a
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
+  __b__b__b:
+    if is_not_defined ctx_value
+    then @b . b . b
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then get_context(a)
