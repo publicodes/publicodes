@@ -254,9 +254,13 @@ function decided(
 		case 'round_nearest':
 		case 'context':
 			return true
+		case 'default':
+			// `par défaut` ne joue que si la valeur propre est absente ou non définie
+			return result.state === 'value' || result.state === 'not_applicable' ?
+					false
+				:	nothingSupplied
 		default:
-			// un littéral se lit : s'il vaut le résultat, c'est lui qui l'a donné. Une
-			// expression de défaut, elle, n'est pas tracée : c'est le contexte qui répond
+			// plafond / plancher : un littéral se lit s'il vaut le résultat
 			return argument.state === 'value' && result.state === 'value' ?
 					argument.text === result.text
 				:	nothingSupplied

@@ -316,6 +316,9 @@
 				},
 				{
 					"$ref": "#/$defs/mechanisms/variations"
+				},
+				{
+					"$ref": "#/$defs/mechanisms/root_finding"
 				}
 			]
 		},
@@ -697,6 +700,43 @@
 									},
 									"else": {
 										"$ref": "#/$defs/evaluable"
+									}
+								}
+							}
+						}
+					},
+					{
+						"$ref": "#/$defs/compiler_metadata"
+					}
+				]
+			},
+			"root_finding": {
+				"title": "Root finding mechanism",
+				"allOf": [
+					{
+						"required": ["kind", "parameters"],
+						"properties": {
+							"kind": {
+								"const": "root_finding"
+							},
+							"parameters": {
+								"type": "object",
+								"required": ["with", "tolerance", "min", "max"],
+								"properties": {
+									"with": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									},
+									"tolerance": {
+										"type": "number"
+									},
+									"min": {
+										"type": "number"
+									},
+									"max": {
+										"type": "number"
 									}
 								}
 							}

@@ -22,7 +22,11 @@ export function parameterState(
 	ctx: Ctx,
 ): ParameterState | null {
 	const rule = ctx.ast[address]
-	if (rule === undefined || rule.value_mechanism.kind !== 'not_defined') {
+	if (
+		rule === undefined ||
+		(rule.value_mechanism.kind !== 'not_defined' &&
+			rule.value_mechanism.kind !== 'root_finding')
+	) {
 		return null
 	}
 	if (ctx.context?.[address] !== undefined) return 'fournie'
