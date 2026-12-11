@@ -1,6 +1,6 @@
 a: d + 10 # params b, d, e
-b: c - 10 + e # params a, d, e
 c: d # params a, b, e
+b: c - 10 + e # params a, d, e
 d: # params a, b, e
   inversion numérique:
     - a

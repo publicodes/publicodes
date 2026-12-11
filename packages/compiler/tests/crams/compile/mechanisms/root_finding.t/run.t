@@ -88,13 +88,13 @@ Ok :
       params: ['b',
                'd',
                'e'],
-    'b':
-      params: ['a',
-               'd',
-               'e'],
     'c':
       params: ['a',
                'b',
+               'e'],
+    'b':
+      params: ['a',
+               'd',
                'e'],
     'd':
       params: ['a',

@@ -1,0 +1,5 @@
+(library
+ (name parameter_hash)
+ (public_name publicodes.analysis.parameter_hash)
+ (libraries dependency_graph utils shared base)
+ (modules :standard))
