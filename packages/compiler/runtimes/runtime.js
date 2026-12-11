@@ -823,7 +823,7 @@ function $exclusive_replacement(target, replacements, ctx, params) {
 		case 0:
 			return $ref(target[0], target[1], ctx, params)
 		case 1:
-			return evaluatedReplacements[0][1]
+			return applicableReplacements[0][1]
 		default:
 			const applicableReplacementsRuleNames = applicableReplacements.map(
 				(r) => r[0],
