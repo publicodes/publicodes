@@ -4,7 +4,12 @@ import { fireEvent, render, waitFor } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { PublicodeAST } from '@publicodes/autodoc-core/ast'
-import type { CompiledRules, Trace, TraceValue } from '@publicodes/autodoc-core'
+import {
+	NotApplicable,
+	type CompiledRules,
+	type Trace,
+	type TraceValue,
+} from '@publicodes/autodoc-core'
 import { Autodoc, type AutodocLinkProps } from '../components/AutodocContext'
 import { RuleIndex } from '../blocks/RuleIndex'
 import { RulePage, type RulePageProps } from '../blocks/RulePage'
@@ -1286,5 +1291,125 @@ describe('le site d’une référence', () => {
 			'Masquer les termes sans effet',
 		)
 		expect(fold?.getAttribute('aria-expanded')).toBe('true')
+	})
+})
+
+describe('les remplacements et effets déclarés sur la règle', () => {
+	const replacementAst = {
+		...ast,
+		exoneration: {
+			type: 'number',
+			unit: '%',
+			id: 'ex1',
+			position,
+			title: 'Exonération',
+			parameters: ['part'],
+			replaces: [
+				{
+					reference: 'total',
+					only_in: ['part'],
+					except_in: [],
+					exclusive: true,
+					position,
+				},
+			],
+			makes_not_applicable: [
+				{
+					reference: 'forfait',
+					only_in: [],
+					except_in: [],
+					exclusive: false,
+					position,
+				},
+			],
+			value_mechanism: {
+				kind: 'expr',
+				id: 'ex1',
+				type: 'number',
+				unit: '%',
+				position,
+				parameters: constant('c-ex', 0),
+			},
+			chained_mechanisms: [],
+		},
+		total: { ...ast.total, public: true },
+	} as unknown as PublicodeAST
+
+	const replacementTrace = {
+		...trace,
+		ex1: { '': 0 },
+		'c-ex': { '': 0 },
+		n1: { '': 10 },
+	} satisfies Trace
+
+	it('n’affiche pas la section quand la règle ne déclare aucun effet', () => {
+		const { container } = renderPage()
+		expect(container.querySelector('.publicodes-rule-replacements')).toBeNull()
+	})
+
+	it('affiche la section sous le contexte du calcul avec les clauses, options et liens', () => {
+		const { container } = render(
+			<Autodoc Link={linkTo((rule) => `/doc/${rule}`)}>
+				<Page
+					ast={replacementAst}
+					rule="exoneration"
+					evaluation={{
+						trace: replacementTrace,
+						needed: ['part'],
+						missing: [],
+						evaluatedRule: 'exoneration',
+					}}
+					context={context}
+				/>
+			</Autodoc>,
+		)
+		const sections = Array.from(container.querySelectorAll('section')).map(
+			(section) => section.className,
+		)
+		expect(sections).toEqual([
+			'publicodes-rule-computation',
+			'publicodes-rule-context',
+			'publicodes-rule-replacements',
+		])
+
+		const block = container.querySelector('.publicodes-rule-replacements')!
+		expect(block.querySelector('h2')?.textContent).toBe(
+			'Remplacement et effets sur les autres règles',
+		)
+		const words = Array.from(
+			block.querySelectorAll('.publicodes-row__label--word'),
+		).map((el) => el.textContent)
+		expect(words).toEqual([
+			'remplace',
+			'dans',
+			'exclusif',
+			'rend non applicable',
+		])
+		expect(
+			block.querySelector('.publicodes-detail[data-static]'),
+		).not.toBeNull()
+		expect(block.querySelector('.publicodes-value')?.textContent).toBe('oui')
+		expect(
+			block.querySelector('.publicodes-page-link')?.getAttribute('href'),
+		).toBe('/doc/total')
+		expect(block.querySelectorAll('.publicodes-row--inert')).toHaveLength(0)
+	})
+
+	it('atténue les clauses sans effet quand la règle est non applicable', () => {
+		const { container } = render(
+			<Page
+				ast={replacementAst}
+				rule="exoneration"
+				evaluation={{
+					trace: {
+						ex1: { '': NotApplicable },
+						'c-ex': { '': NotApplicable },
+					},
+				}}
+				context={context}
+			/>,
+		)
+		const block = container.querySelector('.publicodes-rule-replacements')!
+		expect(block.querySelectorAll('.publicodes-row--inert')).toHaveLength(4)
 	})
 })
