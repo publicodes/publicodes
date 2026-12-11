@@ -13,6 +13,7 @@ export const MECHANISM_NAMES = {
 	max_of: 'le plus grand de',
 	average: 'moyenne',
 	variations: 'variations',
+	root_finding: 'inversion numérique',
 } as const
 
 /** The word, or null where the mechanism writes itself with operators. */
@@ -30,6 +31,8 @@ export function mechanismName(mechanism: Ast.ValueMechanism): string | null {
 			return MECHANISM_NAMES.average
 		case 'variations':
 			return MECHANISM_NAMES.variations
+		case 'root_finding':
+			return MECHANISM_NAMES.root_finding
 		case 'expr':
 		case 'value':
 		case 'is_applicable':
