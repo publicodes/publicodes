@@ -1,0 +1,25 @@
+boissons:
+  valeur:
+    somme:
+      - café
+      - thé
+  unité: kgCO2e
+  public: oui
+
+café:
+  valeur: nombre * 100 kgCO2e/tasseeeeee
+  public: oui
+
+thé:
+  valeur: nombre * 2 kgCO2e/tasse
+  public: oui
+
+nombre:
+  valeur: 1 tasse * festivaliers / nb jours * nb jours
+
+festivaliers:
+  valeur: 25000
+
+nb jours:
+  valeur: 2
+  unité: jour
