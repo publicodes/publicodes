@@ -151,6 +151,53 @@ function serializeSourceMap(node: ASTNode): SerializedRule {
 	return rawRule
 }
 
+const replacementKeys = ['rend non applicable', 'remplace'] as const
+
+function serializeScope(refs: ASTNode<'reference'>[], raw?: string | string[]) {
+	return refs.length === 1 && typeof raw === 'string' ?
+			refs[0].name
+		:	refs.map(({ name }) => name)
+}
+
+function serializeReplacements(node: ASTNode<'rule'>): Rule {
+	const result: Rule = {}
+	for (const key of replacementKeys) {
+		const disable = key === 'rend non applicable'
+		// Only [remplace] historically normalized short references and scopes.
+		// Keep the shape of [rend non applicable], but read values from the AST.
+		const raw = disable ? node.rawNode[key] : undefined
+		const targets = node.replacements
+			.filter((r) => r.replaceByNonApplicable === disable)
+			.map((r, i) => {
+				const source = Array.isArray(raw) ? raw[i] : raw
+				const scope = typeof source === 'object' ? source : undefined
+				const target: Rule['remplace'] = {
+					'références à': r.replacedReference.name,
+				}
+				if (r.whiteListedNames.length || scope?.dans?.length === 0) {
+					target.dans = serializeScope(r.whiteListedNames, scope?.dans)
+				}
+				if (r.blackListedNames.length || scope?.['sauf dans']?.length === 0) {
+					target['sauf dans'] = serializeScope(
+						r.blackListedNames,
+						scope?.['sauf dans'],
+					)
+				}
+				if (r.priority !== undefined) {
+					target.priorité = r.priority
+				}
+				return typeof source === 'string' && Object.keys(target).length === 1 ?
+						target['références à']
+					:	target
+			})
+		if (targets.length) {
+			result[key] =
+				targets.length === 1 && !Array.isArray(raw) ? targets[0] : targets
+		}
+	}
+	return result
+}
+
 function serializeASTNode(node: ASTNode): SerializedRule {
 	return reduceAST<SerializedRule>(
 		(_, node: ASTNode) => {
@@ -159,25 +206,8 @@ function serializeASTNode(node: ASTNode): SerializedRule {
 					const serializedValeur = serializeASTNode(node.explanation.valeur)
 
 					if (node.replacements.length > 0) {
-						const serializedRemplace: RawRule = {
-							'références à': serializeValue(
-								node.replacements[0].replacedReference,
-							),
-						}
-
-						if (node.replacements[0].whiteListedNames.length > 0) {
-							serializedRemplace['dans'] =
-								node.replacements[0].whiteListedNames.map(({ name }) => name)
-						}
-						if (node.replacements[0].blackListedNames.length > 0) {
-							serializedRemplace['sauf dans'] =
-								node.replacements[0].blackListedNames.map(({ name }) => name)
-						}
-						if (node.replacements[0].priority) {
-							serializedRemplace['priorité'] = node.replacements[0].priority
-						}
 						return {
-							remplace: serializedRemplace,
+							...serializeReplacements(node),
 							...serializedRuleToRawRule(serializedValeur),
 						}
 					}
@@ -468,7 +498,7 @@ export function serializeParsedRules(
 			continue
 		}
 
-		if (Object.keys(node.rawNode).length === 0) {
+		if (!node.replacements.length && Object.keys(node.rawNode).length === 0) {
 			// Empty rule should be null not {}
 			rawRules[rule] = null
 			continue
@@ -476,7 +506,16 @@ export function serializeParsedRules(
 
 		const serializedNode = serializedRuleToRawRule(serializeASTNode(node))
 
-		rawRules[rule] = { ...node.rawNode }
+		const rawRule = { ...node.rawNode }
+		// Never restore replacements removed from the AST. An explicit empty list
+		// has no corresponding AST entry and can be kept as written.
+		for (const key of replacementKeys) {
+			const raw = rawRule[key]
+			if (raw !== undefined && !(Array.isArray(raw) && raw.length === 0)) {
+				delete rawRule[key]
+			}
+		}
+		rawRules[rule] = rawRule
 		syntaxicSugars.forEach((attr) => {
 			// FIXME:
 			// @ts-expect-error FIXME:
