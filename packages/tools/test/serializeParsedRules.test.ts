@@ -1,4 +1,4 @@
-import Engine from 'publicodes'
+import Engine, { RawPublicodes } from 'publicodes'
 import { describe, expect, it } from 'vitest'
 import { serializeParsedRules } from '../src/index'
 
@@ -778,6 +778,64 @@ describe('API > mecanisms list', () => {
 				},
 				valeur: 3,
 			},
+		})
+	})
+
+	it('should keep [rend non applicable] distinct from [remplace] after a JSON round trip', () => {
+		const engine = new Engine({
+			charge: 5,
+			exemption: { valeur: 'oui', 'rend non applicable': 'charge' },
+			net: '100 - charge',
+		})
+		const serialized = serializeParsedRules(engine.getParsedRules())
+		const reloaded = new Engine(
+			JSON.parse(JSON.stringify(serialized)) as RawPublicodes<string>,
+		)
+
+		expect(engine.evaluate('net').nodeValue).toBe(100)
+		expect(reloaded.evaluate('net').nodeValue).toBe(100)
+		expect(serialized.exemption).toStrictEqual({
+			valeur: 'oui',
+			'rend non applicable': 'charge',
+		})
+	})
+
+	it('should keep both lists of replacements, including scopes and priority zero', () => {
+		const rules = {
+			a: 5,
+			b: 7,
+			x: '100 - a',
+			y: '100 - b',
+			exception: {
+				valeur: 'oui',
+				'rend non applicable': [{ 'références à': 'b', dans: 'y' }, 'a'],
+				remplace: [
+					{ 'références à': 'a', 'sauf dans': 'x', priorité: 0 },
+					{ 'références à': 'b', dans: 'x' },
+				],
+			},
+		}
+		const serialized = serializeParsedRules(new Engine(rules).getParsedRules())
+
+		expect(serialized.exception).toStrictEqual({
+			...rules.exception,
+			remplace: [
+				{ 'références à': 'a', 'sauf dans': ['x'], priorité: 0 },
+				{ 'références à': 'b', dans: ['x'] },
+			],
+		})
+	})
+
+	it('should not restore replacements removed from the parsed rule', () => {
+		const parsed = new Engine({
+			a: 5,
+			b: 7,
+			exception: { valeur: 'oui', 'rend non applicable': 'a', remplace: 'b' },
+		}).getParsedRules()
+		parsed.exception.replacements = []
+
+		expect(serializeParsedRules(parsed).exception).toStrictEqual({
+			valeur: 'oui',
 		})
 	})
 
