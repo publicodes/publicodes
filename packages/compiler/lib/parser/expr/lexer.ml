@@ -32,20 +32,30 @@ let char = [%sedlex.regexp? letter | symbol | digit]
 let any_char = [%sedlex.regexp? Utf8 (char | Chars "+-#.,")]
 
 (* Number *)
-let number = [%sedlex.regexp? Plus digit, Opt ('.', Plus digit)]
-
-let unit_symbol =
-  [%sedlex.regexp? Utf8 ('$' | sc (* Currencies *) | Chars "°%")]
 
 let unit_identifier =
   [%sedlex.regexp? letter, Star any_char, Star (hspace, char, Star any_char)]
 
-let number_with_unit =
+let unit_symbol =
+  [%sedlex.regexp? Utf8 ('$' | sc (* Currencies *) | Chars "°%")]
+
+let with_unit =
   [%sedlex.regexp?
-    ( number
-    , Opt hspace
+    ( Opt hspace
     , (unit_symbol | '/', unit_identifier | unit_identifier)
     , Star (Opt hspace, Chars "./", unit_identifier) )]
+
+let with_scientific = [%sedlex.regexp? Chars "eE", Opt '-', Plus digit]
+
+let with_underscore =
+  [%sedlex.regexp? Rep (digit, 0 .. 2), Plus ('_', Rep (digit, 3))]
+
+let number =
+  [%sedlex.regexp?
+    ( ('0' | '1' .. '9', Star digit | '1' .. '9', with_underscore)
+    , Opt ('.', (Plus digit | digit, with_underscore))
+    , Opt with_scientific
+    , Opt with_unit )]
 
 (* RuleName *)
 let rule_name =
@@ -142,26 +152,46 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
             )
       | _ ->
           raise (Invalid_token "Invalid date Stdlib.Format") )
-  | number_with_unit ->
-      update_acc lexbuf ;
-      let str = Utf8.lexeme lexbuf in
-      let number_part =
-        str |> String.to_list
-        |> List.take_while ~f:(fun c -> Char.is_digit c || Char.equal c '.')
-        |> String.of_list
-      in
-      let unit_part =
-        let with_space = String.drop_prefix str (String.length number_part) in
-        if String.is_prefix with_space ~prefix:" " then
-          String.drop_prefix with_space 1
-        else with_space
-      in
-      let number = Float.of_string number_part in
-      with_pos (NUMBER (number, Some unit_part))
   | number ->
       update_acc lexbuf ;
-      let number = lexbuf |> Utf8.lexeme |> Float.of_string in
-      with_pos (NUMBER (number, None))
+      let lexeme = lexbuf |> Utf8.lexeme in
+      let number = ref "" in
+      let exp = ref "" in
+      let is_exp_neg = ref false in
+      let unit = ref "" in
+      (* DECIMAL, FLOAT, EXP, MIN, WS, UNIT *)
+      let step = ref 0 in
+      String.iter lexeme ~f:(fun ch ->
+          match ch with
+          | '_' when !step < 2 ->
+              ()
+          | ch when Char.is_digit ch && !step < 2 ->
+              number := String.concat [!number; Char.to_string ch]
+          | '.' when !step = 0 ->
+              number := String.concat [!number; "."] ;
+              step := 1
+          | ('e' | 'E') when !step < 2 ->
+              step := 2
+          | '-' when !step = 2 ->
+              is_exp_neg := true ;
+              step := 3
+          | ch when Char.is_digit ch && !step < 4 ->
+              exp := String.concat [!exp; Char.to_string ch]
+          | ' ' when !step < 4 ->
+              step := 3
+          | _ ->
+              unit := String.concat [!unit; Char.to_string ch] ;
+              step := 4 ) ;
+      let number = Float.of_string !number in
+      let number =
+        if String.is_empty !exp then number
+        else
+          let exp = Float.of_string !exp in
+          if !is_exp_neg then number /. (10. **. exp)
+          else number *. (10. **. exp)
+      in
+      let unit = match !unit with "" -> None | unit -> Some unit in
+      with_pos (NUMBER (number, unit))
   | string ->
       update_acc lexbuf ;
       let str =
