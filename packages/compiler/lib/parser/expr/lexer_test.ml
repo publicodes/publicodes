@@ -29,7 +29,7 @@ let%test_unit "Lex Date" =
     (Mark.remove (lexstr "12/1998"))
 
 let%test_unit "Lex Number" =
-  [%test_eq: Tokens.t] (NUMBER (1239., None)) (Mark.remove (lexstr "01239")) ;
+  [%test_eq: Tokens.t] (NUMBER (1239., None)) (Mark.remove (lexstr "1239")) ;
   [%test_eq: Tokens.t] (NUMBER (12.098, None)) (Mark.remove (lexstr "12.098")) ;
   [%test_eq: Tokens.t] (NUMBER (12.8, Some "€")) (Mark.remove (lexstr "12.80€")) ;
   [%test_eq: Tokens.t] (NUMBER (42., Some "£")) (Mark.remove (lexstr "42 £")) ;

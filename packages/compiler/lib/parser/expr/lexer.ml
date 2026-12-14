@@ -32,7 +32,8 @@ let char = [%sedlex.regexp? letter | symbol | digit]
 let any_char = [%sedlex.regexp? Utf8 (char | Chars "+-#.,")]
 
 (* Number *)
-let number = [%sedlex.regexp? Plus digit, Opt ('.', Plus digit)]
+let number =
+  [%sedlex.regexp? ('0' | '1' .. '9', Star digit), Opt ('.', Plus digit)]
 
 let unit_symbol =
   [%sedlex.regexp? Utf8 ('$' | sc (* Currencies *) | Chars "°%")]

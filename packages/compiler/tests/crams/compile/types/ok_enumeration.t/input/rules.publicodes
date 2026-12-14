@@ -92,7 +92,7 @@ generalization of an enum:
   avec:
     simple literal:
       public: oui
-      valeur: 01
+      valeur: 1
 
     sum:
       public: oui
