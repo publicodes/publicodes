@@ -64,7 +64,19 @@ let%test_unit "Lex Number" =
     (Mark.remove (lexstr "3E2 €/an")) ;
   [%test_eq: Tokens.t]
     (NUMBER (0.03, Some "€/an"))
-    (Mark.remove (lexstr "3E-2 €/an"))
+    (Mark.remove (lexstr "3E-2 €/an")) ;
+  [%test_eq: Tokens.t] (NUMBER (2000., None)) (Mark.remove (lexstr "2_000")) ;
+  [%test_eq: Tokens.t] (NUMBER (23000., None)) (Mark.remove (lexstr "23_000")) ;
+  [%test_eq: Tokens.t] (NUMBER (234000., None)) (Mark.remove (lexstr "234_000")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (1234567., None))
+    (Mark.remove (lexstr "1_234_567")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (2000., Some "€/an"))
+    (Mark.remove (lexstr "2_000 €/an")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (1234567., Some "€/an"))
+    (Mark.remove (lexstr "1_234_567 €/an"))
 
 let%test_unit "Lex string" =
   [%test_eq: Tokens.t] (STRING "abc") (Mark.remove (lexstr "\"abc\"")) ;
