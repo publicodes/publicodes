@@ -15,15 +15,26 @@ Context overriding a previous context rule that is not used before the second
 context should trigger a warning: 
 
   $ publicodes compile ./override/ -t debug_eval_tree -o -
+  a:
+    with: {
+      c = 1.
+    } in
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
   
-  E038
-  certaines règles du contexte sont non utilisées [syntax error]
-       ╒══  ./override/rules.publicodes:4:5 ══
-     3 │   contexte:
-     4 │     c: 1  # doit lever une erreur
-       │     ˘˘ contexte inutilisé
+  b:
+    with: {
+      c = 2.
+    } in
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
   
-  [123]
+  c:
+    if is_not_defined ctx_value
+    then get_context(c)
+    else ctx_value
 
 Should handle nested contexts in the same rule:
 
@@ -31,10 +42,10 @@ Should handle nested contexts in the same rule:
   
   E038
   certaines règles du contexte sont non utilisées [syntax error]
-       ╒══  ./nested/test1.publicodes:14:5 ══
-    13 │   contexte:
-    14 │     test: 20 # non utilisé
-       │     ˘˘˘˘˘ contexte inutilisé
+       ╒══  ./nested/test1.publicodes:12:11 ══
+    11 │         contexte:
+    12 │           test: 30
+       │           ˘˘˘˘˘ contexte inutilisé
   
   
   E038

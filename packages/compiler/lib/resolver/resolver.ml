@@ -130,6 +130,8 @@ let resolve_rule ~rule_names (rule : (string list, Mark.pos_mark) rule_def) :
           Round (rounding, precision)
       | Type t ->
           Output.return (Type t)
+      | Resolve_circular_dependency ->
+          Output.return Resolve_circular_dependency
     in
     Mark.copy mechanism_mark mechanism
   and map_value_mechanism

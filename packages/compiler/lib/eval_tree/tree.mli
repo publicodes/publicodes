@@ -30,6 +30,7 @@ type 'meta naked_value =
   | Round of (Shared_ast.rounding * 'meta value * 'meta value)
   | Exclusive_replacement of (Rule_name.t * Rule_name.t list)
   | Root_finding of 'meta root_finding
+  | Resolve_circular_dependency of 'meta value
 [@@deriving show]
 
 and 'meta context =
@@ -104,6 +105,8 @@ val mk_root_finding :
   -> min:float
   -> max:float
   -> 'meta naked_value
+
+val mk_resolve_circular_dependency : 'meta value -> 'meta naked_value
 
 val const_not_applicable : 'meta naked_value
 

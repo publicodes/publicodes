@@ -134,6 +134,8 @@ and transform_chainable_mechanism
   | Abatement value ->
       let value = transform_value value in
       Abatement value
+  | Resolve_circular_dependency ->
+      Resolve_circular_dependency
 
 and transform_value (value : Shared_ast.inlined_value) : Ast.typing_value =
   let {Shared_ast.value; chainable_mechanisms}, ({Mark.pos} as mark) = value in

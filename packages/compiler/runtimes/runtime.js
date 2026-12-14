@@ -1072,6 +1072,70 @@ function $root_finding(
 	return value
 }
 
+/**
+ * Returns the root-finding solution for a rule, given a list of candidate,
+ * and some options. The evaluation function will look at the available
+ * value of these candidates, and use the first one that is defined as its
+ * "goal" for the inversion.
+ *
+ * @param {RuleName} ruleToInverse
+ * @param {Function} fn
+ *
+ * @param {() => Value} target
+ * @param {[RuleName, Function][]} replacements
+ * @param {Context} initCtx
+ * @param {RuleName[]} params
+ * @returns {Value}
+ */
+function $resolve_circular(ruleToInverse, fn, initCtx, params) {
+	const copyCtx = (ctx) => {
+		return JSON.parse(JSON.stringify(ctx))
+	}
+	let numberOfIteration = 0
+
+	const ctx = copyCtx(initCtx)
+
+	const evaluateWithValue = (n) => {
+		numberOfIteration++
+		ctx[ruleToInverse] = n
+		return fn(ctx, params)
+	}
+
+	let value = NotDefined
+
+	const x0 = 1
+	const y0 = evaluateWithValue(x0)
+	if (isNotApplicable(y0)) {
+		return NotApplicable
+	}
+
+	const maxIterations = ctx._options.inversionMaxIterations ?? 25
+
+	if (y0 !== NotDefined) {
+		// The `uniroot` function parameter. It will be called with its `min` and
+		// `max` arguments, so we can use our cached nodes if the function is called
+		// with the already computed x1 or x2.
+		const test = (x) => {
+			if (x === x0) {
+				return y0 - x0
+			}
+			const y = evaluateWithValue(x)
+			return y - x
+		}
+
+		const min = -1_000_000
+		const max = 100_000_000
+
+		value = uniroot(test, min, max, 0.5, maxIterations, 2)
+
+		if (value == undefined || value < min || value > max) {
+			throw new RuntimeError(`Resolve circular failure`)
+		}
+	}
+
+	return value
+}
+
 export const p = {
 	NotDefined,
 	NotApplicable,
