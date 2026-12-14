@@ -16,6 +16,9 @@ Publicodes ne fait pas la différence entre les entiers et les nombres à virgul
 nombre entier: 42
 nombre décimal: 3.14
 nombre négatif: -10.5
+notation scientifique positive: 1E2
+notation scientifique negative: 3E-4
+grands nombres avec underscore: 1_234_567
 ```
 
 Les opérations arithmétiques de base sont supportées :
