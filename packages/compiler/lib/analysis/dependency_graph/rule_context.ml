@@ -38,6 +38,9 @@ let to_string (id, rules) =
   in
   Printf.sprintf "(%s, { %s })" (Id.to_string id) rules_str
 
+let stack_to_string stack =
+  List.map stack ~f:to_string |> String.concat ~sep:"; "
+
 let from_rule_def (rule_def : Shared_ast.resolved_rule_def) : t list =
   let current_rule = Mark.remove rule_def.name in
   let rec get_contexts acc ((value, _) : Shared_ast.resolved_value) : t list =
