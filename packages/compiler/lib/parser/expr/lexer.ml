@@ -41,12 +41,17 @@ let unit_symbol =
 let unit_identifier =
   [%sedlex.regexp? letter, Star any_char, Star (hspace, char, Star any_char)]
 
-let number_with_unit =
+let with_unit =
   [%sedlex.regexp?
-    ( number
-    , Opt hspace
+    ( Opt hspace
     , (unit_symbol | '/', unit_identifier | unit_identifier)
     , Star (Opt hspace, Chars "./", unit_identifier) )]
+
+let number_with_unit = [%sedlex.regexp? number, with_unit]
+
+let scientific = [%sedlex.regexp? '1' .. '9', 'E', Opt '-', Plus digit]
+
+let scientific_with_unit = [%sedlex.regexp? scientific, with_unit]
 
 (* RuleName *)
 let rule_name =
@@ -61,6 +66,20 @@ let date =
     Opt (Rep (digit, 2), '/'), Rep (digit, 2), '/', Rep (digit, 4)]
 
 exception Invalid_token of string
+
+let split_number_unit lexeme =
+  let number_part =
+    lexeme |> String.to_list
+    |> List.take_while ~f:(fun c -> Char.is_digit c || Char.equal c '.')
+    |> String.of_list
+  in
+  let unit_part =
+    let with_space = String.drop_prefix lexeme (String.length number_part) in
+    if String.is_prefix with_space ~prefix:" " then
+      String.drop_prefix with_space 1
+    else with_space
+  in
+  (number_part, unit_part)
 
 let update_acc (lexbuf : lexbuf) : unit =
   let _ = Utf8.lexeme lexbuf in
@@ -143,20 +162,40 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
             )
       | _ ->
           raise (Invalid_token "Invalid date Stdlib.Format") )
+  | scientific ->
+      update_acc lexbuf ;
+      let lexeme = lexbuf |> Utf8.lexeme in
+      let number, exp = String.lsplit2_exn lexeme ~on:'E' in
+      let (neg, exp) : bool * string =
+        if String.is_prefix exp ~prefix:"-" then (true, String.drop_prefix exp 1)
+        else (false, exp)
+      in
+      let number = number |> Float.of_string in
+      let exp = exp |> Float.of_string in
+      let number =
+        if neg then number /. (10. **. exp) else number *. (10. **. exp)
+      in
+      with_pos (NUMBER (number, None))
+  | scientific_with_unit ->
+      update_acc lexbuf ;
+      let lexeme = lexbuf |> Utf8.lexeme in
+      let number, rest = String.lsplit2_exn lexeme ~on:'E' in
+      let (neg, rest) : bool * string =
+        if String.is_prefix rest ~prefix:"-" then
+          (true, String.drop_prefix rest 1)
+        else (false, rest)
+      in
+      let exp, unit = split_number_unit rest in
+      let number = number |> Float.of_string in
+      let exp = exp |> Float.of_string in
+      let number =
+        if neg then number /. (10. **. exp) else number *. (10. **. exp)
+      in
+      with_pos (NUMBER (number, Some unit))
   | number_with_unit ->
       update_acc lexbuf ;
       let str = Utf8.lexeme lexbuf in
-      let number_part =
-        str |> String.to_list
-        |> List.take_while ~f:(fun c -> Char.is_digit c || Char.equal c '.')
-        |> String.of_list
-      in
-      let unit_part =
-        let with_space = String.drop_prefix str (String.length number_part) in
-        if String.is_prefix with_space ~prefix:" " then
-          String.drop_prefix with_space 1
-        else with_space
-      in
+      let number_part, unit_part = split_number_unit str in
       let number = Float.of_string number_part in
       with_pos (NUMBER (number, Some unit_part))
   | number ->
