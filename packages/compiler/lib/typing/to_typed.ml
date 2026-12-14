@@ -161,6 +161,8 @@ and to_chainable_mechanism (chainable : Ast.typing_chainable_mechanism) :
       in
       let+ remaining_rate = Output.map_opt remaining_rate ~f:to_value in
       Shared_ast.Scale (scales, remaining_rate)
+  | Resolve_circular_dependency ->
+      Output.return Shared_ast.Resolve_circular_dependency
 
 and to_value (value : Ast.typing_value) : Shared_ast.typed_value Output.t =
   let {Shared_ast.value; chainable_mechanisms}, mark = value in

@@ -682,8 +682,6 @@ manquantes.
 
 ## résoudre la référence circulaire
 
-TODO: pas encore implementé en version 2.0
-
 Active le calcul itératif pour trouver la valeur de la règle qui résout
 la référence circulaire.
 

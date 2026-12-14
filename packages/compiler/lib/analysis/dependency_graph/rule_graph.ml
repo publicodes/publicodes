@@ -98,32 +98,36 @@ let rec find_references_in_expr
   | Binary_op (_, expr, expr') ->
       find_references_in_expr expr @ find_references_in_expr expr'
 
-let get_context current_rule
+let get_stack current_rule
     (chainable_mechanisms :
       ( (Rule_name.t, Mark.pos_mark) Shared_ast.chainable_mechanism
       , Mark.pos_mark )
       Mark.ed
-      list ) : Rule_context.t option =
+      list ) : Rule_context.stack =
   (* NOTE: there is only one context for each value, so we can stop at the first
      one we find *)
-  List.find_map chainable_mechanisms ~f:(fun (mecha, {pos; _}) ->
+  chainable_mechanisms
+  |> List.sort ~compare:(fun (a, _) (b, _) ->
+      Shared_ast.compare_chainable_mechanism Rule_name.compare
+        Mark.compare_pos_mark a b )
+  |> List.fold ~init:[] ~f:(fun acc (mecha, Mark.{pos; _}) ->
       match mecha with
       | Shared_ast.Context contexts ->
           let context_rules = List.map contexts ~f:fst in
-          Some (Rule_context.mk current_rule context_rules pos)
+          Rule_context.mk current_rule context_rules pos :: acc
+      | Shared_ast.Resolve_circular_dependency ->
+          Rule_context.mk current_rule [Mark.mk_pos ~pos current_rule] pos
+          :: acc
       | _ ->
-          None )
+          acc )
 
 let rec find_references (only_in_chainable : bool)
     (context_stack : Rule_context.t list) (current_rule : Rule_name.t)
     (({value; chainable_mechanisms}, _) : Shared_ast.resolved_value) :
     Rule_vertex.t Mark.pos list =
   let context_stack =
-    match get_context current_rule chainable_mechanisms with
-    | Some ctx ->
-        Rule_context.stack_append context_stack ctx
-    | None ->
-        context_stack
+    get_stack current_rule chainable_mechanisms
+    |> Rule_context.stack_concat context_stack
   in
   let chainable_refs =
     List.concat_map chainable_mechanisms ~f:(fun (mecha, _) ->
@@ -161,6 +165,8 @@ and find_references_in_chainable (context_stack : Rule_context.t list)
       List.concat_map scales ~f:(fun {ceiling; rate} -> [ceiling; rate])
       @ Option.to_list remaining_rate
       |> List.concat_map ~f:find_references
+  | Resolve_circular_dependency ->
+      []
 
 and find_references_in_value (only_in_chainable : bool)
     (context_stack : Rule_context.t list) (current_rule : Rule_name.t)

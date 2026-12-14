@@ -140,6 +140,8 @@ let resolve_rule ~rule_names (rule : (string list, Mark.pos_mark) rule_def) :
           in
           let+ remaining_rate = Output.map_opt remaining_rate ~f:map_value in
           Scale (scales, remaining_rate)
+      | Resolve_circular_dependency ->
+          Output.return Resolve_circular_dependency
     in
     Mark.copy mechanism_mark mechanism
   and map_value_mechanism

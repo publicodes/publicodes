@@ -189,7 +189,10 @@ and unfold_chainable_mechanism ~init mechanisms =
          | Abatement value ->
              transform_abatement ~pos ~typ value acc
          | Scale (scales, remaining_rate) ->
-             transform_scale ~pos ~typ scales remaining_rate acc )
+             transform_scale ~pos ~typ scales remaining_rate acc
+         | Resolve_circular_dependency ->
+             Tree.mk_value ~pos ~meta:typ
+               (Tree.mk_resolve_circular_dependency acc) )
 
 (** [transform_fold ~pos ~typ ?init ~f values] returns [f (... f (f (f init e1) e2) e3...) en],
     where [e1..en] are the transformed elements of [values] and [init] is the

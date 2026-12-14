@@ -137,6 +137,9 @@ scale({{ fmt_operand(node_value.value) }}, [
 	{%- endfor -%}
 	]
 	{%- if node_value.remaining_rate %}, {{ fmt_operand(node_value.remaining_rate) }}{% endif %})
+{%- case "resolve_circular_dependency" -%}
+resolve_circular: {{ node_value.rule }} in
+{{ fmt_node(node_value.expr) }}
 {%- endswitch %}
 {%- endmacro %}
 

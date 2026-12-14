@@ -236,6 +236,10 @@ let node_of_root_finding id rule with_ tolerance min max =
        ; ("min", Tfloat min)
        ; ("max", Tfloat max) ]
 
+let node_of_resolve_circular_dependency id (expr : tvalue) rule =
+  node_of id "resolve_circular_dependency"
+  @@ Tobj [("expr", expr); ("rule", Tstr (Rule_name.show rule))]
+
 let rec node_of_tree_val (name : Shared.Rule_name.t)
     ({value; pos; _} : Typ.t option Eval_tree.value) =
   let id = Shared.Id.hash name pos in
@@ -290,6 +294,8 @@ let rec node_of_tree_val (name : Shared.Rule_name.t)
             Tstr (Rule_name.to_string rule) )
       in
       node_of_root_finding id name (Tlist with_) tolerance min max
+  | Resolve_circular_dependency value ->
+      node_of_resolve_circular_dependency id (node_of_tree_val value) name
 
 let from_rules eval_tree =
   let rules =

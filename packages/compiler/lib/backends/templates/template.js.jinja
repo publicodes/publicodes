@@ -214,6 +214,8 @@
 				["{{ c }}", {{ fmt_method(c) }}]{%- if !loop.last -%}, {% endif -%}
 			{%- endfor -%}
 		], {{ node_value.min }}, {{ node_value.max }}, {{ node_value.tolerance }}, ctx, params)
+	{%- case "resolve_circular_dependency" -%}
+		$resolve_circular("{{ node_value.rule }}", (ctx, params) => {{ fmt_node(node_value.expr) }}, ctx, params)
 	{%- default -%}
 		>>>> Templating error: unknown rule type "{{ rule_type }}" <<<<
 	{%- endswitch -%}

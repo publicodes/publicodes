@@ -27,6 +27,7 @@ type 'meta naked_value =
   | Round of (Shared_ast.rounding * 'meta value * 'meta value)
   | Exclusive_replacement of (Rule_name.t * Rule_name.t list)
   | Root_finding of 'meta root_finding
+  | Resolve_circular_dependency of 'meta value
 [@@deriving show]
 
 and 'meta context =
@@ -78,6 +79,9 @@ let rec map_value ~(f : 'a value -> 'a value) (c : 'a value) : 'a value =
         c.value
     | Root_finding {with_; tolerance; min; max} ->
         Root_finding {with_; tolerance; min; max}
+    | Resolve_circular_dependency value ->
+        let value = map_value ~f value in
+        Resolve_circular_dependency value
   in
   f {c with value= new_value}
 
@@ -124,6 +128,8 @@ let mk_exclusive_replacement ~target ~replacements =
 
 let mk_root_finding ~with_ ~tolerance ~min ~max =
   Root_finding {with_; tolerance; min; max}
+
+let mk_resolve_circular_dependency value = Resolve_circular_dependency value
 
 let const_not_applicable = Const Not_applicable
 

@@ -57,6 +57,8 @@ let from_rule_def (rule_def : Shared_ast.resolved_rule_def) : t list =
             ~init:([], acc)
         in
         mk current_rule current_context_rules pos :: acc
+    | Resolve_circular_dependency ->
+        mk current_rule [Mark.mk_pos ~pos current_rule] pos :: acc
     | Applicable_if v
     | Not_applicable_if v
     | Default v

@@ -296,6 +296,8 @@ and to_chained_mechanism name
         ( "scale"
         , `Assoc [("scales", `List scales); ("remaining_rate", remaining_rate)]
         )
+    | Resolve_circular_dependency ->
+        ("resolve_circular_dependency", `Null)
   in
   let kind = [("kind", `String kind)] in
   let parameters = [("parameters", parameters)] in

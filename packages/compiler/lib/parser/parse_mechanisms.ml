@@ -149,7 +149,13 @@ let chainable_mechanisms =
             (fun ~parse value ->
               let+ value = parse value in
               Round (Up, value) ) } )
-    ; ("barème", {on_root= false; fn= Mecha_scale.parse}) ]
+    ; ("barème", {on_root= false; fn= Mecha_scale.parse})
+    ; ( "résoudre la référence circulaire"
+      , { on_root= true
+        ; fn=
+            (fun ~parse:_ value ->
+              let+ _ = check_boolean value in
+              Resolve_circular_dependency ) } ) ]
 
 let find_parse_mechanism ~pos ~is_root hashtbl name =
   let {on_root; fn} = Hashtbl.find_exn hashtbl name in
