@@ -317,7 +317,7 @@ async function generateBaseFiles(
 function generateIndexFile(outputDir: string, jsonPath: string): void {
 	fs.writeFileSync(
 		path.join(outputDir, 'index.js'),
-		`import rules from './${path.basename(jsonPath)}' assert { type: 'json' }
+		`import rules from './${path.basename(jsonPath)}' with { type: 'json' }
 
 export default rules`,
 	)
