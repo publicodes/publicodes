@@ -155,6 +155,8 @@ and to_chainable_mechanism (chainable : Ast.typing_chainable_mechanism) :
   | Round (rounding, value) ->
       let+ value = to_value value in
       Shared_ast.Round (rounding, value)
+  | Resolve_circular_dependency ->
+      Output.return Shared_ast.Resolve_circular_dependency
 
 and to_value (value : Ast.typing_value) : Shared_ast.typed_value Output.t =
   let {Shared_ast.value; chainable_mechanisms}, mark = value in

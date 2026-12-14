@@ -79,6 +79,7 @@ and ('ref, 'mark) root_finding =
    precedence of the mechanisms (first ones are applied first) *)
 and ('ref, 'mark) chainable_mechanism =
   | Context of ('ref Mark.pos * ('ref, 'mark) value) list
+  | Resolve_circular_dependency
   | Applicable_if of ('ref, 'mark) value
   | Not_applicable_if of ('ref, 'mark) value
   | Type of Typ.t Mark.pos

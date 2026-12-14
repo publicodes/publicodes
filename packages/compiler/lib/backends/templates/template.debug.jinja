@@ -133,6 +133,9 @@ root_finding(@{{ node_value.rule }}, [
 		@{{ c }}{%- if !loop.last -%}, {% endif -%}
 	{%- endfor -%}
 	], {{ node_value.min }}, {{ node_value.max }}, {{ node_value.tolerance }})
+{%- case "resolve_circular_dependency" -%}
+resolve_circular: {{ node_value.rule }} in
+{{ fmt_node(node_value.expr) }}
 {%- endswitch %}
 {%- endmacro %}
 

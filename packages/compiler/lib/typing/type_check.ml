@@ -678,6 +678,10 @@ and check_chainable_mechanism
       in
       let* _ = check_union wip mark.typ in
       check_union_with_parent_typ ~ctx mark.typ
+  | Resolve_circular_dependency ->
+      let wip = Ast.mk_number ~unit:None ~pos in
+      let* _ = check_union wip mark.typ in
+      check_union_with_parent_typ ~ctx mark.typ
 
 and check_contexts (chainables : Ast.typing_marked_chainable_mechanism list)
     ~ctx =

@@ -283,6 +283,8 @@ and to_chained_mechanism name
         ("round_down", `Assoc (to_mechanism value))
     | Round (Nearest, value) ->
         ("round_nearest", `Assoc (to_mechanism value))
+    | Resolve_circular_dependency ->
+        ("resolve_circular_dependency", `Null)
   in
   let kind = [("kind", `String kind)] in
   let parameters = [("parameters", parameters)] in
