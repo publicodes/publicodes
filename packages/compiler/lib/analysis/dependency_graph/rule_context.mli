@@ -49,6 +49,9 @@ val stack_append : stack -> t -> stack
 val to_string : t -> string
 (** [to_string ctx] converts the context [ctx] to a string representation. *)
 
+val stack_to_string : stack -> string
+(** [stack_to_string stack] converts the context stack [stack] to a string representation. *)
+
 val from_rule_def : Shared_ast.resolved_rule_def -> t list
 (** [from_rule_def rule_def] collects all contexts defined in a given
     [rule_def]. *)
