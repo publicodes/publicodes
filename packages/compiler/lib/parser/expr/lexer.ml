@@ -32,20 +32,31 @@ let char = [%sedlex.regexp? letter | symbol | digit]
 let any_char = [%sedlex.regexp? Utf8 (char | Chars "+-#.,")]
 
 (* Number *)
-let number = [%sedlex.regexp? Plus digit, Opt ('.', Plus digit)]
-
-let unit_symbol =
-  [%sedlex.regexp? Utf8 ('$' | sc (* Currencies *) | Chars "°%")]
 
 let unit_identifier =
   [%sedlex.regexp? letter, Star any_char, Star (hspace, char, Star any_char)]
 
-let number_with_unit =
+let unit_symbol =
+  [%sedlex.regexp? Utf8 ('$' | sc (* Currencies *) | Chars "°%")]
+
+let with_unit =
   [%sedlex.regexp?
-    ( number
-    , Opt hspace
+    ( Opt hspace
     , (unit_symbol | '/', unit_identifier | unit_identifier)
     , Star (Opt hspace, Chars "./", unit_identifier) )]
+
+let with_underscore =
+  [%sedlex.regexp? Rep (digit, 0 .. 2), Plus ('_', Rep (digit, 3))]
+
+let with_scientific =
+  [%sedlex.regexp? Chars "eE", Opt '-', (Plus digit | digit, with_underscore)]
+
+let number =
+  [%sedlex.regexp?
+    ( ('0' | '1' .. '9', Star digit | '1' .. '9', with_underscore)
+    , Opt ('.', (Plus digit | digit, with_underscore))
+    , Opt with_scientific
+    , Opt with_unit )]
 
 (* RuleName *)
 let rule_name =
@@ -142,26 +153,33 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
             )
       | _ ->
           raise (Invalid_token "Invalid date Stdlib.Format") )
-  | number_with_unit ->
-      update_acc lexbuf ;
-      let str = Utf8.lexeme lexbuf in
-      let number_part =
-        str |> String.to_list
-        |> List.take_while ~f:(fun c -> Char.is_digit c || Char.equal c '.')
-        |> String.of_list
-      in
-      let unit_part =
-        let with_space = String.drop_prefix str (String.length number_part) in
-        if String.is_prefix with_space ~prefix:" " then
-          String.drop_prefix with_space 1
-        else with_space
-      in
-      let number = Float.of_string number_part in
-      with_pos (NUMBER (number, Some unit_part))
   | number ->
       update_acc lexbuf ;
-      let number = lexbuf |> Utf8.lexeme |> Float.of_string in
-      with_pos (NUMBER (number, None))
+      let lexeme = Utf8.lexeme lexbuf in
+      let is_not_unit_state = function `Unit -> false | _ -> true in
+      let (number, unit), _ =
+        String.fold lexeme
+          ~init:(("", ""), `Integer)
+          ~f:(fun (((number, unit) as acc), state) ch ->
+            match (ch, state) with
+            | '.', `Integer ->
+                ((number ^ Char.to_string ch, unit), `Decimal)
+            | '_', state when is_not_unit_state state ->
+                (acc, state)
+            | ('e' | 'E'), (`Integer | `Decimal) ->
+                ((number ^ "e", unit), `Neg_exponent)
+            | '-', `Neg_exponent ->
+                ((number ^ "-", unit), `Exponent)
+            | '0' .. '9', state when is_not_unit_state state ->
+                ((number ^ Char.to_string ch, unit), state)
+            | ' ', state when is_not_unit_state state ->
+                (acc, `Unit)
+            | _ ->
+                ((number, unit ^ Char.to_string ch), `Unit) )
+      in
+      let number = Float.of_string number in
+      let unit = if String.is_empty unit then None else Some unit in
+      with_pos (NUMBER (number, unit))
   | string ->
       update_acc lexbuf ;
       let str =
