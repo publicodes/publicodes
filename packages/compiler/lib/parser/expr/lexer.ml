@@ -53,6 +53,11 @@ let scientific = [%sedlex.regexp? '1' .. '9', Chars "eE", Opt '-', Plus digit]
 
 let scientific_with_unit = [%sedlex.regexp? scientific, with_unit]
 
+let underscore =
+  [%sedlex.regexp? '1' .. '9', Rep (digit, 0 .. 2), Plus ('_', Rep (digit, 3))]
+
+let underscore_with_unit = [%sedlex.regexp? underscore, with_unit]
+
 (* RuleName *)
 let rule_name =
   [%sedlex.regexp? letter, Star any_char, Star (hspace, char, Star any_char)]
@@ -67,10 +72,11 @@ let date =
 
 exception Invalid_token of string
 
-let split_number_unit lexeme =
+let split_number_unit ?(underscore = false) lexeme =
   let number_part =
     lexeme |> String.to_list
-    |> List.take_while ~f:(fun c -> Char.is_digit c || Char.equal c '.')
+    |> List.take_while ~f:(fun c ->
+        Char.is_digit c || Char.equal c '.' || (underscore && Char.equal c '_') )
     |> String.of_list
   in
   let unit_part =
@@ -198,6 +204,21 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
       let exp = exp |> Float.of_string in
       let number =
         if neg then number /. (10. **. exp) else number *. (10. **. exp)
+      in
+      with_pos (NUMBER (number, Some unit))
+  | underscore ->
+      update_acc lexbuf ;
+      let lexeme = lexbuf |> Utf8.lexeme in
+      let number =
+        String.split lexeme ~on:'_' |> String.concat |> Float.of_string
+      in
+      with_pos (NUMBER (number, None))
+  | underscore_with_unit ->
+      update_acc lexbuf ;
+      let lexeme = lexbuf |> Utf8.lexeme in
+      let number, unit = split_number_unit ~underscore:true lexeme in
+      let number =
+        String.split number ~on:'_' |> String.concat |> Float.of_string
       in
       with_pos (NUMBER (number, Some unit))
   | number_with_unit ->
