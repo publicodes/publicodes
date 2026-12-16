@@ -48,12 +48,12 @@ let with_unit =
 let with_scientific = [%sedlex.regexp? Chars "eE", Opt '-', Plus digit]
 
 let with_underscore =
-  [%sedlex.regexp? Rep (digit, 0 .. 2), Plus ('_', Rep (digit, 3))]
+  [%sedlex.regexp? Rep (digit, 0 .. 2), Star (Opt '_', Rep (digit, 3))]
 
 let number =
   [%sedlex.regexp?
-    ( ('0' | '1' .. '9', Star digit | '1' .. '9', with_underscore)
-    , Opt ('.', (Plus digit | digit, with_underscore))
+    ( ('0' | '1' .. '9', with_underscore)
+    , Opt ('.', (digit, with_underscore))
     , Opt with_scientific
     , Opt with_unit )]
 
@@ -154,43 +154,30 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
           raise (Invalid_token "Invalid date Stdlib.Format") )
   | number ->
       update_acc lexbuf ;
-      let lexeme = lexbuf |> Utf8.lexeme in
-      let number = ref "" in
-      let exp = ref "" in
-      let is_exp_neg = ref false in
-      let unit = ref "" in
-      (* DECIMAL, FLOAT, EXP, MIN, WS, UNIT *)
-      let step = ref 0 in
-      String.iter lexeme ~f:(fun ch ->
-          match ch with
-          | '_' when !step < 2 ->
-              ()
-          | ch when Char.is_digit ch && !step < 2 ->
-              number := String.concat [!number; Char.to_string ch]
-          | '.' when !step = 0 ->
-              number := String.concat [!number; "."] ;
-              step := 1
-          | ('e' | 'E') when !step < 2 ->
-              step := 2
-          | '-' when !step = 2 ->
-              is_exp_neg := true ;
-              step := 3
-          | ch when Char.is_digit ch && !step < 4 ->
-              exp := String.concat [!exp; Char.to_string ch]
-          | ' ' when !step < 4 ->
-              step := 3
-          | _ ->
-              unit := String.concat [!unit; Char.to_string ch] ;
-              step := 4 ) ;
-      let number = Float.of_string !number in
-      let number =
-        if String.is_empty !exp then number
-        else
-          let exp = Float.of_string !exp in
-          if !is_exp_neg then number /. (10. **. exp)
-          else number *. (10. **. exp)
+      let lexeme = Utf8.lexeme lexbuf in
+      let is_not_unit_state = function `Unit -> false | _ -> true in
+      let (number, unit), _ =
+        String.fold lexeme
+          ~init:(("", ""), `Integer)
+          ~f:(fun (((number, unit) as acc), state) ch ->
+            match (ch, state) with
+            | '.', `Integer ->
+                ((number ^ Char.to_string ch, unit), `Decimal)
+            | '_', (`Integer | `Decimal) ->
+                (acc, state)
+            | ('e' | 'E'), (`Integer | `Decimal) ->
+                ((number ^ "e", unit), `Neg_exponent)
+            | '-', `Neg_exponent ->
+                ((number ^ "-", unit), `Exponent)
+            | '0' .. '9', state when is_not_unit_state state ->
+                ((number ^ Char.to_string ch, unit), state)
+            | ' ', state when is_not_unit_state state ->
+                (acc, `Unit)
+            | _ ->
+                ((number, unit ^ Char.to_string ch), `Unit) )
       in
-      let unit = match !unit with "" -> None | unit -> Some unit in
+      let number = Float.of_string number in
+      let unit = if String.is_empty unit then None else Some unit in
       with_pos (NUMBER (number, unit))
   | string ->
       update_acc lexbuf ;
