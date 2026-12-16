@@ -16,6 +16,24 @@
       "message": "am just annoyed for this, this should end at \u0027toot\u0027, and not right before \u0027valeur\u0027",
       "revId": "590b1c5c90fcec4560d575019f8898593b25bacb",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3ca99cd8_8ed03ac9",
+        "filename": "packages/compiler/tests/crams/compile/types/err_explicit_enum_def.t/run.t",
+        "patchSetId": 4
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-16T14:45:55Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dd5fcfc3_042ab475",
+      "revId": "590b1c5c90fcec4560d575019f8898593b25bacb",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
