@@ -263,6 +263,24 @@
       "parentUuid": "21f0457d_c4601344",
       "revId": "b96e2172304e8b34f9eae5f388474b5edec0feb5",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6948eafe_47180778",
+        "filename": "website/src/routes/docs/mecanismes/+page.svelte.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 1039374
+      },
+      "writtenOn": "2026-12-16T18:38:25Z",
+      "side": 1,
+      "message": "Mais mais mais... ça veut dire que je t’ai raconté des cracs quand j’ai dit que la v1 faisait déjà l’inlining du mécanisme, c’était complètement faux en fait ! My bad.\n\nDu coup, effectivement. Dans l’état actuel, je pense qu’on peut laisser ignoré, comme tu l’as fait (je crois). Sinon ça demande à avoir une fonction runtime qui lance une exception, ce qui demande un peu plus de taf.\n\nEt pour en revenir à l’inlining je pense toujours que c’est la bonne solution. Le runtime devrait être la solution de dernier recours selon moi.",
+      "parentUuid": "bf2227f9_94286a99",
+      "revId": "b96e2172304e8b34f9eae5f388474b5edec0feb5",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }

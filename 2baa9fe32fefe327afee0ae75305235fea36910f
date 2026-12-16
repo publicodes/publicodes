@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c61a088_35a551f5",
+        "filename": "packages/compiler/tests/runtimes/JS/src/mecanismes/bareme.test.ts",
+        "patchSetId": 16
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 1039374
+      },
+      "writtenOn": "2026-12-16T18:38:25Z",
+      "side": 1,
+      "message": "Si je lit bien ce test, quand un plafond est non applicable, alors la tranche est sauté, et si le taux est non applicable, alors c’est comme si il valait zéro. Ç\u0027eut été un peu plus lisible de séparer les cas de test, mais ça me va comme comportement.",
+      "revId": "2baa9fe32fefe327afee0ae75305235fea36910f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "84ad12d2_cf3b23ae",
+        "filename": "packages/compiler/tests/runtimes/JS/src/mecanismes/bareme.test.ts",
+        "patchSetId": 16
+      },
+      "lineNbr": 193,
+      "author": {
+        "id": 1039374
+      },
+      "writtenOn": "2026-12-16T18:38:25Z",
+      "side": 1,
+      "message": "Peut-être ajouter un test pour le cas où les tranches ne sont pas ordonnées ?",
+      "revId": "2baa9fe32fefe327afee0ae75305235fea36910f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
