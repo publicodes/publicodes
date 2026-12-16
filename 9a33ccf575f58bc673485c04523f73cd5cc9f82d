@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f61d9128_b499f33b",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-16T16:41:37Z",
+      "side": 1,
+      "message": "A noter que c\u0027est une traduction litérale de ta première implémentation mais que comme on parse directement la notation scientifique avec `String.of_float`, je pense que cette partie pourrait encore être simplifiée.",
+      "range": {
+        "startLine": 160,
+        "startChar": 22,
+        "endLine": 160,
+        "endChar": 23
+      },
+      "revId": "9a33ccf575f58bc673485c04523f73cd5cc9f82d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
