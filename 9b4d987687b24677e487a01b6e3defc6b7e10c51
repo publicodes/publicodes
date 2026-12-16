@@ -39,6 +39,30 @@
       },
       "revId": "9b4d987687b24677e487a01b6e3defc6b7e10c51",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8a5a3b51_aa8be713",
+        "filename": "packages/compiler/lib/parser/yaml_parser/ast.ml",
+        "patchSetId": 2
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-16T15:21:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f4c8f633_c3197b06",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 58
+      },
+      "revId": "9b4d987687b24677e487a01b6e3defc6b7e10c51",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
