@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c217f5a1_daf523f9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-16T16:36:02Z",
+      "side": 1,
+      "message": "Il manque encore pas mal de test selon moi, en particulier sur la gestion des nombres négatifs que ce soit dans le nombre décimal ou l\u0027exposant, et sur les expressions malformées.\n\nIl faudrait également mettre à jour la documentation. Et ça remet une pièce sur la spécification (plage de valeur acceptée) de la représentation des nombres que ce soit dans le compilateur ou au runtime.",
+      "revId": "592d8663fccde7ff1584fb8cd9143b54eb6a5d1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e7a0f3f3_baea1596",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-16T16:36:02Z",
+      "side": 1,
+      "message": "J\u0027ai l\u0027impression que l\u0027on peut encore plus simplifier avec :\n\n```ocaml\nlet with_underscore \u003d\n  [%sedlex.regexp? Rep (digit, 0 .. 2), Star (Opt \u0027_\u0027, Rep (digit, 3))]\n\nlet number \u003d\n  [%sedlex.regexp?\n    ( (\u00270\u0027 | \u00271\u0027 .. \u00279\u0027, with_underscore)\n    , Opt (\u0027.\u0027, (digit, with_underscore))\n    , Opt with_scientific\n    , Opt with_unit )]\n```",
+      "range": {
+        "startLine": 49,
+        "startChar": 0,
+        "endLine": 59,
+        "endChar": 0
+      },
+      "revId": "592d8663fccde7ff1584fb8cd9143b54eb6a5d1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f06d258_aac411f3",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 194,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-16T16:36:02Z",
+      "side": 1,
+      "message": "Je propose une version fonctionnelle simplifiée ici : https://review.gerrithub.io/c/publicodes/publicodes/+/1266681",
+      "range": {
+        "startLine": 155,
+        "startChar": 2,
+        "endLine": 194,
+        "endChar": 38
+      },
+      "revId": "592d8663fccde7ff1584fb8cd9143b54eb6a5d1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
