@@ -16,6 +16,24 @@
       "message": "This does not support composing underscore and scientific, as with `1_234E3`",
       "revId": "6d7b13aefd1f52865a2b2772cc618af4a6febd33",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a707b4cf_f76c98a6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-16T07:57:09Z",
+      "side": 1,
+      "message": "unresolved",
+      "parentUuid": "dd7ed0d5_e6136159",
+      "revId": "6d7b13aefd1f52865a2b2772cc618af4a6febd33",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
