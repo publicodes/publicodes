@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f95fc115_e50e5f22",
+        "filename": "packages/compiler/lib/parser/expr/lexer_test.ml",
+        "patchSetId": 5
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T13:42:30Z",
+      "side": 1,
+      "message": "Pour l\u0027instant on gère très mal ce sujet. J\u0027ouvre un ticket: https://github.com/publicodes/publicodes/issues/968",
+      "parentUuid": "c1a75d4e_7bcc36ab",
+      "range": {
+        "startLine": 95,
+        "startChar": 0,
+        "endLine": 95,
+        "endChar": 70
+      },
+      "revId": "d51a0f8b18ed8ec5230234f1477d07bfea6fcba6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1a00949d_ba36ed0e",
         "filename": "website/src/routes/docs/manuel/types/+page.svelte.md",
         "patchSetId": 5
@@ -54,6 +78,30 @@
       "writtenOn": "2026-12-17T11:08:18Z",
       "side": 1,
       "message": "`caractères`.",
+      "range": {
+        "startLine": 86,
+        "startChar": 47,
+        "endLine": 86,
+        "endChar": 57
+      },
+      "revId": "d51a0f8b18ed8ec5230234f1477d07bfea6fcba6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2cbe5d45_da50d775",
+        "filename": "website/src/routes/docs/manuel/types/+page.svelte.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T13:42:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1a00949d_ba36ed0e",
       "range": {
         "startLine": 86,
         "startChar": 47,
