@@ -1,6 +1,7 @@
 import type * as Ast from '../../ast'
 import { contextInside, valueOfChain } from '../chained'
 import { foldLabel, MADE_NOT_APPLICABLE_BY, REPLACED_BY } from '../copy'
+import { inputContext } from '../input-precision'
 import { displayName } from '../names'
 import { finishEquation, finishRow } from '../operand'
 import type {
@@ -229,7 +230,8 @@ export function projectRef(
 		) ?
 			target.type
 		:	expression.type
-	const value = lookupValue(ctx, expression.id, type, unit)
+	const input = inputContext(ctx, ctx.ast[ctx.path[0]], rule)
+	const value = lookupValue(input, expression.id, type, unit)
 	return {
 		// Un site avec remplacements porte son propre id comme clé pour ne pas entrer en collision
 		// avec la ligne de la règle d'origine ouverte dans sa fiche.

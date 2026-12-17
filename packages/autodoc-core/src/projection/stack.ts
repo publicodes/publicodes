@@ -12,21 +12,22 @@ import {
 	contextFoldLabel,
 	PARAMETER_NOTES,
 } from './copy'
+import { bindingContext } from './input-precision'
 import { projectContext } from './context'
 import { displayName } from './names'
 import { pageOf } from './pages'
 import { isRecord } from '../record'
 import type {
 	ContextEntryView,
+	Ctx,
 	EquationView,
 	Evaluation,
 	FoldView,
 	LookupCtx,
 	OperandView,
-	ValueView,
 } from './types'
 import { ABSENT } from './value'
-import { lookupValue, unitOf } from './value'
+import { bindingValue, withBindings } from './chained'
 
 /** What the block that names the evaluation's context shows. */
 export interface ContextBlockView {
@@ -68,7 +69,7 @@ export function projectContextBlock(
 		contextStackId: stack,
 		pages: options.pages,
 	}
-	const bound = boundByStack(ast, ctx)
+	const bound = boundByStack(ast, ctx, ast[rule])
 	const boundAddresses = new Set(bound.map((entry) => entry.address))
 	const all = [
 		...bound,
@@ -122,6 +123,7 @@ export function projectContextBlock(
 const boundByStack = (
 	ast: Ast.PublicodeAST,
 	ctx: LookupCtx,
+	displayed?: Ast.RuleDefinition,
 ): ContextEntryView[] => {
 	const bound = new Map<string, ContextEntryView>()
 	let prefix = ''
@@ -132,12 +134,10 @@ const boundByStack = (
 			mechanism?.parameters ?? {},
 		)) {
 			const target = ast[address]?.value_mechanism ?? value.value_mechanism
-			const read: ValueView = lookupValue(
-				// les liaisons d'un `contexte` sont écrites chez son appelant, une pile au-dessus
-				{ ...ctx, contextStackId: prefix },
-				value.value_mechanism.id,
-				target.type,
-				unitOf(target),
+			const read = bindingValue(
+				value,
+				{ ...bindingContext(ctx, displayed, address), contextStackId: prefix },
+				target,
 			)
 			bound.set(address, {
 				name: displayName(ast, address),
@@ -151,6 +151,12 @@ const boundByStack = (
 		prefix = `${prefix}-${id}`
 	}
 	return [...bound.values()]
+}
+
+// A link may open a rule already inside a caller's context. Its input
+// details must use the same effective bindings as the panel.
+export function contextAtStack(ctx: Ctx): Ctx {
+	return withBindings(ctx, boundByStack(ctx.ast, ctx))
 }
 
 /** La ligne du bloc : le mot `contexte`, la fiche de ce qu'il lit, et le pli. */

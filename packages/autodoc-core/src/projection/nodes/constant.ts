@@ -1,5 +1,4 @@
 import type * as Ast from '../../ast'
-import { formatValue } from '../../format-value'
 import type { Ctx, RawOperand } from '../types'
 import { expressionText } from '../expression-text'
 import { formatSupplied, lookupValue, unitOf } from '../value'
@@ -25,7 +24,7 @@ export function projectConstant(
 	ctx: Ctx,
 ): RawOperand {
 	const parameters = expression.parameters
-	const term = expressionText(ctx.ast, expression)
+	const term = expressionText(ctx, expression)
 	const read = lookupValue(
 		ctx,
 		expression.id,
@@ -39,7 +38,12 @@ export function projectConstant(
 			{
 				state: 'value' as const,
 				value: literal,
-				text: formatSupplied(literal, expression.type, unitOf(expression)),
+				text: formatSupplied(
+					literal,
+					expression.type,
+					unitOf(expression),
+					ctx.preciseNumbers,
+				),
 			}
 		:	read
 	return {
@@ -49,10 +53,12 @@ export function projectConstant(
 		description: null,
 		term:
 			parameters?.kind === 'const_number' ?
-				formatValue(parameters.value, {
-					type: 'number',
-					unit: unitOf(expression),
-				})
+				formatSupplied(
+					parameters.value,
+					'number',
+					unitOf(expression),
+					ctx.preciseNumbers,
+				)
 			:	term,
 		named: null,
 		value,

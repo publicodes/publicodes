@@ -1,11 +1,8 @@
 import type * as Ast from '../../ast'
 import type { Ctx, MechanismView } from '../types'
-import { projectModifiers } from '../chained'
+import { hasVisibleChain, projectModifiers, unwrapValue } from '../chained'
 import { finishRow } from '../operand'
 import { lookupValue, unitOf } from '../value'
-
-const hasVisibleChain = (node: Ast.ChainedValue): boolean =>
-	node.chained_mechanisms.some((m) => m.kind !== 'type_def')
 
 /** `valeur` says what it holds: same mechanism, with its own modifiers. */
 export function projectValueMechanism(
@@ -22,14 +19,11 @@ export function projectValueMechanism(
 		unitOf(mechanism),
 	)
 	// Un littéral sous `valeur` s'efface seul, mais reste affiché dès que la règle porte une chaîne.
-	const innerExpr = mechanism.parameters.value_mechanism
-	const operands =
-		(
-			inner.rows.length === 0 &&
-			hasVisibleChain(node) &&
-			innerExpr.kind === 'expr'
-		) ?
-			[
+	let operands = inner.rows
+	if (!operands.length && hasVisibleChain(node)) {
+		const innerExpr = unwrapValue(mechanism.parameters).value_mechanism
+		if (innerExpr.kind === 'expr')
+			operands = [
 				finishRow(
 					ctx.projectExpression(innerExpr.parameters, ctx),
 					ctx,
@@ -37,7 +31,7 @@ export function projectValueMechanism(
 					null,
 				),
 			]
-		:	inner.rows
+	}
 	return {
 		keyword: inner.keyword,
 		inlineTerm: inner.inlineTerm,
