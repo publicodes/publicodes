@@ -89,10 +89,12 @@ let%test_unit "Lex Number" =
   [%test_eq: Tokens.t] (NUMBER (100., Some "E3")) (Mark.remove (lexstr "1E2E3"))
 
 let%test_unit "Lex string" =
-  [%test_eq: Tokens.t] (STRING "abc") (Mark.remove (lexstr "\"abc\"")) ;
-  [%test_eq: Tokens.t] (STRING "1239") (Mark.remove (lexstr "\"1239\"")) ;
-  [%test_eq: Tokens.t] (STRING "abc") (Mark.remove (lexstr "'abc'")) ;
-  [%test_eq: Tokens.t] (STRING "1239") (Mark.remove (lexstr "'1239'"))
+  [%test_eq: Tokens.t] (STRING {|abc|}) (Mark.remove (lexstr {|"abc"|})) ;
+  [%test_eq: Tokens.t] (STRING {|1239|}) (Mark.remove (lexstr {|"1239"|})) ;
+  [%test_eq: Tokens.t] (STRING {|abc|}) (Mark.remove (lexstr {|'abc'|})) ;
+  [%test_eq: Tokens.t] (STRING {|1239|}) (Mark.remove (lexstr {|'1239'|})) ;
+  [%test_eq: Tokens.t] (STRING {|12'39|}) (Mark.remove (lexstr {|'12''39'|})) ;
+  [%test_eq: Tokens.t] (STRING {|12"39|}) (Mark.remove (lexstr {|"12\"39"|}))
 
 let%test_unit "Lex Rule Name" =
   [%test_eq: Tokens.t] (RULE_NAME "rule_name")
@@ -152,3 +154,31 @@ let%test_unit "Lex Expressions division and remainder" =
     ; MOD
     ; NUMBER (2., None)
     ; EOF ]
+
+let%test_unit "Lex Expressions with texts" =
+  let tokens input = lex (Mark.mk_pos ~pos:Pos.dummy input) |> to_exn in
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|10 + "foo" + "bar"|}))
+    [NUMBER (10., None); ADD; STRING {|foo|}; ADD; STRING {|bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|10 + 'foo' + 'bar'|}))
+    [NUMBER (10., None); ADD; STRING {|foo|}; ADD; STRING {|bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|10 + "foo\" + \"bar"|}))
+    [NUMBER (10., None); ADD; STRING {|foo" + "bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|10 + 'foo'' + ''bar'|}))
+    [NUMBER (10., None); ADD; STRING {|foo' + 'bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|foo ' bar|}))
+    [RULE_NAME {|foo ' bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|foo " bar|}))
+    [RULE_NAME {|foo " bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|"foo \" bar"|}))
+    [STRING {|foo " bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|'foo '' bar'|}))
+    [STRING {|foo ' bar|}; EOF] ;
+  ()
