@@ -112,10 +112,10 @@ Ok :
                'e'],
 
 Nak not root :
-  $ publicodes compile nak_not_root -o - | ../../../scripts/get_functions.awk
+  $ publicodes compile ./err_not_root/ -o - | ../../../scripts/get_functions.awk
   
   E020 cette règle n'existe pas [syntax error]
-       ╒══  nak_not_root/rules.publicodes:1:4 ══
+       ╒══  ./err_not_root/rules.publicodes:1:4 ══
      1 │ a: b + 10
        │    ˘˘
    Hint: Ajoutez la règle `b` manquante
@@ -123,7 +123,7 @@ Nak not root :
          règle
   
   E017 mécanisme invalide [syntax error]
-       ╒══  nak_not_root/rules.publicodes:4:5 ══
+       ╒══  ./err_not_root/rules.publicodes:4:5 ══
      3 │   valeur:
      4 │     inversion numérique:
        │     ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
@@ -131,37 +131,37 @@ Nak not root :
          d'une rêgle.
 
 Nak not used :
-  $ publicodes compile nak_not_used -o - | ../../../scripts/get_functions.awk
+  $ publicodes compile ./err_not_used/ -o - | ../../../scripts/get_functions.awk
   
   E042
   la rêgle 'a' fournie pour résoudre l'inversion numérique ne dépends pas en retour de la rêgle 'b'
   [syntax error]
-       ╒══  nak_not_used/rules.publicodes:5:9 ══
+       ╒══  ./err_not_used/rules.publicodes:5:9 ══
      4 │     avec:
      5 │       - a
        │         ˘
   
 Nak not used :
-  $ publicodes compile nak_not_used2 -o - | ../../../scripts/get_functions.awk
+  $ publicodes compile ./err_not_used2/ -o - | ../../../scripts/get_functions.awk
   
   E042
   la rêgle 'a' fournie pour résoudre l'inversion numérique ne dépends pas en retour de la rêgle 'b'
   [syntax error]
-       ╒══  nak_not_used2/rules.publicodes:8:9 ══
+       ╒══  ./err_not_used2/rules.publicodes:8:9 ══
      7 │     avec:
      8 │       - a
        │         ˘
   
 
 Nak real cycle :
-  $ publicodes compile nak_real_cycle -o - | ../../../scripts/get_functions.awk
+  $ publicodes compile ./err_real_cycle/ -o - | ../../../scripts/get_functions.awk
   
   E027 cycle de dépendance détecté [cycle warning]
-       ╒══  nak_real_cycle/rules.publicodes:2:11 ══
+       ╒══  ./err_real_cycle/rules.publicodes:2:11 ══
      1 │ a:
      2 │   valeur: b + 10
        │           ˘˘ règle 'b' référencée ici
-       ╒══  nak_real_cycle/rules.publicodes:9:12 ══
+       ╒══  ./err_real_cycle/rules.publicodes:9:12 ══
      8 │     max: 100000
      9 │   plafond: a # real cycle
        │            ˘˘ règle 'a' référencée de nouveau
