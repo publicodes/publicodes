@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6efb0d76_e2ece63a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T10:54:58Z",
+      "side": 1,
+      "message": "Après relecture des tests crams, je ne voie pas de réel amélioration des messages d\u0027erreurs à part pour l\u0027erreur `tableau attendu`. \n\nJe vois que c\u0027est merge, je regarderai plus en détail si ça peut être amélioré dans la chaîne de révision https://gerrithub.io/c/publicodes/publicodes/+/1259008.",
+      "revId": "2448ce10c6e98be109ef94ad4097175dc4c42a96",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}

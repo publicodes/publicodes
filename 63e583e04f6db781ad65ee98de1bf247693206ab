@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4d2156df_50ae1ac8",
+        "filename": "packages/compiler/lib/parser/yaml_parser/parse.ml",
+        "patchSetId": 8
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T10:54:58Z",
+      "side": 1,
+      "message": "question: ici on test si le tableau est de la forme `[ \"a\", \"b\" ]` à l\u0027inverse de :\n```\n- a\n- b\n```\n\nc\u0027est bien ça ?\n\nPourquoi faire cette distinction ? On peut très bien avoir un tableau `[]` sur plusieurs lignes, d\u0027ailleurs je pense que l\u0027on devrait refuser cette syntaxe ou a minima ajouter un warning.",
+      "range": {
+        "startLine": 167,
+        "startChar": 18,
+        "endLine": 167,
+        "endChar": 23
+      },
+      "revId": "63e583e04f6db781ad65ee98de1bf247693206ab",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2482a549_a8c3a20c",
+        "filename": "packages/compiler/tests/crams/compile/imports.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T10:54:58Z",
+      "side": 1,
+      "message": "remarque: ici pour le coup, ça reste pertinent de pointer `importer` vu que c\u0027est un champ manquant et que `paquet` est valide ici.",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 30
+      },
+      "revId": "63e583e04f6db781ad65ee98de1bf247693206ab",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c090c39_d42b83a1",
+        "filename": "packages/compiler/tests/crams/compile/mechanisms/applicability.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T10:54:58Z",
+      "side": 1,
+      "message": "remarque: pareil ici pointer `oui` ne fait pas trop sens.",
+      "range": {
+        "startLine": 69,
+        "startChar": 43,
+        "endLine": 69,
+        "endChar": 48
+      },
+      "revId": "63e583e04f6db781ad65ee98de1bf247693206ab",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "899299ab_e0f7e8bf",
+        "filename": "packages/compiler/tests/crams/compile/mechanisms/rounding.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T10:54:58Z",
+      "side": 1,
+      "message": "remarque: problème ici aussi.",
+      "range": {
+        "startLine": 40,
+        "startChar": 0,
+        "endLine": 40,
+        "endChar": 47
+      },
+      "revId": "63e583e04f6db781ad65ee98de1bf247693206ab",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9bcf07eb_96d7000f",
+        "filename": "packages/compiler/tests/crams/compile/types/err_context.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T10:54:58Z",
+      "side": 1,
+      "message": "remarque: me semble pas non plus être le bon endroit (à corriger lors de l\u0027amélioration des messages d\u0027erreurs).",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 26
+      },
+      "revId": "63e583e04f6db781ad65ee98de1bf247693206ab",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}

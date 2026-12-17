@@ -159,6 +159,30 @@
       },
       "revId": "61b4be1889e8570cf7b958d097b562ccdc92a245",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "615db056_b4a63c16",
+        "filename": "packages/compiler/lib/parser/yaml_parser/ast.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T10:54:58Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "bf4333cc_112029b9",
+      "range": {
+        "startLine": 19,
+        "startChar": 14,
+        "endLine": 19,
+        "endChar": 38
+      },
+      "revId": "61b4be1889e8570cf7b958d097b562ccdc92a245",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
