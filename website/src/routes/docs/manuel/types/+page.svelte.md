@@ -3,10 +3,10 @@ sidebar_position: 2
 title: Types, opérations et énumérations
 ---
 
-Il existe cinq types de données en publicodes : [les nombres](#nombres), [les
-booléens](#booléens), [les textes](#textes), [les symboles](#symboles)
-et [les dates](#dates). Il est possible de manipuler des
-[énumérations](#%C3%A9num%C3%A9ration-de-types) pour chacun de ces types.
+Il existe quatre types de données en publicodes : [les nombres](#nombres),
+[les booléens](#booléens), [les textes](#textes) et [les dates](#dates). Il
+est possible de manipuler des [énumérations](#%C3%A9num%C3%A9ration-de-types)
+pour chacun de ces types.
 
 ## Nombres
 
@@ -126,7 +126,7 @@ Pour connaître la durée entre deux dates, il faut utiliser le mécanisme [`dur
 ## Énumération de types
 
 Une énumération est une restriction des valeurs possibles pour une rêgle. Chacun
-des cinq types primaires peut être énuméré, mais les [symboles](#symboles) ont
+des quatre types primaires peut être énuméré, mais les [textes](#textes) ont
 quelques particularités.
 
 Les énumérations de valeurs sont calculées avec
