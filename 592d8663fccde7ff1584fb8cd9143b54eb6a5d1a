@@ -36,6 +36,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ea28fe0e_a077fd5e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T10:03:06Z",
+      "side": 1,
+      "message": "Oui, et il il manque une batterie de test pour les cas dont on attends une erreur. Je vais ajouter tout ca en cram.\n\nPour le `_` dans l\u0027exposant, je ne vois pas pourquoi on l’empercherais à priori. Je modifie un peu la regex et le code pour autoriser cela. Pour autant ce n\u0027est pas vraiment un cas qui est atteignable, puisque ca nous fais complètement sortir des bords d\u0027un float64. Ca donne un nombre infinie ou zero, dés que tu as 4 chiffres en exposant. On a actuellement aucun moyen de prévenir cela. Il faut qu\u0027on y rechéflisses :3",
+      "parentUuid": "c217f5a1_daf523f9",
+      "revId": "592d8663fccde7ff1584fb8cd9143b54eb6a5d1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e7a0f3f3_baea1596",
@@ -59,6 +77,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d74a5db5_0b01bc48",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T10:03:06Z",
+      "side": 1,
+      "message": "Mhh alors non, ce cas la dois donner une erreur `1234_567`. Donc s\u0027il y a des underscore, tout le lexeme doit s\u0027y plier.",
+      "parentUuid": "e7a0f3f3_baea1596",
+      "range": {
+        "startLine": 49,
+        "startChar": 0,
+        "endLine": 59,
+        "endChar": 0
+      },
+      "revId": "592d8663fccde7ff1584fb8cd9143b54eb6a5d1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9f06d258_aac411f3",
@@ -72,6 +114,30 @@
       "writtenOn": "2026-12-16T16:36:02Z",
       "side": 1,
       "message": "Je propose une version fonctionnelle simplifiée ici : https://review.gerrithub.io/c/publicodes/publicodes/+/1266681",
+      "range": {
+        "startLine": 155,
+        "startChar": 2,
+        "endLine": 194,
+        "endChar": 38
+      },
+      "revId": "592d8663fccde7ff1584fb8cd9143b54eb6a5d1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f6f3456e_1442f589",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 3
+      },
+      "lineNbr": 194,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T10:03:06Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9f06d258_aac411f3",
       "range": {
         "startLine": 155,
         "startChar": 2,
