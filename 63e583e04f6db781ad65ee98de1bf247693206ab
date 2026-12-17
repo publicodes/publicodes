@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3a7c6edb_e2bd809a",
+        "filename": "packages/compiler/lib/parser/yaml_parser/parse.ml",
+        "patchSetId": 8
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T11:13:10Z",
+      "side": 1,
+      "message": "Ok, je comprends mieux merci. Ca vaudrait le coup de le documenter dans le code pour ne pas oublier (je me le note).",
+      "parentUuid": "0b593c22_de3040a1",
+      "range": {
+        "startLine": 167,
+        "startChar": 18,
+        "endLine": 167,
+        "endChar": 23
+      },
+      "revId": "63e583e04f6db781ad65ee98de1bf247693206ab",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2482a549_a8c3a20c",
         "filename": "packages/compiler/tests/crams/compile/imports.t/run.t",
         "patchSetId": 8
