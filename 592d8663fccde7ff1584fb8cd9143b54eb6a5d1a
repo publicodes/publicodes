@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0ff99fe3_d6dced91",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-17T09:01:24Z",
+      "side": 1,
+      "message": "C\u0027est voulu qu\u0027il ne soit pas possible d\u0027avoir des `_` dans l\u0027exposant ?",
+      "parentUuid": "c217f5a1_daf523f9",
+      "revId": "592d8663fccde7ff1584fb8cd9143b54eb6a5d1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e7a0f3f3_baea1596",
