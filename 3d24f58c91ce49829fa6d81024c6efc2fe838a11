@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bc6fc516_c7c48eff",
+        "filename": "packages/compiler/lib/parser/parse_mechanisms.ml",
+        "patchSetId": 2
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1039374
+      },
+      "writtenOn": "2026-12-17T07:14:15Z",
+      "side": 1,
+      "message": "Il me semblait que ce mecanisme ne pouvait apparaitre que sur `root` également, non ? Tu le vois fonctionner plus bas dans l’arbre ?",
+      "revId": "3d24f58c91ce49829fa6d81024c6efc2fe838a11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1794caca_5a6a7535",
+        "filename": "packages/compiler/runtimes/runtime.js",
+        "patchSetId": 2
+      },
+      "lineNbr": 1114,
+      "author": {
+        "id": 1039374
+      },
+      "writtenOn": "2026-12-17T07:14:15Z",
+      "side": 1,
+      "message": "Vraiment du pinaillage mais tu pourrais early return pour le `NotDefined` comme tu fais pour le `NotApplicable`",
+      "revId": "3d24f58c91ce49829fa6d81024c6efc2fe838a11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "febbe76a_2efac964",
+        "filename": "packages/compiler/tests/runtimes/JS/src/mecanismes/resolve_circular.test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 1039374
+      },
+      "writtenOn": "2026-12-17T07:14:15Z",
+      "side": 1,
+      "message": "Peut-être ajouter un test ou le cycle passe par une variable intermédiaire ? \n\n```yaml\na: \n  résoudre la référence circulaire: oui\n  valeur: b\nb: 3*a + 4\n```\n\nAinsi qu’un cas de test avec une valeur `NotDefined`\n\n```yaml\na: \n  résoudre la référence circulaire: oui\n  valeur: b\nb: 3*a + c\nc:\n```\n\nEt un test qui ne converge pas",
+      "revId": "3d24f58c91ce49829fa6d81024c6efc2fe838a11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
