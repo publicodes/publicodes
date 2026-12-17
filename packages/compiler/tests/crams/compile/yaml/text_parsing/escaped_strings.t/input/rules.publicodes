@@ -1,0 +1,5 @@
+a: 10 + "foo" + "bar"
+b: 10 + 'foo' + 'bar'
+
+c: 10 + "foo\" + \"bar"
+d: 10 + 'foo'' + ''bar'
