@@ -62,7 +62,11 @@ let number =
 let rule_name =
   [%sedlex.regexp? letter, Star any_char, Star (hspace, char, Star any_char)]
 
-let string = [%sedlex.regexp? '"', Star any, '"' | '\'', Star any, '\'']
+let string_single =
+  [%sedlex.regexp? '\'', Star (Sub (any, '\'') | Rep ('\'', 2)), '\'']
+
+let string_double =
+  [%sedlex.regexp? '"', Star (Sub (any, '"') | '\\', '"'), '"']
 
 let date =
   [%sedlex.regexp?
@@ -178,10 +182,18 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
       let number = Float.of_string number in
       let unit = if String.is_empty unit then None else Some unit in
       with_pos (NUMBER (number, unit))
-  | string ->
+  | string_single ->
       update_acc lexbuf ;
       let str =
         String.drop_suffix (String.drop_prefix (Utf8.lexeme lexbuf) 1) 1
+        |> String.substr_replace_all ~pattern:{|''|} ~with_:{|'|}
+      in
+      with_pos (STRING str)
+  | string_double ->
+      update_acc lexbuf ;
+      let str =
+        String.drop_suffix (String.drop_prefix (Utf8.lexeme lexbuf) 1) 1
+        |> String.substr_replace_all ~pattern:{|\"|} ~with_:{|"|}
       in
       with_pos (STRING str)
   | rule_name ->
