@@ -22,6 +22,30 @@
       },
       "revId": "9a33ccf575f58bc673485c04523f73cd5cc9f82d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f44044b3_d8677402",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T08:46:45Z",
+      "side": 1,
+      "message": "Ah yes exactement, je me disais bien que ca devais être faisable avec un fold.\n\nJe ne savais pas que `String.of_float` supportais la notation scientifique. Mhh malgré tout je pense que ce seras difficile de faire mieux sans autoriser par erreur de chainer les exposants `1e2e3`\n\nJe vais appliquer ca avec un tout petit changement sur le commit précédent.",
+      "parentUuid": "f61d9128_b499f33b",
+      "range": {
+        "startLine": 160,
+        "startChar": 22,
+        "endLine": 160,
+        "endChar": 23
+      },
+      "revId": "9a33ccf575f58bc673485c04523f73cd5cc9f82d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
