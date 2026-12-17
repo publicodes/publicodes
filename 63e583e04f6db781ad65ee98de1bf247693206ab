@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0b593c22_de3040a1",
+        "filename": "packages/compiler/lib/parser/yaml_parser/parse.ml",
+        "patchSetId": 8
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T11:08:13Z",
+      "side": 1,
+      "message": "C\u0027est parce en style Flow, le token de Sequence_end c\u0027est justement le ]. Donc c\u0027est cette position que l\u0027on souhaite utiliser ici. Avec le style Block, le token de fin tombe sur l\u0027indentation suivante, ce qui n\u0027est vraiment pas élégant. Ca donnerais ca:\n\n```\n       ╒══  ./input/rules.publicodes:30:11 ══\n    29 │         une possibilité:\n    30 │           - \u0027foo\u0027\n       │           ˘˘˘˘˘˘˘ est l\u0027énum [\u0027foo\u0027, \u0027bar\u0027, \u0027toot\u0027]\n    31 │           - \u0027bar\u0027\n       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l\u0027énum [\u0027foo\u0027, \u0027bar\u0027, \u0027toot\u0027]\n    32 │           - \u0027toot\u0027\n       │ ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘ est l\u0027énum [\u0027foo\u0027, \u0027bar\u0027, \u0027toot\u0027]\n    33 │           variations:\n       │ ˘˘˘˘˘˘˘˘˘˘\n```",
+      "parentUuid": "4d2156df_50ae1ac8",
+      "range": {
+        "startLine": 167,
+        "startChar": 18,
+        "endLine": 167,
+        "endChar": 23
+      },
+      "revId": "63e583e04f6db781ad65ee98de1bf247693206ab",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2482a549_a8c3a20c",
         "filename": "packages/compiler/tests/crams/compile/imports.t/run.t",
         "patchSetId": 8
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-17T10:54:58Z",
       "side": 1,
       "message": "remarque: ici pour le coup, ça reste pertinent de pointer `importer` vu que c\u0027est un champ manquant et que `paquet` est valide ici.",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 30
+      },
+      "revId": "63e583e04f6db781ad65ee98de1bf247693206ab",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a9b39f58_190a1e72",
+        "filename": "packages/compiler/tests/crams/compile/imports.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T11:08:13Z",
+      "side": 1,
+      "message": "Oui c\u0027est le genre de cas a trancher. Ici c\u0027est un peu confusant a premiere vue.  Ici il ne faut pas considérer que \"paquet\" est en erreur, c\u0027est l\u0027objet entier qui est en erreur. Imagions que \"importer\" prenne une liste, tu souhaiterais effectivement pointer l\u0027un des objets d\u0027un élement sur lequel il manque une clef.",
+      "parentUuid": "2482a549_a8c3a20c",
       "range": {
         "startLine": 205,
         "startChar": 0,
