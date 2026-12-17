@@ -48,6 +48,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b7422f75_2db5fd65",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/parameter_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T14:11:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a986f5cb_ca87293a",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 40
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2d9d78d7_a340b14d",
@@ -381,6 +405,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "655e8bce_ad0f3337",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T14:11:49Z",
+      "side": 1,
+      "message": "Effectivement, merci!",
+      "parentUuid": "1142432e_dac7a219",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 77
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ccd88bd2_dcce1d24",
@@ -680,6 +728,30 @@
       "side": 1,
       "message": "Ok je comprend mieux, mais dans ce cas là autant faire la vérification récursivement lorsque l\u0027on vérifie `d`, plutôt que de vérifier toutes les dépendances avant de rappeler `extract` récursivement sur ces même dépendances.\n\nOn peut également éviter de recalculer les même dépendances en récupérant celles déjà calculée dans la hash map.\n\n(cf. la suggestion de refacto)",
       "parentUuid": "38845426_e6a4a2f8",
+      "range": {
+        "startLine": 52,
+        "startChar": 10,
+        "endLine": 52,
+        "endChar": 30
+      },
+      "revId": "4267da09eb755e0d8f69c0a82f8dd7a103b5c6c7",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1c3e3060_48440dcc",
+        "filename": "packages/compiler/lib/analysis/parameter_graph/rule_graph.ml",
+        "patchSetId": 4
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-17T14:11:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "71d37a64_323518f0",
       "range": {
         "startLine": 52,
         "startChar": 10,
