@@ -29,6 +29,8 @@ val dummy : t
 
 val add : ?len:int -> ?line:int -> t -> t
 
+val sub : ?len:int -> ?line:int -> t -> t
+
 val merge : t -> t -> t
 (** [merge pos1 pos2] merges two positions into a single position.
     If the positions are from different files, an exception is raised. *)
