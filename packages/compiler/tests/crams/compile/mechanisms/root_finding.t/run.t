@@ -19,7 +19,7 @@ Ok :
   
   b:
     if is_not_defined ctx_value
-    then root_finding(@b, [@a], 0., 100000., 0.1)
+    then root_finding(@b, [@a], 0., 100000., 0.001)
     else ctx_value
 
 Ok :
@@ -134,26 +134,24 @@ Nak not used :
   $ publicodes compile ./err_not_used/ -o - | ../../../scripts/get_functions.awk
   
   E042
-  la rêgle 'a' fournie pour résoudre l'inversion numérique ne dépends pas en retour de la rêgle 'b'
+  la règle 'should be self referenced . a' fournie pour résoudre l'inversion numérique ne dépends pas en retour de la règle 'should be self referenced'
   [syntax error]
-       ╒══  ./err_not_used/rules.publicodes:5:9 ══
-     4 │     avec:
-     5 │       - a
+       ╒══  ./err_not_used/rules.publicodes:4:9 ══
+     3 │     avec:
+     4 │       - a
        │         ˘
   
-Nak not used :
-  $ publicodes compile ./err_not_used2/ -o - | ../../../scripts/get_functions.awk
   
   E042
-  la rêgle 'a' fournie pour résoudre l'inversion numérique ne dépends pas en retour de la rêgle 'b'
+  la règle 'should be real dep . a' fournie pour résoudre l'inversion numérique ne dépends pas en retour de la règle 'should be real dep'
   [syntax error]
-       ╒══  ./err_not_used2/rules.publicodes:8:9 ══
-     7 │     avec:
-     8 │       - a
+       ╒══  ./err_not_used/rules.publicodes:11:9 ══
+    10 │     avec:
+    11 │       - a
        │         ˘
   
 
-Nak real cycle :
+Nak real cycle:
   $ publicodes compile ./err_real_cycle/ -o - | ../../../scripts/get_functions.awk
   
   E027 cycle de dépendance détecté [cycle warning]
@@ -166,3 +164,42 @@ Nak real cycle :
      9 │   plafond: a # real cycle
        │            ˘˘ règle 'a' référencée de nouveau
   
+Should correctly report invalid fields:
+
+  $ publicodes compile ./err_invalid_fields/ -o -
+  
+  E017 mécanisme invalide [syntax error]
+       ╒══  ./err_invalid_fields/rules.publicodes:7:5 ══
+     6 │     max: 100000
+     7 │     tolerance: 0.001
+       │     ˘˘˘˘˘˘˘˘˘˘
+   Hint: La clé `tolerance` n'est pas valide
+  
+  E017 mécanisme invalide [syntax error]
+       ╒══  ./err_invalid_fields/rules.publicodes:12:3 ══
+    11 │ missing 'avec':
+    12 │   inversion numérique:
+       │   ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: clef `avec` attendue
+  
+  E015 mauvaise valeure [syntax error]
+       ╒══  ./err_invalid_fields/rules.publicodes:21:5 ══
+    20 │       - a
+    21 │     max: oui
+       │     ˘˘˘˘
+   Hint: valeure flotante invalide
+  
+  E015 mauvaise valeure [syntax error]
+       ╒══  ./err_invalid_fields/rules.publicodes:22:5 ══
+    21 │     max: oui
+    22 │     min: oui
+       │     ˘˘˘˘
+   Hint: valeure flotante invalide
+  
+  E015 mauvaise valeure [syntax error]
+       ╒══  ./err_invalid_fields/rules.publicodes:23:5 ══
+    22 │     min: oui
+    23 │     tolérance: "valeur"
+       │     ˘˘˘˘˘˘˘˘˘˘
+   Hint: valeure flotante invalide
+  [123]

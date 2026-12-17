@@ -6,4 +6,4 @@ b:
       - a
     min: 0
     max: 100000
- #   tolérance: 0.001
+    tolérance: 0.001

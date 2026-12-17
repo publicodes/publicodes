@@ -151,3 +151,9 @@ let get_float ~pos value =
       Output.fatal_error ~pos ~kind:`Syntax ~code
         ~hints:["valeure flotante invalide"]
         message
+
+let map_float ~pos ~default mapping key =
+  map_value mapping key ~pos ~default ~f:(fun (value, Mark.{pos}) ->
+      let* scalar = get_scalar ~pos value in
+      let value = get_value scalar in
+      get_float ~pos value )

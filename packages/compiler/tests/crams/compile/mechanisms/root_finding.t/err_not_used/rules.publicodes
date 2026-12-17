@@ -1,7 +1,16 @@
-a: 10
-b:
+should be self referenced:
   inversion numérique:
     avec:
       - a
-    min: 0
-    max: 100000
+  avec:
+    a: 10
+
+should be real dep:
+  inversion numérique:
+    avec:
+      - a
+  avec:
+    a:
+     valeur: should be real dep
+     contexte:
+       should be real dep: 10

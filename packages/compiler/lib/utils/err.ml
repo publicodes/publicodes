@@ -187,13 +187,13 @@ let invalid_root_finding with_ rule ctx =
     match ctx with
     | Some ctx ->
         Stdlib.Format.sprintf
-          "la rêgle '%s' fournie pour résoudre l'inversion numérique ne \
-           dépends pas en retour de la rêgle '%s', avec le contexte %s"
+          "la règle '%s' fournie pour résoudre l'inversion numérique ne \
+           dépends pas en retour de la règle '%s', avec le contexte %s"
           with_ rule ctx
     | None ->
         Stdlib.Format.sprintf
-          "la rêgle '%s' fournie pour résoudre l'inversion numérique ne \
-           dépends pas en retour de la rêgle '%s'"
+          "la règle '%s' fournie pour résoudre l'inversion numérique ne \
+           dépends pas en retour de la règle '%s'"
           with_ rule
   in
   (Code.Invalid_root_finding, msg)
