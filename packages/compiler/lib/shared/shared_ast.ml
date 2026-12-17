@@ -243,9 +243,10 @@ let get_value rule_def =
 
 let merge (p1 : ('ref, 'mark) t) (p2 : ('ref, 'mark) t) = List.append p1 p2
 
-let find_exn rule_name =
-  List.find_exn ~f:(fun {name; _} ->
-      Rule_name.equal (Mark.remove name) rule_name )
+let find rule_name =
+  List.find ~f:(fun {name; _} -> Rule_name.equal (Mark.remove name) rule_name)
+
+let find_exn rule_name ast = find rule_name ast |> Option.value_exn
 
 let get_pos_exn (ast : ('ref, 'mark) t) (rule_name : Rule_name.t) : Pos.t =
   let rule_def = find_exn rule_name ast in
@@ -258,7 +259,7 @@ let has_applicable_on_namespace_tag rule_def =
 
 let parents_applicable_on_namespace ast rule_name =
   Rule_name.parents rule_name
-  |> List.map ~f:(fun rule -> find_exn rule ast)
+  |> List.filter_map ~f:(fun rule -> find rule ast)
   |> List.filter ~f:has_applicable_on_namespace_tag
 
 let get_applicable_on_namespace_exn rule_def =

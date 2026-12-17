@@ -30,3 +30,13 @@ valid rule name :
     if is_not_defined ctx_value
     then get_context(scénario T+3°C)
     else ctx_value
+
+missing parent :
+  $ publicodes compile 'parent manquant' -t debug_eval_tree -o -
+  
+  E019 règle parente manquante [syntax error]
+       ╒══  parent manquant/rules.publicodes:1:1 ══
+     1 │ a . b:
+       │ ˘˘˘˘˘
+   Hint: Ajoutez la règle parente `a` manquante
+  [123]
