@@ -5,21 +5,21 @@ Parse texts correctly (use type checking errors to display parsed texts):
   E023 types non cohérents entre eux [type error]
        ╒══  input/rules.publicodes:1:9 ══
      1 │ a: 10 + "foo" + "bar"
-       │         ˘˘˘˘˘˘ est le texte "foo"
+       │         ˘˘˘˘˘ est le texte "foo"
        ╒══  input/rules.publicodes:1:9 ══
      1 │ a: 10 + "foo" + "bar"
-       │         ˘˘˘˘˘˘ est n'importe quel nombre
+       │         ˘˘˘˘˘ est n'importe quel nombre
   
   
   E023 types non cohérents entre eux [type error]
        ╒══  input/rules.publicodes:2:9 ══
      1 │ a: 10 + "foo" + "bar"
      2 │ b: 10 + 'foo' + 'bar'
-       │         ˘˘˘˘˘˘ est le texte "foo"
+       │         ˘˘˘˘˘ est le texte "foo"
        ╒══  input/rules.publicodes:2:9 ══
      1 │ a: 10 + "foo" + "bar"
      2 │ b: 10 + 'foo' + 'bar'
-       │         ˘˘˘˘˘˘ est n'importe quel nombre
+       │         ˘˘˘˘˘ est n'importe quel nombre
   
   
   E023 types non cohérents entre eux [type error]

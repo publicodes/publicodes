@@ -39,6 +39,13 @@ let add ?(len = 0) ?(line = 0) pos =
       ; line= pos.end_pos.line + line
       ; column= pos.end_pos.column + len } }
 
+let sub ?(len = 0) ?(line = 0) pos =
+  { pos with
+    end_pos=
+      { index= pos.end_pos.index - len
+      ; line= pos.end_pos.line - line
+      ; column= pos.end_pos.column - len } }
+
 let to_loc (pos : t) : Stdune.Loc.t =
   Stdune.Loc.create
     ~start:(Point.to_position pos.start_pos ~file:pos.file)
