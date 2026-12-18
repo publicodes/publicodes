@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c60a025c_c8fd18f0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T07:58:47Z",
+      "side": 1,
+      "message": "Incorrect approach. We should instead fix the cycle similarly to the resolve circular dependency I\u0027d say",
+      "revId": "01d12711f8eb54bbd14aed498177778ad9506e12",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
