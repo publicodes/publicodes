@@ -157,6 +157,21 @@ export const context = (bindings: Record<string, Node>): Node =>
 		),
 	])
 
+export const wrappedValue = (value: Node, ...chain: Node[]): Node =>
+	chained(
+		withKind('value', [slot(['parameters'], 'inner', asChained(value))]),
+		...chain,
+	)
+
+export const numberType = (): Node =>
+	node({ kind: 'type_def', parameters: { type: 'number' } })
+
+export const adjustment = (
+	kind: 'floor' | 'ceiling' | 'abatement',
+	parameters: Node,
+): Node =>
+	withKind(kind, [slot(['parameters'], 'value', asChained(parameters))])
+
 export const defaultTo = (parameters: Node): Node =>
 	withKind('default', [slot(['parameters'], 'value', asChained(parameters))])
 

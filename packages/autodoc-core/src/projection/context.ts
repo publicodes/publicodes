@@ -1,9 +1,16 @@
 import type * as Ast from '../ast'
 import type { ContextEntryView, LookupCtx, ValueView } from './types'
 import { valueOfChain } from './chained'
+import { inputContext } from './input-precision'
 import { displayName } from './names'
 import { pageOf } from './pages'
-import { ABSENT, formatSupplied, NOT_DEFINED, unitOf } from './value'
+import {
+	ABSENT,
+	formatSupplied,
+	NOT_DEFINED,
+	preciseValue,
+	unitOf,
+} from './value'
 
 const isDefault = (
 	mechanism: Ast.ChainedMechanism,
@@ -57,13 +64,14 @@ export function projectContext(
 			if (isMissing) return NOT_DEFINED
 			// ce que le calcul a lu : la valeur évaluée du paramètre — un `par défaut`, une
 			// formule — et, à défaut, celle que le contexte fournit
-			const evaluated = valueOfChain(target, ctx, ctx)
+			const input = inputContext(ctx, rule, address)
+			const evaluated = valueOfChain(target, input, input)
 			if (evaluated !== null && evaluated.state === 'value') return evaluated
 			if (supplied !== undefined)
 				return {
 					state: 'value',
 					value: supplied,
-					text: formatSupplied(supplied, type, unit),
+					text: formatSupplied(supplied, type, unit, preciseValue(input, unit)),
 				}
 			return evaluated ?? ABSENT
 		})()

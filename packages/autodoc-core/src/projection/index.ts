@@ -7,6 +7,8 @@ import {
 	PARAMETER_NOTE,
 	PARAMETER_NOTES,
 } from './copy'
+import { contextAtStack } from './stack'
+import { inputContext } from './input-precision'
 import { displayName } from './names'
 import { projectExpression, projectNode } from './nodes'
 import { parameterState } from './operand'
@@ -19,7 +21,7 @@ import type {
 	RuleView,
 	ValueView,
 } from './types'
-import { ABSENT, formatSupplied, unitOf } from './value'
+import { ABSENT, preciseValue, valueView, unitOf } from './value'
 
 export interface ProjectionOptions {
 	evaluation?: Evaluation
@@ -162,7 +164,7 @@ export function projectExplanation(
 }
 
 const contextOf = (ast: Ast.PublicodeAST, options: ProjectionOptions): Ctx => {
-	return {
+	const ctx: Ctx = {
 		ast,
 		trace: options.evaluation?.trace,
 		contextStackId: options.contextStackId ?? '',
@@ -180,6 +182,7 @@ const contextOf = (ast: Ast.PublicodeAST, options: ProjectionOptions): Ctx => {
 				null
 			:	projectRuleAt(ast, address, inner, options).equation,
 	}
+	return ctx.contextStackId && ctx.trace ? contextAtStack(ctx) : ctx
 }
 
 function projectRuleAt(
@@ -189,7 +192,19 @@ function projectRuleAt(
 	options: ProjectionOptions,
 ): RuleView {
 	const rule = ast[ruleName]
-	const own: Ctx = { ...ctx, path: [...ctx.path, ruleName] }
+	const inputCtx =
+		ctx.path.length === 0 ? ctx : inputContext(ctx, ast[ctx.path[0]], ruleName)
+	// A linked parameter may have a trace entry or fall back to its binding.
+	// Use the same precision for both paths and for its input row.
+	const precise =
+		preciseValue(inputCtx, unitOf(rule)) ||
+		(unitOf(rule) === '%' &&
+			rule.chained_mechanisms.some((m) => m.kind === 'context'))
+	const own: Ctx = {
+		...inputCtx,
+		preciseNumbers: precise,
+		path: [...ctx.path, ruleName],
+	}
 	const projected = projectNode(
 		{
 			value_mechanism: rule.value_mechanism,
@@ -202,22 +217,21 @@ function projectRuleAt(
 	const supplied = ctx.context?.[ruleName]
 	const result =
 		projected?.result.state === 'absent' && supplied !== undefined ?
-			{
-				state: 'value' as const,
-				value: supplied,
-				text: formatSupplied(supplied, rule.value_mechanism.type, unitOf(rule)),
-			}
+			valueView(supplied, rule.value_mechanism.type, unitOf(rule), precise)
 		:	(projected?.result ?? ABSENT_RESULT)
 	const state = parameterState(ruleName, ctx)
 	const name = displayName(ast, ruleName)
 	// ce qui est entré dans un paramètre, avant ce que sa chaîne en fait : la ligne existe pour
 	// tout paramètre, et dit ce que le lecteur a saisi — ou qu'il n'a rien saisi. Sans contexte,
 	// la page documente le modèle : rien n'a été demandé, la ligne nomme le paramètre sans état
-	const entered = ctx.context === undefined ? null : state
+	const entered =
+		ctx.context === undefined || ctx.untracedBindings?.has(ruleName) ?
+			null
+		:	state
 	const input: OperandView[] =
 		state === null ?
 			[]
-		:	[inputRow(name, supplied, entered, rule, projected?.depth ?? 0)]
+		:	[inputRow(name, supplied, entered, rule, projected?.depth ?? 0, precise)]
 	const equation: EquationView | null =
 		projected === null ? null : (
 			withInput(
@@ -329,6 +343,7 @@ const inputRow = (
 	state: ParameterState | null,
 	rule: Ast.RuleDefinition,
 	depth: number,
+	precise: boolean | undefined,
 ): OperandView => ({
 	id: `${name}#input`,
 	gutter: PARAMETER_INPUT,
@@ -343,11 +358,7 @@ const inputRow = (
 		: value === undefined ?
 			// rien n'est entré : la ligne le dit à la place du chiffre
 			{ state: 'not_defined', value: NotDefined, text: NOT_PROVIDED }
-		:	{
-				state: 'value',
-				value,
-				text: formatSupplied(value, rule.value_mechanism.type, unitOf(rule)),
-			},
+		:	valueView(value, rule.value_mechanism.type, unitOf(rule), precise),
 	address: null,
 	page: null,
 	description: null,

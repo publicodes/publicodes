@@ -1,11 +1,12 @@
 import type * as Ast from '../ast'
 import { needsParens } from '../binary-expression'
-import { formatValue } from '../format-value'
+import type { LookupCtx } from './types'
+import { formatSupplied } from './value'
 import { displayName } from './names'
 
 const OPERATOR_TEXT: Record<Ast.BinaryOperationExpression['kind'], string> = {
 	add: '+',
-	sub: '−',
+	sub: '\u2212',
 	mul: '×',
 	div: '÷',
 	pow: '^',
@@ -22,6 +23,7 @@ const OPERATOR_TEXT: Record<Ast.BinaryOperationExpression['kind'], string> = {
 }
 
 const constantText = (
+	ctx: LookupCtx,
 	parameters: NonNullable<Ast.ConstantExpression['parameters']>,
 ): string => {
 	switch (parameters.kind) {
@@ -32,10 +34,12 @@ const constantText = (
 		case 'const_date':
 			return parameters.value
 		case 'const_number':
-			return formatValue(parameters.value, {
-				type: 'number',
-				unit: parameters.unit,
-			})
+			return formatSupplied(
+				parameters.value,
+				'number',
+				parameters.unit,
+				ctx.preciseNumbers,
+			)
 		default:
 			return parameters satisfies never
 	}
@@ -47,20 +51,22 @@ const constantText = (
  * expression has to be shown rather than computed — a condition, a consequence.
  */
 export function expressionText(
-	ast: Ast.PublicodeAST,
+	ctx: LookupCtx,
 	expression: Ast.Expression,
 ): string {
 	switch (expression.kind) {
 		case 'constant':
-			return expression.parameters ? constantText(expression.parameters) : ''
+			return expression.parameters ?
+					constantText(ctx, expression.parameters)
+				:	''
 		case 'ref':
-			return displayName(ast, expression.parameters.rule)
+			return displayName(ctx.ast, expression.parameters.rule)
 		case 'neg':
-			return `−${expressionText(ast, expression.parameters)}`
+			return `\u2212${expressionText(ctx, expression.parameters)}`
 		default: {
 			const { left, right } = expression.parameters
-			const leftText = expressionText(ast, left)
-			const rightText = expressionText(ast, right)
+			const leftText = expressionText(ctx, left)
+			const rightText = expressionText(ctx, right)
 			const leftOut =
 				needsParens(expression.kind, left.kind, 'left') ?
 					`(${leftText})`

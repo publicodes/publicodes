@@ -35,11 +35,25 @@ const formatTypeOf = (type: string, unit?: string): FormatType => {
 	return { type: 'text' }
 }
 
+const precise = new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 17 })
+
 export const formatSupplied = (
 	value: TraceValue,
 	type: string,
 	unit?: string,
-): string => formatValue(value, formatTypeOf(type, unit))
+	preciseNumbers = false,
+): string => {
+	if (preciseNumbers && typeof value === 'number') {
+		const text = precise.format(value)
+		return unit && unit !== 'aucune' ? `${text} ${unit}` : text
+	}
+	return formatValue(value, formatTypeOf(type, unit))
+}
+
+// A supplied value and its traced occurrences share the same precision,
+// even when the local rate comes from another parameter.
+export const preciseValue = (ctx: LookupCtx, unit?: string) =>
+	ctx.preciseNumbers || (unit === '%' && ctx.contextStackId !== '')
 
 /**
  * The value the evaluation left at a node, read from the trace at the node's
@@ -55,12 +69,22 @@ export function lookupValue(
 	if (!byStack) return ABSENT
 	const value = byStack[ctx.contextStackId]
 	if (value === undefined) return ABSENT
+	return valueView(value, type, unit, preciseValue(ctx, unit))
+}
+
+// Local bindings can supply either sentinel as well as a regular input.
+export function valueView(
+	value: TraceValue,
+	type: string,
+	unit?: string,
+	preciseNumbers = false,
+): ValueView {
 	if (value === NotDefined) return NOT_DEFINED
 	if (value === NotApplicable)
 		return { state: 'not_applicable', value, text: 'non applicable' }
 	return {
 		state: 'value',
 		value,
-		text: formatValue(value, formatTypeOf(type, unit)),
+		text: formatSupplied(value, type, unit, preciseNumbers),
 	}
 }
