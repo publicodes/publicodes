@@ -26,7 +26,7 @@ let get_missing_type_warnings_opt ({rule_name; typ; _} : Model_output.t) ~ast :
   | Some _ ->
       None
 
-let extract_outputs (parameters : Parameters.t) (ast : Shared_ast.typed)
+let extract_outputs (parameters : Rule_parameters.t) (ast : Shared_ast.typed)
     ~(warn_types : bool) : Model_output.t list Output.t =
   let wrap_meta ~is_output (rule_name, parameters) =
     let Shared_ast.{meta; value; _} = Shared_ast.find_exn rule_name ast in
@@ -42,7 +42,7 @@ let extract_outputs (parameters : Parameters.t) (ast : Shared_ast.typed)
           && Module_id.is_root rule_def.module_id
         then
           let dependencies =
-            Parameters.get_exn parameters rule_name
+            Rule_parameters.get_exn parameters rule_name
             |> List.dedup_and_sort ~compare:Rule_name.compare
           in
           Some (rule_name, dependencies)
@@ -53,7 +53,7 @@ let extract_outputs (parameters : Parameters.t) (ast : Shared_ast.typed)
     List.concat_map ~f:snd output_parameters
     |> List.stable_dedup ~compare:Rule_name.compare
     |> List.map ~f:(fun rule_name ->
-        (rule_name, Parameters.get_exn parameters rule_name) )
+        (rule_name, Rule_parameters.get_exn parameters rule_name) )
     |> List.map ~f:(wrap_meta ~is_output:false)
   in
   let rules =
