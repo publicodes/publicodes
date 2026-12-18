@@ -37,7 +37,7 @@ Simple addition unit with unit :
        ╒══  simple-addition/rules.publicodes:6:7 ══
      5 │     - 4 €
      6 │     - -(4 kg/m)
-       │       ˘˘˘˘˘˘˘˘ unité: kg/m
+       │       ˘˘˘˘˘˘˘˘˘ unité: kg/m
   
   [123]
 
@@ -46,9 +46,9 @@ Simple multiplication with unit :
   $ publicodes compile simple-multiplication
   
   E025 unités non compatibles [type error]
-       ╒══  simple-multiplication/rules.publicodes:1:25 ══
+       ╒══  simple-multiplication/rules.publicodes:1:24 ══
      1 │ simple expression ko:  (5kg * 5€/kg) = 12$
-       │                         ˘˘˘˘˘˘˘˘˘˘˘ unité: €
+       │                        ˘˘˘˘˘˘˘˘˘˘˘˘˘ unité: €
        ╒══  simple-multiplication/rules.publicodes:1:40 ══
      1 │ simple expression ko:  (5kg * 5€/kg) = 12$
        │                                        ˘˘˘ unité: $

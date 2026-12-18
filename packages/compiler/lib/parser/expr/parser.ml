@@ -136,10 +136,12 @@ and parse_primary tokens ctx :
         mk_expr ~pos Shared_ast.(Unary_op (Mark.mk_pos ~pos Neg, expr))
       in
       (ast, rest)
-  | (LPAREN, _) :: rest -> (
+  | (LPAREN, Mark.{pos= start_pos}) :: rest -> (
       let expr, rest = parse_expression rest ctx in
       match rest with
-      | (RPAREN, _) :: rest ->
+      | (RPAREN, Mark.{pos= end_pos}) :: rest ->
+          let pos = Mark.{pos= Pos.merge start_pos end_pos} in
+          let expr = Mark.set pos expr in
           (expr, rest)
       | _ ->
           let code, message = Err.missing_closing_paren in
