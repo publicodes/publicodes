@@ -95,7 +95,7 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
       Pos.
         { file
         ; start_pos= Pos.Point.of_position start_pos
-        ; end_pos= Pos.Point.of_position end_pos }
+        ; end_pos= Pos.Point.of_ending_position end_pos }
     in
     Mark.mk_pos ~pos token
   in

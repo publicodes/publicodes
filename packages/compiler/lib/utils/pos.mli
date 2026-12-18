@@ -12,6 +12,8 @@ module Point : sig
 
   val of_position : Lexing.position -> t
 
+  val of_ending_position : Lexing.position -> t
+
   val to_position : t -> file:File.t -> Lexing.position
 
   val dummy : t
