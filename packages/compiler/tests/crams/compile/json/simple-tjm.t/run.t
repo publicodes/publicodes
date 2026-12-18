@@ -47,11 +47,11 @@ Correctly handle types:
                 "kind": "ref",
                 "type": "boolean",
                 "parameters": { "rule": "auto-entrepreneur" },
-                "id": "4b9bdf5bb6ea3b7b9af4cf02797ba5ac",
+                "id": "8302f2e86a2104e397d6e4823ba3b94b",
                 "position": {
                   "file": "./rules.publicodes",
                   "start": { "index": 30, "line": 2, "column": 22 },
-                  "end": { "index": 47, "line": 2, "column": 39 }
+                  "end": { "index": 46, "line": 2, "column": 38 }
                 }
               }
             },
@@ -104,11 +104,11 @@ Correctly handle types:
                           "value": 10.0,
                           "unit": "%"
                         },
-                        "id": "4df65b0afc3bbe0d6e80570c5f49db1a",
+                        "id": "e4986aa80af3755647153c207abbe685",
                         "position": {
                           "file": "./rules.publicodes",
                           "start": { "index": 74, "line": 4, "column": 13 },
-                          "end": { "index": 77, "line": 4, "column": 16 }
+                          "end": { "index": 76, "line": 4, "column": 15 }
                         }
                       },
                       "right": {
@@ -116,19 +116,19 @@ Correctly handle types:
                         "type": "number",
                         "unit": "€",
                         "parameters": { "rule": "chiffre d'affaires" },
-                        "id": "84f52880f6772d49fb3a8e8e7e247a07",
+                        "id": "78e3ba712bf9f6aaa11280dd22e7d2c1",
                         "position": {
                           "file": "./rules.publicodes",
                           "start": { "index": 80, "line": 4, "column": 19 },
-                          "end": { "index": 98, "line": 4, "column": 37 }
+                          "end": { "index": 97, "line": 4, "column": 36 }
                         }
                       }
                     },
-                    "id": "ae69b98213f58d40bf6d5fe73989976f",
+                    "id": "318dbd2a53f9655b86867deada394506",
                     "position": {
                       "file": "./rules.publicodes",
                       "start": { "index": 74, "line": 4, "column": 13 },
-                      "end": { "index": 98, "line": 4, "column": 37 }
+                      "end": { "index": 97, "line": 4, "column": 36 }
                     }
                   }
                 },
@@ -166,11 +166,11 @@ Correctly handle types:
                         "value": 100.0,
                         "unit": "€"
                       },
-                      "id": "59d1f55bb391ebec202dd9796a529630",
+                      "id": "58085e5a21f2b75d4a980c107270175c",
                       "position": {
                         "file": "./rules.publicodes",
                         "start": { "index": 113, "line": 5, "column": 15 },
-                        "end": { "index": 117, "line": 5, "column": 19 }
+                        "end": { "index": 116, "line": 5, "column": 18 }
                       }
                     }
                   },
@@ -224,11 +224,11 @@ Correctly handle types:
                 "kind": "constant",
                 "type": "boolean",
                 "parameters": { "kind": "const_boolean", "value": false },
-                "id": "59fd21950c289c677035d01c2bf5301a",
+                "id": "b7e4ac299efe8a1b1438fcbfe8da7a1e",
                 "position": {
                   "file": "./rules.publicodes",
                   "start": { "index": 152, "line": 8, "column": 15 },
-                  "end": { "index": 155, "line": 8, "column": 18 }
+                  "end": { "index": 154, "line": 8, "column": 17 }
                 }
               }
             },
@@ -272,11 +272,11 @@ Correctly handle types:
               "type": "number",
               "unit": "€",
               "parameters": { "kind": "const_number", "value": 10.0 },
-              "id": "dc3cb5b648ba8291a99f727fe9fb3395",
+              "id": "e282f16536cd4d2e04d2d15b30e19871",
               "position": {
                 "file": "./rules.publicodes",
                 "start": { "index": 187, "line": 11, "column": 11 },
-                "end": { "index": 189, "line": 11, "column": 13 }
+                "end": { "index": 188, "line": 11, "column": 12 }
               }
             }
           },

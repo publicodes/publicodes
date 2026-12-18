@@ -168,10 +168,10 @@ Nak not percent :
        ╒══  ./nak_not_percent/rules.publicodes:5:13 ══
      4 │   barème:
      5 │     - taux: 20 €
-       │             ˘˘˘˘ unité: %
+       │             ˘˘˘˘ unité: €
        ╒══  ./nak_not_percent/rules.publicodes:5:13 ══
      4 │   barème:
      5 │     - taux: 20 €
-       │             ˘˘˘˘ unité: €
+       │             ˘˘˘˘ unité: %
   
   [123]

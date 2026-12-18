@@ -46,7 +46,7 @@ Invalid parenthesis expression :
        ╒══  missing/rules.publicodes:2:6 ══
      1 │ a: (
      2 │ b: 4 ()
-       │      ˘˘
+       │      ˘
   
   
   E002 mot clé inattendu : Tokens.RPAREN [syntax

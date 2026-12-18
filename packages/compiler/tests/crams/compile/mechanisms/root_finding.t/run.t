@@ -117,7 +117,7 @@ Nak not root :
   E020 cette règle n'existe pas [syntax error]
        ╒══  ./err_not_root/rules.publicodes:1:4 ══
      1 │ a: b + 10
-       │    ˘˘
+       │    ˘
    Hint: Ajoutez la règle `b` manquante
    Hint: Vérifiez les erreurs de typos dans le nom de la
          règle
@@ -158,11 +158,11 @@ Nak real cycle:
        ╒══  ./err_real_cycle/rules.publicodes:2:11 ══
      1 │ a:
      2 │   valeur: b + 10
-       │           ˘˘ règle 'b' référencée ici
+       │           ˘ règle 'b' référencée ici
        ╒══  ./err_real_cycle/rules.publicodes:9:12 ══
      8 │     max: 100000
      9 │   plafond: a # real cycle
-       │            ˘˘ règle 'a' référencée de nouveau
+       │            ˘ règle 'a' référencée de nouveau
   
 Should correctly report invalid fields:
 

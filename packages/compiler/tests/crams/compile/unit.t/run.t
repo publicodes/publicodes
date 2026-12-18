@@ -23,7 +23,7 @@ Simple addition unit with unit :
   E025 unités non compatibles [type error]
        ╒══  simple-addition/rules.publicodes:1:20 ══
      1 │ simple expression: 12€ + 5$
-       │                    ˘˘˘˘ unité: €
+       │                    ˘˘˘ unité: €
        ╒══  simple-addition/rules.publicodes:1:26 ══
      1 │ simple expression: 12€ + 5$
        │                          ˘˘ unité: $
@@ -37,7 +37,7 @@ Simple addition unit with unit :
        ╒══  simple-addition/rules.publicodes:6:7 ══
      5 │     - 4 €
      6 │     - -(4 kg/m)
-       │       ˘˘˘˘˘˘˘˘˘ unité: kg/m
+       │       ˘˘˘˘˘˘˘˘ unité: kg/m
   
   [123]
 
@@ -48,7 +48,7 @@ Simple multiplication with unit :
   E025 unités non compatibles [type error]
        ╒══  simple-multiplication/rules.publicodes:1:25 ══
      1 │ simple expression ko:  (5kg * 5€/kg) = 12$
-       │                         ˘˘˘˘˘˘˘˘˘˘˘˘ unité: €
+       │                         ˘˘˘˘˘˘˘˘˘˘˘ unité: €
        ╒══  simple-multiplication/rules.publicodes:1:40 ══
      1 │ simple expression ko:  (5kg * 5€/kg) = 12$
        │                                        ˘˘˘ unité: $
@@ -66,7 +66,7 @@ Unit inference :
        ╒══  unit_inference/rules.publicodes:2:8 ══
      1 │ a: 5€
      2 │ b: a + 4kg # KO
-       │        ˘˘˘˘ unité: kg
+       │        ˘˘˘ unité: kg
   
   
   E025 unités non compatibles [type error]
@@ -77,7 +77,7 @@ Unit inference :
        ╒══  unit_inference/rules.publicodes:7:11 ══
      6 │ z:
      7 │ test: x + 9 mois # KO car z est inféré à "mois" et x à "€"
-       │           ˘˘˘˘˘˘˘ unité: mois
+       │           ˘˘˘˘˘˘ unité: mois
   
   [123]
 
@@ -127,7 +127,7 @@ Unit with percent error:
        ╒══  percent-error/rules.publicodes:3:4 ══
      2 │ # should have error
      3 │ e: 5%/an + 4€/an
-       │    ˘˘˘˘˘˘ unité: %/an
+       │    ˘˘˘˘˘ unité: %/an
        ╒══  percent-error/rules.publicodes:3:12 ══
      2 │ # should have error
      3 │ e: 5%/an + 4€/an
@@ -148,7 +148,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:6:13 ══
      5 │ 
      6 │ test a: a > 4 € # KO
-       │             ˘˘˘˘ unité: €
+       │             ˘˘˘ unité: €
   
   
   E025 unités non compatibles [type error]
@@ -159,7 +159,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:13:13 ══
     12 │ 
     13 │ test b: b + 4 € # KO
-       │             ˘˘˘˘ unité: €
+       │             ˘˘˘ unité: €
   
   
   E025 unités non compatibles [type error]
@@ -198,7 +198,7 @@ Infer composed `unit` with contexte :
        ╒══  unit-inference-with-contexte/rules.publicodes:41:31 ══
     40 │   contexte:
     41 │     chiffre d'affaires . TJM: 600 € # KO : should be €/jour
-       │                               ˘˘˘˘˘˘ unité: €
+       │                               ˘˘˘˘˘ unité: €
   
   [123]
 
