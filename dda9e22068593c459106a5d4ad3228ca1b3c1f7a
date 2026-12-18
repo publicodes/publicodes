@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "169af180_fd07309c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T10:15:19Z",
+      "side": 1,
+      "message": "superseded with: https://review.gerrithub.io/c/publicodes/publicodes/+/1266967",
+      "revId": "dda9e22068593c459106a5d4ad3228ca1b3c1f7a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
