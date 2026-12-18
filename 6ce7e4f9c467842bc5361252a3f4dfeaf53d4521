@@ -41,6 +41,30 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a922037c_31049578",
+        "filename": "packages/compiler/tests/crams/compile/yaml/text_parsing/escaped_strings.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T09:57:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "936e7244_08bf1931",
+      "range": {
+        "startLine": 1,
+        "startChar": 23,
+        "endLine": 1,
+        "endChar": 71
+      },
+      "revId": "6ce7e4f9c467842bc5361252a3f4dfeaf53d4521",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b493419c_4302134b",
@@ -101,6 +125,30 @@
       "writtenOn": "2026-12-18T09:37:50Z",
       "side": 1,
       "message": "Ce test ne fonctionnera plus avec l\u0027amélioration des messages d\u0027erreurs du type checking. Il faudrait peut-être le faire directement dans les tests du lexing ?",
+      "range": {
+        "startLine": 53,
+        "startChar": 0,
+        "endLine": 53,
+        "endChar": 24
+      },
+      "revId": "6ce7e4f9c467842bc5361252a3f4dfeaf53d4521",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fc41a62c_0c958c4f",
+        "filename": "packages/compiler/tests/crams/compile/yaml/text_parsing/escaped_strings.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T09:57:24Z",
+      "side": 1,
+      "message": "Oui complètement. Je change ca!",
+      "parentUuid": "221da889_1c303a62",
       "range": {
         "startLine": 53,
         "startChar": 0,
