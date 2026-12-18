@@ -1,0 +1,22 @@
+a:
+  remplace: b
+  valeur: 10
+
+b:
+  remplace:
+    références à: c
+    exclusif: oui
+  valeur: 5
+
+b prime:
+  non applicable si:
+    est applicable: b
+  remplace:
+    références à: c
+    exclusif: oui
+  valeur: 15
+
+c: 20
+
+x: c
+# c <- b <- a, b et b prime exclusifs
