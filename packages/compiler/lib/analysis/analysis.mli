@@ -7,7 +7,7 @@ type t =
   { replacement_graph: Replacement_graph.t
   ; make_not_applicable_graph: Replacement_graph.t
   ; make_applicable_graph: Replacement_graph.t
-  ; parameters: Parameters.t }
+  ; rule_parameters: Rule_parameters.t }
 
 val mk_and_checks : Shared_ast.resolved -> t Utils.Output.t
 (** [mk_and_checks resolved_ast] constructs and performs checks on the
@@ -15,7 +15,7 @@ val mk_and_checks : Shared_ast.resolved -> t Utils.Output.t
     the provided [resolved_ast]. *)
 
 val extract_outputs :
-     Parameters.t
+     Rule_parameters.t
   -> Shared_ast.typed
   -> warn_types:bool
   -> Model_output.t list Utils.Output.t
