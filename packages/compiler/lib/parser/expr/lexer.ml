@@ -74,10 +74,6 @@ let date =
 
 exception Invalid_token of string
 
-let update_acc (lexbuf : lexbuf) : unit =
-  let _ = Utf8.lexeme lexbuf in
-  ()
-
 (* match !code_buffer with
   | None -> failwith "Lexer update outside of a lexing context"
   | Some buf -> Buffer.add_string buf (Utf8.lexeme lexbuf) *)
@@ -105,45 +101,44 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
   in
   match%sedlex lexbuf with
   | space_plus ->
-      update_acc lexbuf ; lex_one lexbuf
+      lex_one lexbuf
   | "+" ->
-      update_acc lexbuf ; with_pos ADD
+      with_pos ADD
   | "-" ->
-      update_acc lexbuf ; with_pos SUB
+      with_pos SUB
   | "*" ->
-      update_acc lexbuf ; with_pos MUL
+      with_pos MUL
   | "/" ->
-      update_acc lexbuf ; with_pos DIV
+      with_pos DIV
   | "//" ->
-      update_acc lexbuf ; with_pos FLOORDIV
+      with_pos FLOORDIV
   | "/%" ->
-      update_acc lexbuf ; with_pos MOD
+      with_pos MOD
   | "**" ->
-      update_acc lexbuf ; with_pos POW
+      with_pos POW
   | ">" ->
-      update_acc lexbuf ; with_pos GT
+      with_pos GT
   | "<" ->
-      update_acc lexbuf ; with_pos LT
+      with_pos LT
   | ">=" ->
-      update_acc lexbuf ; with_pos GTE
+      with_pos GTE
   | "<=" ->
-      update_acc lexbuf ; with_pos LTE
+      with_pos LTE
   | "=" ->
-      update_acc lexbuf ; with_pos EQ
+      with_pos EQ
   | "!=" ->
-      update_acc lexbuf ; with_pos NEQ
+      with_pos NEQ
   | "(" ->
-      update_acc lexbuf ; with_pos LPAREN
+      with_pos LPAREN
   | ")" ->
-      update_acc lexbuf ; with_pos RPAREN
+      with_pos RPAREN
   | " . " ->
-      update_acc lexbuf ; with_pos DOT
+      with_pos DOT
   | "oui" ->
-      update_acc lexbuf ; with_pos (BOOLEAN true)
+      with_pos (BOOLEAN true)
   | "non" ->
-      update_acc lexbuf ; with_pos (BOOLEAN false)
+      with_pos (BOOLEAN false)
   | date -> (
-      update_acc lexbuf ;
       lexbuf |> Utf8.lexeme |> String.split ~on:'/'
       |> function
       | [mm; yyyy] ->
@@ -156,7 +151,6 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
       | _ ->
           raise (Invalid_token "Invalid date Stdlib.Format") )
   | number ->
-      update_acc lexbuf ;
       let lexeme = Utf8.lexeme lexbuf in
       let is_not_unit_state = function `Unit -> false | _ -> true in
       let (number, unit), _ =
@@ -183,24 +177,21 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
       let unit = if String.is_empty unit then None else Some unit in
       with_pos (NUMBER (number, unit))
   | string_single ->
-      update_acc lexbuf ;
       let str =
         String.drop_suffix (String.drop_prefix (Utf8.lexeme lexbuf) 1) 1
         |> String.substr_replace_all ~pattern:{|''|} ~with_:{|'|}
       in
       with_pos (STRING str)
   | string_double ->
-      update_acc lexbuf ;
       let str =
         String.drop_suffix (String.drop_prefix (Utf8.lexeme lexbuf) 1) 1
         |> String.substr_replace_all ~pattern:{|\"|} ~with_:{|"|}
       in
       with_pos (STRING str)
   | rule_name ->
-      update_acc lexbuf ;
       with_pos (RULE_NAME (Utf8.lexeme lexbuf))
   | eof ->
-      update_acc lexbuf ; with_pos EOF
+      with_pos EOF
   | _ ->
       raise (Invalid_token (Utf8.lexeme lexbuf))
 
