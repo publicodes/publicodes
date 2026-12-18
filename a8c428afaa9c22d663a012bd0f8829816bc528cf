@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "cdb52b2c_25a24072",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-18T10:46:39Z",
+      "side": 1,
+      "message": "En regardant tes autres commentaires je me demande donc si le problème ne vient pas plutôt du lexing de certains expressions qui capturent un espace à la fin ?",
+      "parentUuid": "a5968a29_63833446",
+      "range": {
+        "startLine": 91,
+        "startChar": 19,
+        "endLine": 91,
+        "endChar": 26
+      },
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b84abd6e_043d6b0f",
         "filename": "packages/compiler/lib/utils/pos.mli",
         "patchSetId": 1
