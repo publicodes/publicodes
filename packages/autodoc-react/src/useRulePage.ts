@@ -1,6 +1,7 @@
 import type {
 	CompiledModule,
 	ContextBlockView,
+	EquationView,
 	Evaluation,
 	OperandView,
 	RuleView,
@@ -10,6 +11,7 @@ import {
 	namesOf,
 	projectContextBlock,
 	projectRule,
+	projectRuleReplacements,
 } from '@publicodes/autodoc-core'
 import type { PublicodeAST } from '@publicodes/autodoc-core/ast'
 import { useMemo } from 'react'
@@ -39,6 +41,8 @@ export interface RulePageState {
 	 * Null for a parameter, whose page is the input itself.
 	 */
 	contextBlock: ContextBlockView | null
+	/** The `remplace` and `rend non applicable` clauses declared on this rule, if any. */
+	replacements: EquationView | null
 	/** The results whose computation needs the rule: a parameter's own block. */
 	usage: OperandView[]
 	/** What the blocks under this page need, `RulePage` puts it in the context. */
@@ -111,6 +115,10 @@ export function useRulePage({
 				folds,
 				pages,
 			})
+	const replacements = projectRuleReplacements(ast, ruleName, {
+		result: rule.answer?.value,
+		pages,
+	})
 	const usage = useUsage({
 		module,
 		ast,
@@ -122,6 +130,7 @@ export function useRulePage({
 	return {
 		rule,
 		contextBlock,
+		replacements,
 		usage,
 		page: { stack, toggleRow, toggleFold },
 	}
