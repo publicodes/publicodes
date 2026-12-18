@@ -113,6 +113,20 @@ export const expr = (parameters: Node): Node =>
 
 export const notDefined = (): Node => withKind('not_defined')
 
+export const rootFinding = (
+	candidates: string[],
+	options: { tolerance?: number; min?: number; max?: number } = {},
+): Node =>
+	node({
+		kind: 'root_finding',
+		parameters: {
+			with: candidates,
+			tolerance: options.tolerance ?? 0.1,
+			min: options.min ?? -1000000,
+			max: options.max ?? 100000000,
+		},
+	})
+
 const list = (kind: string, operands: Node[]): Node =>
 	withKind(
 		kind,
