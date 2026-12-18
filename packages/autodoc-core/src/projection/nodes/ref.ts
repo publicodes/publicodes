@@ -95,7 +95,7 @@ const siteRow = (
 	modifier: boolean,
 	ctx: Ctx,
 ): OperandView => {
-	const name = displayName(ctx.ast, rule)
+	const name = displayName(ctx.ast, rule, ctx.path)
 	return {
 		...finishRow(
 			{
@@ -208,7 +208,7 @@ export function projectRef(
 ): RawOperand {
 	const inlined = expression.parameters
 	const rule = inlined.rule
-	const name = displayName(ctx.ast, rule)
+	const name = displayName(ctx.ast, rule, ctx.path)
 	const hasSite = hasSiteReplacements(inlined)
 	const candidates = hasSite ? collectCandidates(inlined) : []
 	// Le nœud référencé peut être typé `enum` (ex. `variations`) sans unité : quand un

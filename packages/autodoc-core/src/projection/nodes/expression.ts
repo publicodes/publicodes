@@ -33,7 +33,7 @@ export function projectExpr(
 		}
 	}
 	const only = ctx.projectExpression(mechanism.parameters, ctx)
-	const inlineTerm = expressionText(ctx.ast, mechanism.parameters)
+	const inlineTerm = expressionText(ctx.ast, mechanism.parameters, ctx.path)
 	const value = own.state === 'absent' ? only.value : own
 	const modifiers = projectModifiers(node, ctx, value)
 	// Un littéral seul n'a rien à décomposer ; entouré d'un mécanisme chaîné (`applicable si`,

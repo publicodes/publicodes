@@ -7,7 +7,13 @@
  */
 
 import type { RelatedRuleView } from './projection/types'
-import { capitalizeFirst, leafName } from './projection/names'
+import {
+	capitalizeFirst,
+	disambiguateNames,
+	formatDisambiguated,
+	leafName,
+	type DisambiguatedName,
+} from './projection/names'
 import type { Trace, TraceValue } from './trace'
 
 /** One rule of the declared API, as the compiled module exports it. */
@@ -55,12 +61,33 @@ export const namesOf = (source: NameSource): string[] =>
 const entryOf = (source: NameSource, rule: string): CompiledRule | undefined =>
 	isList(source) ? undefined : source[rule]
 
+const sourceNamesCache = new WeakMap<
+	NameSource,
+	Map<string, DisambiguatedName>
+>()
+
+const rawNameOf = (rule: string, source: NameSource): string =>
+	capitalizeFirst(entryOf(source, rule)?.title ?? leafName(rule))
+
+const namesForSource = (source: NameSource): Map<string, DisambiguatedName> => {
+	let cached = sourceNamesCache.get(source)
+	if (cached === undefined) {
+		cached = disambiguateNames(namesOf(source), (rule) =>
+			rawNameOf(rule, source),
+		)
+		sourceNamesCache.set(source, cached)
+	}
+	return cached
+}
+
 /**
  * The name a rule reads as in an index: the author's title, else the last segment of
- * its address. The same answer `displayName` gives from the AST.
+ * its address, disambiguated with the closest differing parent title (`Parent › Name`).
  */
-export const nameOf = (rule: string, source: NameSource): string =>
-	capitalizeFirst(entryOf(source, rule)?.title ?? leafName(rule))
+export const nameOf = (rule: string, source: NameSource): string => {
+	const entry = namesForSource(source).get(rule)
+	return entry ? formatDisambiguated(entry) : rawNameOf(rule, source)
+}
 
 /**
  * The results whose computation needs this rule. A result is never among them: the
