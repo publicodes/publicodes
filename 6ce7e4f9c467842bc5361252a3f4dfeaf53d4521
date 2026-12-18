@@ -66,6 +66,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "712c268c_cf5140f7",
+        "filename": "packages/compiler/tests/crams/compile/yaml/text_parsing/escaped_strings.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T09:44:19Z",
+      "side": 1,
+      "message": "Je ne suis pas encore sure de l\u0027origine de ce probleme. Regarde j\u0027ai un commit par dessus celui la qui regle (ou work-arround je sais pas): https://review.gerrithub.io/c/publicodes/publicodes/+/1266828/1",
+      "parentUuid": "b493419c_4302134b",
+      "range": {
+        "startLine": 21,
+        "startChar": 22,
+        "endLine": 21,
+        "endChar": 23
+      },
+      "revId": "6ce7e4f9c467842bc5361252a3f4dfeaf53d4521",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "221da889_1c303a62",
         "filename": "packages/compiler/tests/crams/compile/yaml/text_parsing/escaped_strings.t/run.t",
         "patchSetId": 8
