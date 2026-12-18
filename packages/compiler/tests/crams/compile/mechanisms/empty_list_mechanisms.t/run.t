@@ -1,6 +1,21 @@
 Empty list should default to not applicable values:
 
   $ publicodes compile ./inputs/ -o - -t debug_eval_tree
+  __should be not applicable:
+    if is_not_defined ctx_value
+    then @should be not applicable
+    else ctx_value
+  
+  __should default to false:
+    if is_not_defined ctx_value
+    then @should default to false
+    else ctx_value
+  
+  __should default to true:
+    if is_not_defined ctx_value
+    then @should default to true
+    else ctx_value
+  
   should be not applicable:
     if is_not_defined ctx_value
     then get_context(should be not applicable)

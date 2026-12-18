@@ -1,6 +1,21 @@
 Correclty formatted variations :
 
   $ publicodes compile ./ok -t debug_eval_tree -o -
+  __cond1:
+    if is_not_defined ctx_value
+    then @cond1
+    else ctx_value
+  
+  __cond2:
+    if is_not_defined ctx_value
+    then @cond2
+    else ctx_value
+  
+  __cond3:
+    if is_not_defined ctx_value
+    then @cond3
+    else ctx_value
+  
   cond1:
     if is_not_defined ctx_value
     then get_context(cond1)

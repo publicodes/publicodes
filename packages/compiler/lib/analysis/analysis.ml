@@ -3,12 +3,13 @@ open Output.Let_syntax
 module Dependency_graph = Dependency_graph
 module Inline_replacements = Inline_replacements
 module Replacement_graph = Replacement_graph
+module Rule_parameters = Rule_parameters
 
 type t =
   { replacement_graph: Replacement_graph.t
   ; make_not_applicable_graph: Replacement_graph.t
   ; make_applicable_graph: Replacement_graph.t
-  ; parameters: Parameters.t }
+  ; rule_parameters: Rule_parameters.t }
 
 let mk_and_checks resolved_ast =
   let* {replacement_graph; make_not_applicable_graph; make_applicable_graph} =
@@ -18,11 +19,13 @@ let mk_and_checks resolved_ast =
     Dependency_graph.mk_and_checks resolved_ast ~replacement_graph
       ~make_not_applicable_graph
   in
-  let* parameters = Parameters.mk_and_checks resolved_ast dependency_graph in
+  let* rule_parameters =
+    Rule_parameters.mk_and_checks resolved_ast dependency_graph
+  in
   Output.return
     { replacement_graph
     ; make_not_applicable_graph
     ; make_applicable_graph
-    ; parameters }
+    ; rule_parameters }
 
 let extract_outputs = Extract_outputs.extract_outputs

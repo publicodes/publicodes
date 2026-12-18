@@ -84,6 +84,11 @@ Unit inference :
 Unit with percent :
 
   $ publicodes compile -t debug_eval_tree -o - percent 
+  __simplification:
+    if is_not_defined ctx_value
+    then @simplification
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then 5. % * 15.

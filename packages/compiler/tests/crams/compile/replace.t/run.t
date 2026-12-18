@@ -1,6 +1,18 @@
 valid simple replacement :
 
   $ publicodes compile replace  -t debug_eval_tree -o -
+  __c:
+    if is_not_defined ctx_value
+    then @c
+    else ctx_value
+  
+  __d:
+    if is_not_defined ctx_value
+    then if @c != not_applicable
+      then @c
+      else @d
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then 4.
@@ -53,6 +65,17 @@ replacement with cycle :
 transitivity in replacement :
 
   $ publicodes compile transitivity  -t debug_eval_tree -o -
+  __c:
+    if is_not_defined ctx_value
+    then if if @a != not_applicable
+        then @a
+        else @b != not_applicable
+      then if @a != not_applicable
+        then @a
+        else @b
+      else @c
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then 4.
@@ -116,6 +139,23 @@ transitivity in replacement and exclusivity :
 replacement dans / sauf dans :
 
   $ publicodes compile dans_sauf_dans  -t debug_eval_tree -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then @b
+    else ctx_value
+  
+  __c:
+    if is_not_defined ctx_value
+    then if @a != not_applicable
+      then @a
+      else @c
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then get_context(a)
@@ -171,6 +211,21 @@ Multiple definitions :
 Multiple definitions v2 :
 
   $ publicodes compile multiple_definitions_v2  -t debug_eval_tree -o -
+  __a:
+    if is_not_defined ctx_value
+    then @a
+    else ctx_value
+  
+  __a':
+    if is_not_defined ctx_value
+    then @a'
+    else ctx_value
+  
+  __b:
+    if is_not_defined ctx_value
+    then exclusive_replacement(@b, [@a', @a])
+    else ctx_value
+  
   a:
     if is_not_defined ctx_value
     then get_context(a)
@@ -318,4 +373,20 @@ cross-graph cycle (remplace + rend non applicable) — must be detected, not han
   source
   available>
    Hint: a -> b -> a
+  [123]
+
+incompatible replacement type on a root exported rule :
+
+  $ publicodes compile root_incompatible_type -o -
+  
+  E023 types non cohérents entre eux [type error]
+       ╒══  root_incompatible_type/rules.publicodes:3:11 ══
+     2 │   public: oui
+     3 │   valeur: 10 €
+       │           ˘˘˘˘ est le nombre 10.
+       ╒══  root_incompatible_type/rules.publicodes:7:11 ══
+     6 │   remplace: a
+     7 │   valeur: oui
+       │           ˘˘˘ est le booléan oui
+  
   [123]

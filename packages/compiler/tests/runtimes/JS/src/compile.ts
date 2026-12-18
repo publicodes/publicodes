@@ -9,12 +9,14 @@ const COMPILER_PATH =
 
 export async function compilePublicodesToJS(
 	yaml: string,
+	{ defaultToPublic = true }: { defaultToPublic?: boolean } = {},
 ): Promise<PublicodeExport> {
 	let compiled: string = ''
 
 	try {
+		const args = defaultToPublic ? ['--default-to-public'] : []
 		const { stdout, stderr } =
-			await $`${COMPILER_PATH} compile --default-to-public -o - - < ${Buffer.from(yaml)}`.quiet()
+			await $`${COMPILER_PATH} compile ${args} -o - - < ${Buffer.from(yaml)}`.quiet()
 
 		if (stderr.toString()) {
 			console.warn(stderr.toString())
