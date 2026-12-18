@@ -51,15 +51,6 @@ dirigeant . auto-entrepreneur . revenu net . après impôt:
     résumé: Avant déduction des dépenses liées à l’activité
     question: Quel est le revenu net après impôt souhaité ?
 
-dirigeant . auto-entrepreneur . chiffre d'affaires:
-  unité: €/an
-  inversion numérique:
-    - revenu net
-    - revenu net . après impôt
-  meta:
-    question: Quel est votre chiffre d’affaires ?
-    résumé: Montant total des recettes (hors taxe)
-
 dirigeant . auto-entrepreneur . affiliation CIPAV:
   valeur: Cipav
   meta:
