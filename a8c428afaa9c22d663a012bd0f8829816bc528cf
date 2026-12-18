@@ -1,6 +1,69 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad15a72c_0d6b1b30",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-18T10:44:04Z",
+      "side": 1,
+      "message": "Je trouve ça un peu bizarre de devoir différencier les deux positions..",
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a5968a29_63833446",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-18T10:44:04Z",
+      "side": 1,
+      "message": "remarque: l\u0027erreur vient bien d\u0027ici, `end_pos` correspond à la position courante du lexer, il faut donc effectivement revenir à la position précédente.",
+      "range": {
+        "startLine": 91,
+        "startChar": 19,
+        "endLine": 91,
+        "endChar": 26
+      },
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b84abd6e_043d6b0f",
+        "filename": "packages/compiler/lib/utils/pos.mli",
+        "patchSetId": 1
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1039373
+      },
+      "writtenOn": "2026-12-18T10:44:04Z",
+      "side": 1,
+      "message": "Il faudrait commenter ces positions pour expliquer pourquoi on a besoin de deux fonctions différentes.",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 47
+      },
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1307229f_6749205e",
