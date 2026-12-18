@@ -10,7 +10,6 @@
 	},
 	"optionalDependencies": {
 		"@publicodes/cli-darwin-arm64": "workspace:*",
-		"@publicodes/cli-darwin-x64": "workspace:*",
 		"@publicodes/cli-linux-arm64": "workspace:*",
 		"@publicodes/cli-linux-x64": "workspace:*",
 		"@publicodes/cli-win32-x64": "workspace:*"

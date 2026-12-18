@@ -324,9 +324,6 @@ importers:
       '@publicodes/cli-darwin-arm64':
         specifier: workspace:*
         version: link:../cli-darwin-arm64
-      '@publicodes/cli-darwin-x64':
-        specifier: workspace:*
-        version: link:../cli-darwin-x64
       '@publicodes/cli-linux-arm64':
         specifier: workspace:*
         version: link:../cli-linux-arm64
@@ -338,18 +335,6 @@ importers:
         version: link:../cli-win32-x64
 
   packages/cli-darwin-arm64:
-    devDependencies:
-      '@types/bun':
-        specifier: ^1
-        version: 1.2.2
-      bun:
-        specifier: ^1.2.22
-        version: 1.3.11
-      rolldown:
-        specifier: 1.0.0-beta.36
-        version: 1.0.0-beta.36(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)
-
-  packages/cli-darwin-x64:
     devDependencies:
       '@types/bun':
         specifier: ^1
