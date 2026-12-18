@@ -6,7 +6,7 @@ Should have error when replaces don't match:
        ╒══  ./input/rules.publicodes:9:5 ══
      8 │   valeur: 'toto'
      9 │ c1: a1 = b1 # erreur: pas possible de comparer un [10] avec ['toto']
-       │     ˘˘˘ est l'énum [10.]
+       │     ˘˘ est l'énum [10.]
        ╒══  ./input/rules.publicodes:5:11 ══
      4 │   remplace: a1
      5 │   valeur: 10
@@ -14,7 +14,7 @@ Should have error when replaces don't match:
        ╒══  ./input/rules.publicodes:9:10 ══
      8 │   valeur: 'toto'
      9 │ c1: a1 = b1 # erreur: pas possible de comparer un [10] avec ['toto']
-       │          ˘˘˘ est l'énum ["toto"]
+       │          ˘˘ est l'énum ["toto"]
        ╒══  ./input/rules.publicodes:8:11 ══
      7 │   remplace: b1
      8 │   valeur: 'toto'
@@ -29,7 +29,7 @@ Should have error when replaces don't match:
        ╒══  ./input/rules.publicodes:16:11 ══
     15 │   remplace: a2
     16 │   valeur: 10 kg # erreur: pas possible de remplacer un 'euros' par 'kg'.
-       │           ˘˘˘˘˘˘ unité: kg
+       │           ˘˘˘˘˘ unité: kg
   
   
   E025 unités non compatibles [type error]
@@ -40,7 +40,7 @@ Should have error when replaces don't match:
        ╒══  ./input/rules.publicodes:26:11 ══
     25 │   remplace: c3
     26 │   valeur: 30 kg # erreur: pas possible de remplacer un 'euros' par 'kg'
-       │           ˘˘˘˘˘˘ unité: kg
+       │           ˘˘˘˘˘ unité: kg
   
   
   E025 unités non compatibles [type error]
@@ -51,7 +51,7 @@ Should have error when replaces don't match:
        ╒══  ./input/rules.publicodes:37:16 ══
     36 │ d5:
     37 │   valeur: c5 + 10 kg # erreur: impossible d'additionner des 'euros' avec des 'kg'.
-       │                ˘˘˘˘˘˘ unité: kg
+       │                ˘˘˘˘˘ unité: kg
   
   
   E023 types non cohérents entre eux [type error]

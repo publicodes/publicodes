@@ -10,6 +10,9 @@ module Point = struct
   let of_position Lexing.{pos_cnum; pos_bol; pos_lnum; _} =
     {index= pos_cnum; line= pos_lnum + 1; column= pos_cnum - pos_bol + 1}
 
+  let of_ending_position Lexing.{pos_cnum; pos_bol; pos_lnum; _} =
+    {index= pos_cnum - 1; line= pos_lnum + 1; column= pos_cnum - pos_bol}
+
   let to_position {index; line; column} ~file =
     Lexing.
       { pos_fname= File.to_intern file

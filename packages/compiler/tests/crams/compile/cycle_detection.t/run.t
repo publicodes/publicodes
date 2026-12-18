@@ -104,7 +104,7 @@ Without context, the cycle is detected:
        ╒══  ./error/rules.publicodes:87:15 ══
     86 │       rend non applicable: plafond
     87 │       valeur: plafond = 10
-       │               ˘˘˘˘˘˘˘˘ règle 'avec rend non applicable . plafond' référencée de nouveau
+       │               ˘˘˘˘˘˘˘ règle 'avec rend non applicable . plafond' référencée de nouveau
   
   
   E027 cycle de dépendance détecté [cycle warning]
@@ -122,7 +122,7 @@ Without context, the cycle is detected:
        ╒══  ./error/rules.publicodes:92:15 ══
     91 │     a:
     92 │       valeur: b + c +d
-       │               ˘˘ règle 'une seule erreur pas deux . b' référencée ici
+       │               ˘ règle 'une seule erreur pas deux . b' référencée ici
        ╒══  ./error/rules.publicodes:96:15 ══
     95 │     b:
     96 │       valeur: a
