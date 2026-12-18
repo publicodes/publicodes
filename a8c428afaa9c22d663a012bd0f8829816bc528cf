@@ -105,6 +105,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c9d34d11_1ca40120",
+        "filename": "packages/compiler/tests/crams/compile/expressions/parenthese.t/run.t",
+        "patchSetId": 1
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T10:51:36Z",
+      "side": 1,
+      "message": "actually this is correct",
+      "parentUuid": "1307229f_6749205e",
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b32deff4_c01d2211",
@@ -118,6 +136,24 @@
       "writtenOn": "2026-12-18T10:28:33Z",
       "side": 1,
       "message": "flaky",
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7eb418e_71b8d637",
+        "filename": "packages/compiler/tests/crams/compile/mechanisms/scale.t/run.t",
+        "patchSetId": 1
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T10:51:36Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "b32deff4_c01d2211",
       "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
