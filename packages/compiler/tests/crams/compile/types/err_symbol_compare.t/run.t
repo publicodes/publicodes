@@ -9,7 +9,7 @@ Comparison with texts should fail with two incompatible literals:
        ╒══  ./input/rules.publicodes:3:8 ══
      2 │ b: a = 'foo' # ack
      3 │ c: a = 'bar' # nack
-       │        ˘˘˘˘˘˘ est le texte "bar"
+       │        ˘˘˘˘˘ est le texte "bar"
   
   [123]
 
