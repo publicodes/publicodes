@@ -114,6 +114,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "633a4a5c_0705ac62",
+        "filename": "packages/compiler/tests/crams/compile/yaml/text_parsing/escaped_strings.t/run.t",
+        "patchSetId": 8
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T10:14:44Z",
+      "side": 1,
+      "message": "I think the more correct fix is: https://review.gerrithub.io/c/publicodes/publicodes/+/1266967",
+      "parentUuid": "712c268c_cf5140f7",
+      "range": {
+        "startLine": 21,
+        "startChar": 22,
+        "endLine": 21,
+        "endChar": 23
+      },
+      "revId": "6ce7e4f9c467842bc5361252a3f4dfeaf53d4521",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "221da889_1c303a62",
         "filename": "packages/compiler/tests/crams/compile/yaml/text_parsing/escaped_strings.t/run.t",
         "patchSetId": 8
