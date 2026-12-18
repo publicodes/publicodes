@@ -12,7 +12,11 @@ import {
 	projectRule,
 } from '@publicodes/autodoc-core'
 import type { PublicodeAST } from '@publicodes/autodoc-core/ast'
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import {
+	useAutodocContextEditor,
+	type ContextEditorState,
+} from './components/AutodocContext'
 import type { AutodocPage } from './components/AutodocPageContext'
 import { useEvaluation } from './hooks/useEvaluation'
 import { useFolds } from './hooks/useFolds'
@@ -29,6 +33,8 @@ export interface RulePageOptions {
 	stack?: string
 	/** A host that evaluates elsewhere (a full engine) passes its own trace. */
 	evaluation?: Evaluation
+	/** Enables editing context values in `RuleContext` (overrides `<Autodoc editableContext>`). */
+	editableContext?: boolean
 }
 
 export interface RulePageState {
@@ -66,12 +72,54 @@ export function useRulePage({
 	context,
 	stack = '',
 	evaluation: given,
+	editableContext,
 }: RulePageInput): RulePageState {
+	const siteEditor = useAutodocContextEditor()
+	const [localEditing, setLocalEditing] = useState(false)
+	const [localOverrides, setLocalOverrides] = useState<
+		Record<string, TraceValue>
+	>({})
+	const toggleLocalEditing = useCallback(
+		() => setLocalEditing((open) => !open),
+		[],
+	)
+	const setLocalOverride = useCallback(
+		(address: string, value: TraceValue) =>
+			setLocalOverrides((previous) => ({ ...previous, [address]: value })),
+		[],
+	)
+	const clearLocalOverride = useCallback(
+		(address: string) =>
+			setLocalOverrides((previous) => {
+				if (!(address in previous)) return previous
+				const next = { ...previous }
+				delete next[address]
+				return next
+			}),
+		[],
+	)
+	const editable = editableContext ?? siteEditor?.editable ?? false
+	const contextEditor: ContextEditorState | undefined =
+		!editable ? undefined
+		: siteEditor !== null ? { ...siteEditor, editable: true }
+		: {
+				editable: true,
+				editing: localEditing,
+				overrides: localOverrides,
+				toggleEditing: toggleLocalEditing,
+				setOverride: setLocalOverride,
+				clearOverride: clearLocalOverride,
+			}
+	const editing = contextEditor?.editing === true
+	const effectiveContext = useMemo(
+		() => (editing ? { ...context, ...contextEditor.overrides } : context),
+		[editing, context, contextEditor?.overrides],
+	)
 	const { evaluation, stack: stackId } = useEvaluation({
 		module,
 		ast,
 		rule: ruleName,
-		context,
+		context: effectiveContext,
 		stack,
 		evaluation: given,
 	})
@@ -82,7 +130,11 @@ export function useRulePage({
 		[module],
 	)
 	const { folds, toggleFold } = useFolds()
-	const projection = { evaluation, context, contextStackId: stackId }
+	const projection = {
+		evaluation,
+		context: effectiveContext,
+		contextStackId: stackId,
+	}
 	const { expanded, toggleRow } = useUnfoldedRows({
 		ast,
 		rule: ruleName,
@@ -106,16 +158,17 @@ export function useRulePage({
 			null
 		:	projectContextBlock(ast, ruleName, {
 				evaluation,
-				context,
+				context: effectiveContext,
 				contextStackId: valueStack,
 				folds,
 				pages,
+				expandAll: editing,
 			})
 	const usage = useUsage({
 		module,
 		ast,
 		rule: ruleName,
-		context,
+		context: effectiveContext,
 		pages,
 		expanded,
 	})
@@ -123,6 +176,6 @@ export function useRulePage({
 		rule,
 		contextBlock,
 		usage,
-		page: { stack, toggleRow, toggleFold },
+		page: { stack, toggleRow, toggleFold, contextEditor },
 	}
 }

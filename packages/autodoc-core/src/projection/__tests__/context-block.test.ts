@@ -173,4 +173,25 @@ describe('the parameters a computation did not take from the reader', () => {
 		})
 		expect(view.equation.rows[0].fold).toBeNull()
 	})
+
+	it('unfolds every parameter and removes the fold when expandAll is set', () => {
+		const view = projectContextBlock(avecDéfaut, 'net', {
+			evaluation,
+			context: { taux: 2 },
+			expandAll: true,
+		})
+		expect(
+			view.equation.rows[0].detail?.rows?.map((row) => [row.label, row.folded]),
+		).toEqual([
+			['Autre', false],
+			['Charges', false],
+			['Taux', false],
+		])
+		expect(view.equation.rows[0].fold).toBeNull()
+		expect(view.entries.map((entry) => [entry.address, entry.type])).toEqual([
+			['autre', 'number'],
+			['charges', 'number'],
+			['taux', 'number'],
+		])
+	})
 })

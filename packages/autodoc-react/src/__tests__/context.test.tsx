@@ -1,8 +1,16 @@
 /** Le bloc du contexte : le fil des contextes et les paramètres que le calcul a lus. */
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
-import type { ContextBlockView, OperandView } from '@publicodes/autodoc-core'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import type {
+	CompiledModule,
+	ContextBlockView,
+	OperandView,
+	TraceValue,
+} from '@publicodes/autodoc-core'
+import type { PublicodeAST } from '@publicodes/autodoc-core/ast'
+import { useState } from 'react'
 import { RuleContext } from '../blocks/RuleContext'
+import { RulePage } from '../blocks/RulePage'
 import { Autodoc, type AutodocLinkProps } from '../components/AutodocContext'
 
 /** Un hôte qui écrit ses liens : ancre, ou bouton qui garde la règle dans son état. */
@@ -73,6 +81,18 @@ const line = (rows: OperandView[], fold: OperandView['fold'] = null) =>
 
 const view = (overrides: Partial<ContextBlockView> = {}): ContextBlockView => ({
 	crumbs: [{ name: 'Revenu net', rule: 'revenu net', stack: '' }],
+	entries: [
+		{
+			name: 'TJM',
+			address: 'TJM',
+			type: 'number',
+			unit: '€/jour',
+			state: 'fournie',
+			bound: false,
+			page: null,
+			value: { state: 'value', value: 600, text: '600 €/jour' },
+		},
+	],
 	equation: {
 		keyword: null,
 		inlineTerm: null,
@@ -225,5 +245,376 @@ describe('RuleContext', () => {
 			/>,
 		)
 		expect(container.querySelector('.publicodes-rule-context')).toBeNull()
+	})
+})
+
+describe('editable context in RuleContext', () => {
+	const pos = {
+		file: 'test.publicodes',
+		start: { index: 0, line: 1, column: 1 },
+		end: { index: 1, line: 1, column: 2 },
+	}
+	const editableAst = {
+		net: {
+			type: 'number',
+			unit: '€',
+			id: 'net',
+			position: pos,
+			title: 'Net',
+			parameters: ['tjm', 'jours', 'actif', 'debut', 'statut'],
+			value_mechanism: {
+				kind: 'expr',
+				id: 'net',
+				type: 'number',
+				unit: '€',
+				position: pos,
+				parameters: {
+					kind: 'ref',
+					id: 'r-tjm',
+					type: 'number',
+					unit: '€',
+					position: pos,
+					parameters: { rule: 'tjm' },
+				},
+			},
+			chained_mechanisms: [],
+		},
+		autre: {
+			type: 'number',
+			unit: '€',
+			id: 'autre',
+			position: pos,
+			title: 'Autre',
+			parameters: ['tjm'],
+			value_mechanism: {
+				kind: 'expr',
+				id: 'autre',
+				type: 'number',
+				unit: '€',
+				position: pos,
+				parameters: {
+					kind: 'ref',
+					id: 'r-tjm-2',
+					type: 'number',
+					unit: '€',
+					position: pos,
+					parameters: { rule: 'tjm' },
+				},
+			},
+			chained_mechanisms: [],
+		},
+		tjm: {
+			type: 'number',
+			unit: '€/jour',
+			id: 'tjm',
+			position: pos,
+			title: 'TJM',
+			parameters: [],
+			value_mechanism: {
+				kind: 'not_defined',
+				id: 'tjm',
+				type: 'number',
+				unit: '€/jour',
+				position: pos,
+			},
+			chained_mechanisms: [],
+		},
+		jours: {
+			type: 'number',
+			unit: 'jour',
+			id: 'jours',
+			position: pos,
+			title: 'Jours',
+			parameters: [],
+			value_mechanism: {
+				kind: 'not_defined',
+				id: 'jours',
+				type: 'number',
+				unit: 'jour',
+				position: pos,
+			},
+			chained_mechanisms: [
+				{
+					kind: 'default',
+					id: 'jours.default',
+					type: 'number',
+					unit: 'jour',
+					position: pos,
+					parameters: {
+						value_mechanism: {
+							kind: 'expr',
+							id: 'jours.default.expr',
+							type: 'number',
+							unit: 'jour',
+							position: pos,
+							parameters: {
+								kind: 'constant',
+								id: 'jours.default.c',
+								type: 'number',
+								unit: 'jour',
+								position: pos,
+								parameters: { kind: 'const_number', value: 21, unit: 'jour' },
+							},
+						},
+						chained_mechanisms: [],
+					},
+				},
+			],
+		},
+		actif: {
+			type: 'boolean',
+			id: 'actif',
+			position: pos,
+			title: 'Actif',
+			parameters: [],
+			value_mechanism: {
+				kind: 'not_defined',
+				id: 'actif',
+				type: 'boolean',
+				position: pos,
+			},
+			chained_mechanisms: [
+				{
+					kind: 'default',
+					id: 'actif.default',
+					type: 'boolean',
+					position: pos,
+					parameters: {
+						value_mechanism: {
+							kind: 'expr',
+							id: 'actif.default.expr',
+							type: 'boolean',
+							position: pos,
+							parameters: {
+								kind: 'constant',
+								id: 'actif.default.c',
+								type: 'boolean',
+								position: pos,
+								parameters: { kind: 'const_boolean', value: false },
+							},
+						},
+						chained_mechanisms: [],
+					},
+				},
+			],
+		},
+		debut: {
+			type: 'date',
+			id: 'debut',
+			position: pos,
+			title: 'Début',
+			parameters: [],
+			value_mechanism: {
+				kind: 'not_defined',
+				id: 'debut',
+				type: 'date',
+				position: pos,
+			},
+			chained_mechanisms: [],
+		},
+		statut: {
+			type: 'text',
+			id: 'statut',
+			position: pos,
+			title: 'Statut',
+			parameters: [],
+			value_mechanism: {
+				kind: 'not_defined',
+				id: 'statut',
+				type: 'text',
+				position: pos,
+			},
+			chained_mechanisms: [],
+		},
+	} as unknown as PublicodeAST
+
+	const makeModule = (): CompiledModule => {
+		const evaluate = (ctx: Record<string, TraceValue> = {}) => {
+			const tjm = typeof ctx.tjm === 'number' ? ctx.tjm : 0
+			const actif = ctx.actif === true
+			const value = actif ? tjm * 2 : tjm
+			return {
+				value,
+				trace: {
+					net: { '': value },
+					'r-tjm': { '': value },
+					autre: { '': value },
+					'r-tjm-2': { '': value },
+					'jours.default': { '': 21 },
+					'actif.default': { '': actif },
+				},
+				needed: ['tjm', 'jours', 'actif', 'debut', 'statut'],
+				missing: ['debut', 'statut'].filter((k) => ctx[k] === undefined),
+			}
+		}
+		return {
+			default: { net: { evaluate }, autre: { evaluate } },
+			outputs: { net: {}, autre: {} },
+			parameters: {},
+		}
+	}
+
+	it('updates onChange immediately, restores base context on exit, and recalls overrides on re-entry', () => {
+		const mod = makeModule()
+		const { container } = render(
+			<Autodoc editableContext>
+				<RulePage
+					module={mod}
+					ast={editableAst}
+					rule="net"
+					context={{ tjm: 500, debut: new Date('2024-06-01') }}
+				/>
+			</Autodoc>,
+		)
+
+		expect(
+			container.querySelector('.publicodes-row--head .publicodes-value')
+				?.textContent,
+		).toBe('500 €')
+		// le pli cache les paramètres par défaut/non renseignés hors édition
+		expect(
+			container.querySelector('.publicodes-rule-context .publicodes-fold'),
+		).not.toBeNull()
+
+		fireEvent.click(
+			screen.getByRole('button', { name: 'Modifier le contexte' }),
+		)
+		// en mode édition : tous les champs sont dépliés et le pli disparaît
+		expect(
+			container.querySelector('.publicodes-rule-context .publicodes-fold'),
+		).toBeNull()
+		expect(
+			container.querySelectorAll(
+				'.publicodes-rule-context .publicodes-row--folded',
+			),
+		).toHaveLength(0)
+
+		const tjmInput = screen.getByLabelText<HTMLInputElement>('TJM')
+		expect(tjmInput.value).toBe('500')
+		expect(
+			container.querySelector('.publicodes-context-input__unit')?.textContent,
+		).toBe('jour')
+
+		const joursInput = screen.getByLabelText<HTMLInputElement>('Jours')
+		expect(joursInput.value).toBe('')
+		expect(joursInput.placeholder).toBe('21')
+
+		fireEvent.change(tjmInput, { target: { value: '750' } })
+		expect(
+			container.querySelector('.publicodes-row--head .publicodes-value')
+				?.textContent,
+		).toBe('750 €')
+
+		const actifSwitch = screen.getByRole('switch', { name: 'Actif' })
+		fireEvent.click(actifSwitch)
+		expect(
+			container.querySelector('.publicodes-row--head .publicodes-value')
+				?.textContent,
+		).toBe('1\u202f500 €')
+
+		const debutInput = screen.getByLabelText<HTMLInputElement>('Début')
+		expect(debutInput.type).toBe('date')
+		expect(debutInput.value).toBe('2024-06-01')
+		fireEvent.change(debutInput, { target: { value: '2026-01-15' } })
+		expect(debutInput.value).toBe('2026-01-15')
+
+		const statutInput = screen.getByLabelText<HTMLInputElement>('Statut')
+		fireEvent.change(statutInput, { target: { value: 'SASU' } })
+		expect(statutInput.value).toBe('SASU')
+
+		// quitter l'édition rétablit le contexte de base
+		fireEvent.click(screen.getByRole('button', { name: 'Quitter l’édition' }))
+		expect(
+			container.querySelector('.publicodes-row--head .publicodes-value')
+				?.textContent,
+		).toBe('500 €')
+
+		// revenir en mode édition restaure les valeurs précédentes
+		fireEvent.click(
+			screen.getByRole('button', { name: 'Modifier le contexte' }),
+		)
+		expect(
+			container.querySelector('.publicodes-row--head .publicodes-value')
+				?.textContent,
+		).toBe('1\u202f500 €')
+		expect(screen.getByLabelText<HTMLInputElement>('TJM').value).toBe('750')
+
+		// vider le champ retombe sur le contexte de base au blur
+		const tjmAgain = screen.getByLabelText<HTMLInputElement>('TJM')
+		fireEvent.change(tjmAgain, { target: { value: '' } })
+		expect(tjmAgain.value).toBe('')
+		fireEvent.blur(tjmAgain)
+		expect(
+			container.querySelector('.publicodes-row--head .publicodes-value')
+				?.textContent,
+		).toBe('1\u202f000 €')
+	})
+
+	it('persists edit mode and overrides across page navigation', () => {
+		const mod = makeModule()
+		const App = () => {
+			const [rule, setRule] = useState<'net' | 'autre'>('net')
+			return (
+				<Autodoc editableContext>
+					<button type="button" onClick={() => setRule('autre')}>
+						Aller sur Autre
+					</button>
+					<RulePage
+						module={mod}
+						ast={editableAst}
+						rule={rule}
+						context={{ tjm: 500, debut: new Date('2024-06-01') }}
+					/>
+				</Autodoc>
+			)
+		}
+		const { container } = render(<App />)
+		fireEvent.click(
+			screen.getByRole('button', { name: 'Modifier le contexte' }),
+		)
+		fireEvent.change(screen.getByLabelText('TJM'), { target: { value: '800' } })
+		fireEvent.click(screen.getByRole('button', { name: 'Aller sur Autre' }))
+
+		expect(
+			screen.getByRole('button', { name: 'Quitter l’édition' }),
+		).toBeTruthy()
+		expect(screen.getByLabelText<HTMLInputElement>('TJM').value).toBe('800')
+		expect(
+			container.querySelector('.publicodes-row--head .publicodes-value')
+				?.textContent,
+		).toBe('800 €')
+	})
+
+	it('keeps row order stable while editing a missing or default parameter', () => {
+		const mod = makeModule()
+		const { container } = render(
+			<Autodoc editableContext>
+				<RulePage
+					module={mod}
+					ast={editableAst}
+					rule="net"
+					context={{ tjm: 500 }}
+				/>
+			</Autodoc>,
+		)
+		const labels = () =>
+			Array.from(
+				container.querySelectorAll(
+					'.publicodes-rule-context .publicodes-detail .publicodes-row__term',
+				),
+			).map((el) => el.textContent)
+
+		fireEvent.click(
+			screen.getByRole('button', { name: 'Modifier le contexte' }),
+		)
+		const initialOrder = labels()
+		expect(initialOrder).toEqual(['Actif', 'Début', 'Jours', 'Statut', 'TJM'])
+
+		// remplir un paramètre non renseigné et basculer un défaut ne déplace aucune ligne
+		fireEvent.change(screen.getByLabelText('Statut'), {
+			target: { value: 'SASU' },
+		})
+		fireEvent.click(screen.getByRole('switch', { name: 'Actif' }))
+		expect(labels()).toEqual(initialOrder)
 	})
 })

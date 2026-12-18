@@ -32,6 +32,8 @@ import { lookupValue, unitOf } from './value'
 export interface ContextBlockView {
 	/** Where the reader stands among stacked contexts; the base one comes first. */
 	crumbs: ContextCrumb[]
+	/** The parameters in the context, in display order. */
+	entries: ContextEntryView[]
 	/**
 	 * The context as the computation writes one: the `contexte` line, and what it reads
 	 * underneath. The same shape and the same renderer as the sheet a `contexte` mechanism
@@ -58,6 +60,7 @@ export function projectContextBlock(
 		contextStackId?: ContextStackId
 		folds?: Readonly<Record<string, boolean>>
 		pages?: ReadonlySet<string>
+		expandAll?: boolean
 	} = {},
 ): ContextBlockView {
 	const stack = options.contextStackId ?? ''
@@ -82,7 +85,10 @@ export function projectContextBlock(
 	const id = `${rule}#context`
 	const expanded = options.folds?.[id] === true
 	// une page sans évaluation n'a rien lu : tous ses paramètres sont montrés
-	const held = options.evaluation === undefined ? [] : all.filter(heldBack)
+	const held =
+		options.evaluation === undefined || options.expandAll ?
+			[]
+		:	all.filter(heldBack)
 	const printed =
 		held.length === 0 || expanded ?
 			all
@@ -101,6 +107,7 @@ export function projectContextBlock(
 	const rows = all.map((entry) => rowOf(entry, !printed.includes(entry)))
 	return {
 		crumbs: contextCrumbs(ast, rule, stack),
+		entries: all,
 		equation: {
 			keyword: null,
 			inlineTerm: null,
@@ -142,6 +149,8 @@ const boundByStack = (
 			bound.set(address, {
 				name: displayName(ast, address),
 				address,
+				type: target.type,
+				unit: unitOf(target),
 				state: 'fournie',
 				bound: true,
 				page: pageOf(ctx, address),

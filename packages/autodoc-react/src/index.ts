@@ -1,7 +1,11 @@
 export * from '@publicodes/autodoc-core/ast'
 
 export { Autodoc } from './components/AutodocContext'
-export type { AutodocLinkProps } from './components/AutodocContext'
+export type {
+	AutodocLinkProps,
+	AutodocProps,
+	ContextEditorState,
+} from './components/AutodocContext'
 export { AutodocPageContext } from './components/AutodocPageContext'
 export type { AutodocPage } from './components/AutodocPageContext'
 
