@@ -67,6 +67,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "71d7a44a_720692d4",
+        "filename": "packages/compiler/lib/parser/expr/lexer.ml",
+        "patchSetId": 1
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T10:59:52Z",
+      "side": 1,
+      "message": "Non je ne crois pas. Je pense par contre qu\u0027il y avais plusieurs problèmes qui brouillais les cartes.",
+      "parentUuid": "cdb52b2c_25a24072",
+      "range": {
+        "startLine": 91,
+        "startChar": 19,
+        "endLine": 91,
+        "endChar": 26
+      },
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b84abd6e_043d6b0f",
         "filename": "packages/compiler/lib/utils/pos.mli",
         "patchSetId": 1
@@ -78,6 +102,30 @@
       "writtenOn": "2026-12-18T10:44:04Z",
       "side": 1,
       "message": "Il faudrait commenter ces positions pour expliquer pourquoi on a besoin de deux fonctions différentes.",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 47
+      },
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "96a744dd_f82760d1",
+        "filename": "packages/compiler/lib/utils/pos.mli",
+        "patchSetId": 1
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T10:59:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b84abd6e_043d6b0f",
       "range": {
         "startLine": 15,
         "startChar": 0,
@@ -189,6 +237,24 @@
       "side": 1,
       "message": "this is another problem: https://review.gerrithub.io/c/publicodes/publicodes/+/1266969/1",
       "parentUuid": "8b40d305_cf78bf0b",
+      "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5a818f1_17578810",
+        "filename": "packages/compiler/tests/crams/compile/unit.t/run.t",
+        "patchSetId": 1
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1039372
+      },
+      "writtenOn": "2026-12-18T10:59:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cad01a0c_1ff06998",
       "revId": "a8c428afaa9c22d663a012bd0f8829816bc528cf",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
