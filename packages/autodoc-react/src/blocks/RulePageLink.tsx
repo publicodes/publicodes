@@ -1,5 +1,6 @@
 import { useAutodocLinks } from '../components/AutodocContext'
 import type { ReactElement } from 'react'
+import { ControlIcon } from './Control'
 import { RuleLink } from './RuleLink'
 
 /**
@@ -21,14 +22,10 @@ export function RulePageLink({
 			address={address}
 			className="publicodes-control publicodes-page-link"
 		>
-			<svg
-				className="publicodes-control__icon"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-			>
+			<ControlIcon>
 				<path d="M7 7h10v10" />
 				<path d="M7 17 17 7" />
-			</svg>
+			</ControlIcon>
 			<span className="publicodes-visually-hidden">{label}</span>
 		</RuleLink>
 	)

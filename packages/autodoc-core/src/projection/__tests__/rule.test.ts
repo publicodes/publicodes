@@ -227,17 +227,14 @@ describe('projectRule — the context', () => {
 		[]
 
 	it('montre une entrée fournie, avec sa valeur', () => {
-		// la colonne dit des valeurs : un paramètre sans valeur vaut `non défini`, comme une
-		// formule qui ne conclut pas
 		expect(rows().map((row) => [row.label, row.value.text])).toEqual([
-			['Taux', 'non défini'],
 			['Assiette', '100 €'],
+			['Taux', 'non défini'],
 		])
 	})
 
-	it('met en tête ce que le lecteur peut renseigner', () => {
-		// les manquants d'abord : c'est sur eux qu'il peut agir
-		expect(rows().map((row) => row.label)).toEqual(['Taux', 'Assiette'])
+	it('trie les paramètres par ordre alphabétique indépendamment de leur état', () => {
+		expect(rows().map((row) => row.label)).toEqual(['Assiette', 'Taux'])
 	})
 })
 

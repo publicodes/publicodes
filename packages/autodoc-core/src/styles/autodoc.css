@@ -540,12 +540,17 @@
 .publicodes-control {
 	display: inline-flex;
 	align-items: center;
-	height: var(--publicodes-control-size);
-	padding: 0 var(--publicodes-chip-padding);
+	gap: var(--publicodes-space-xs);
+	vertical-align: middle;
+	min-height: var(--publicodes-control-size);
+	padding: var(--publicodes-space-xs) var(--publicodes-space-s);
 	background: none;
 	/* reserved, so hovering moves nothing */
 	border: var(--publicodes-hairline) solid transparent;
 	border-radius: var(--publicodes-chip-radius);
+	font-family: inherit;
+	font-size: var(--publicodes-size-figure);
+	line-height: 1;
 	color: var(--publicodes-muted);
 	cursor: pointer;
 	/* the control is a chip, whatever a link class may say about its own shape */
@@ -557,6 +562,9 @@
 	transition-property: background-color, border-color, color;
 	transition-duration: var(--publicodes-motion-control);
 	transition-timing-function: var(--publicodes-motion-curve);
+}
+.publicodes-control[aria-pressed='true'] {
+	border-color: var(--publicodes-rule);
 }
 .publicodes-control__icon {
 	flex: none;
@@ -575,6 +583,9 @@
 	left: calc(100% + 3px);
 	transform: translateY(-50%);
 }
+.publicodes-row--head .publicodes-fold {
+	top: calc(50% - var(--publicodes-space-xs));
+}
 .publicodes-fold .publicodes-control__icon {
 	transition: transform var(--publicodes-motion-control)
 		var(--publicodes-motion-curve);
@@ -583,12 +594,11 @@
 	transform: rotate(180deg);
 }
 .publicodes-fold__count {
+	box-sizing: border-box;
 	display: grid;
 	place-items: center;
 	min-width: var(--publicodes-control-icon);
 	height: var(--publicodes-control-icon);
-	/* its own gap, so it holds the chevron off the figure */
-	margin-left: var(--publicodes-space-xs);
 	padding: 0 var(--publicodes-chip-padding);
 	/* a number in a circle, drawn in the control's own ink: nothing is filled */
 	border: var(--publicodes-hairline) solid currentColor;
@@ -603,7 +613,6 @@
 .publicodes-page-link {
 	position: relative;
 	margin-left: var(--publicodes-space-xs);
-	vertical-align: middle;
 	color: var(--publicodes-blue);
 }
 /* a name a control needs to carry without showing it */
@@ -622,7 +631,10 @@
 	.publicodes-fold__count,
 	.publicodes-detail,
 	.publicodes-detail > *,
-	.publicodes-row {
+	.publicodes-row,
+	.publicodes-context-input__field,
+	.publicodes-switch__track,
+	.publicodes-switch__thumb {
 		transition: none;
 	}
 }
@@ -668,6 +680,95 @@
 .publicodes-rule-context > .publicodes-equation,
 .publicodes-rule-usage > .publicodes-equation {
 	margin-top: var(--publicodes-space-m);
+}
+
+/* ── l'édition du contexte : champs sobres en barre basse, interrupteur pour les booléens ── */
+.publicodes-context-input {
+	display: inline-flex;
+	align-items: baseline;
+	justify-content: flex-end;
+	justify-self: end;
+	gap: var(--publicodes-space-xs);
+}
+.publicodes-context-input__field {
+	font: inherit;
+	color: var(--publicodes-ink);
+	background: transparent;
+	border: 0;
+	border-bottom: var(--publicodes-hairline) solid var(--publicodes-muted);
+	padding: 0 var(--publicodes-space-xs) 2px;
+	text-align: right;
+	field-sizing: content;
+	min-width: 5ch;
+	max-width: 18ch;
+	transition: border-color var(--publicodes-motion-control)
+		var(--publicodes-motion-curve);
+}
+.publicodes-context-input__field::placeholder {
+	color: var(--publicodes-muted);
+}
+.publicodes-context-input__field[data-modified='true'] {
+	border-bottom-color: var(--publicodes-blue);
+}
+.publicodes-context-input__field:focus {
+	outline: none;
+	border-bottom-width: calc(var(--publicodes-hairline) * 2);
+	border-bottom-color: var(--publicodes-blue);
+	padding-bottom: 1px;
+}
+.publicodes-context-input__field[type='date'] {
+	min-width: auto;
+	max-width: none;
+	color-scheme: light dark;
+}
+.publicodes-context-input__unit {
+	color: var(--publicodes-muted);
+	white-space: nowrap;
+	user-select: none;
+}
+.publicodes-switch {
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+	gap: var(--publicodes-space-s);
+	font: inherit;
+	color: var(--publicodes-muted);
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+.publicodes-switch[aria-checked='true'] {
+	color: var(--publicodes-ink);
+}
+.publicodes-switch__label {
+	min-width: 3ch;
+	text-align: right;
+}
+.publicodes-switch__track {
+	display: inline-flex;
+	align-items: center;
+	width: 28px;
+	height: 16px;
+	padding: 2px;
+	border-radius: 999px;
+	background: var(--publicodes-rule);
+	transition: background-color var(--publicodes-motion-control)
+		var(--publicodes-motion-curve);
+}
+.publicodes-switch[aria-checked='true'] .publicodes-switch__track {
+	background: var(--publicodes-blue);
+}
+.publicodes-switch__thumb {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--publicodes-paper);
+	transition: translate var(--publicodes-motion-control)
+		var(--publicodes-motion-curve);
+}
+.publicodes-switch[aria-checked='true'] .publicodes-switch__thumb {
+	translate: 12px 0;
 }
 
 /* ── les listes de règles : l'index, et ce qui se sert d'une valeur ──

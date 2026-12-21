@@ -168,6 +168,8 @@ export interface Evaluation {
 export interface ContextEntryView {
 	name: string
 	address: string
+	type: string
+	unit?: string
 	state: ParameterState
 	/** The value comes from a stacked `contexte`, not from the reader's context. */
 	bound: boolean

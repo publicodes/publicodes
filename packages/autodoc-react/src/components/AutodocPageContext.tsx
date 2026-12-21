@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { ContextEditorState } from './AutodocContext'
 
 /**
  * What a page shares with the blocks under it: the only state the library keeps, and the
@@ -12,6 +13,8 @@ export interface AutodocPage {
 	toggleRow: (key: string) => void
 	/** Shows or hides the terms an equation holds back, by its id. */
 	toggleFold: (id: string, expanded: boolean) => void
+	/** Context editing controls, when enabled on `<Autodoc>` or `<RulePage>`. */
+	contextEditor?: ContextEditorState
 }
 
 export const AutodocPageContext = createContext<AutodocPage>({

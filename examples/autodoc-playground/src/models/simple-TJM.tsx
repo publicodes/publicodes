@@ -25,7 +25,7 @@ const context = {
 /** Le calcul sous un contexte fourni : le TJM du lecteur, et ses 21 jours par défaut. */
 export function SimpleTjmDoc() {
 	return (
-		<Autodoc Link={createPathLink(pages)}>
+		<Autodoc Link={createPathLink(pages)} editableContext>
 			<DocumentationPage
 				module={model}
 				ast={asAst(ast)}
