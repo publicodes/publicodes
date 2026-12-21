@@ -1,6 +1,6 @@
 /** Le bloc du contexte : le fil des contextes et les paramètres que le calcul a lus. */
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { render, screen } from '@testing-library/react'
 import type { ContextBlockView, OperandView } from '@publicodes/autodoc-core'
 import { RuleContext } from '../blocks/RuleContext'
 import { Autodoc, type AutodocLinkProps } from '../components/AutodocContext'
@@ -13,8 +13,6 @@ const linkTo =
 			{children}
 		</a>
 	)
-
-afterEach(cleanup)
 
 const row = (
 	name: string,

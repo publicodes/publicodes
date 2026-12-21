@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
 import type { RulePageState } from './useRulePage'
 import { useRulePage } from './useRulePage'
 import { RulePage } from './blocks/RulePage'
@@ -30,8 +30,6 @@ const buttonTo =
 			{children}
 		</button>
 	)
-
-afterEach(cleanup)
 
 const position = {
 	file: 'test.publicodes',
