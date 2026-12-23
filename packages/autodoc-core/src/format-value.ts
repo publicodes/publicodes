@@ -10,6 +10,7 @@ export type FormatType =
 // dizaines de milliers, la projection lit toute l'expression pour en garder quelques lignes
 const NUMBERS = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
 const DATES = new Intl.DateTimeFormat('fr-FR')
+const UTC_DATES = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC' })
 
 function formatNumber(value: number, unit?: string): string {
 	const formatted = NUMBERS.format(value)
@@ -35,7 +36,14 @@ function formatBoolean(value: boolean): string {
 
 function formatDate(value: string | Date): string {
 	const date = typeof value === 'string' ? new Date(value) : value
-	return DATES.format(date)
+	// A Date loses its original syntax. At UTC midnight even an instant looks
+	// like a compiler-generated calendar day, so the calendar day takes priority.
+	// Timestamp strings still carry a time and keep their local rendering.
+	const isCalendarDate =
+		typeof value === 'string' ?
+			/^\d{4}-\d{2}(-\d{2})?$/.test(value)
+		:	date.getTime() % 86_400_000 === 0
+	return (isCalendarDate ? UTC_DATES : DATES).format(date)
 }
 
 export function formatValue(
