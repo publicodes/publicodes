@@ -35,9 +35,9 @@ Should generalize the least precise side:
   'generalize to number . max of':
     value: number
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'generalize to number . power with unit':
     value: number
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
 

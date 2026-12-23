@@ -120,7 +120,7 @@ describe('un remplacement actif', () => {
 					expr(constant(1)),
 				),
 			},
-			taux: { value: notDefined(), unit: 'aucune' },
+			taux: { value: notDefined(), unit: 'ratio' },
 			acre: { value: expr(constant(15)), unit: '%' },
 		})
 		const line = projectRule(

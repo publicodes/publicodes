@@ -24,7 +24,7 @@ export const unitOf = (node: {
 	unit?: string
 }): string | undefined => {
 	if (node.type !== 'number') return undefined
-	return node.unit === undefined || node.unit === 'aucune' ?
+	return node.unit === undefined || node.unit === 'ratio' ?
 			undefined
 		:	node.unit
 }

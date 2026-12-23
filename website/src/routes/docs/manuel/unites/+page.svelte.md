@@ -1,10 +1,14 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 title: Unités
 ---
 
-Pour fiabiliser les calculs et faciliter leur compréhension, on peut préciser
-l'unité d'un nombre :
+Publicodes permet de préciser l'unité d'une valeur de type
+[nombre](/docs/manuel/types/#nombres). L'objectif est de permettre une meilleure
+compréhension des calculs en précisant directement dans le calcul l'unité des
+valeurs manipulées. La **cohérence de ces unités est vérifiée automatiquement à
+la compilation**, ce qui permet de détecter des erreurs de logique dans les
+formules.
 
 ```publicodes title="Exemple avec unité"
 prix d'un repas: 10 €/repas
@@ -33,7 +37,9 @@ Dans l'exemple ci-dessus, Publicodes détecte une erreur car les termes de
 l'addition ont des unités incompatibles : d'un côté on a des `€` et de l'autre
 des `€/repas`.
 
-Cette incohérence d'unité témoigne d'une erreur de logique. Ici, une manière de corriger l'erreur peut être de factoriser la variable "nombre de repas" dans la formule du "prix total".
+Cette incohérence d'unité témoigne d'une erreur de logique. Ici, une manière de
+corriger l'erreur peut être de factoriser la variable "nombre de repas" dans la
+formule du "prix total".
 
 ```publicodes
 prix d'un repas: 10 €/repas
@@ -52,7 +58,9 @@ les unités, l'unité `€ / mois` doit être notée `€/mois`.
 
 <Callout type="info" title="Pluralisation non implémentée">
 
-À l'heure actuel, Publicodes ne gère pas la [pluralisation des unités](https://github.com/publicodes/publicodes/discussions/199). Il faut donc écrire `3 jour` et non `3 jours`.
+À l'heure actuel, Publicodes ne gère pas la [pluralisation des
+unités](https://github.com/publicodes/publicodes/discussions/199). Il faut donc
+écrire `3 jour` et non `3 jours`.
 
 </Callout>
 
@@ -81,11 +89,14 @@ salaire annuel:
 - `g` / `kg` / `mg`
 - `km` / `m` / `cm` / `mm`
 
-Si vous souhaitez en ajouter d'autres, n'hésitez pas à proposer une pull request ([voir le code source concerné](https://github.com/publicodes/publicodes/blob/2ffef27378e370f9ee018efee1e383e4e7966746/packages/core/src/units.ts#L183)).
+Si vous souhaitez en ajouter d'autres, n'hésitez pas à proposer une pull request
+([voir le code source
+concerné](https://github.com/publicodes/publicodes/blob/2ffef27378e370f9ee018efee1e383e4e7966746/packages/core/src/units.ts#L183)).
 
 ## Puissances
 
-Il est possible d'utiliser des puissances dans les unités. Pour cela, on ajoute l'exposant à la fin de l'unité.
+Il est possible d'utiliser des puissances dans les unités. Pour cela, on ajoute
+l'exposant à la fin de l'unité.
 
 ```publicodes
 accélération: 9.81 m/s2
@@ -99,7 +110,8 @@ vitesse après 3 secondes: 9.81 m/s2 * 3s
 
 ## Pourcentage `%`
 
-Il est possible de préciser un pourcentage comme unité. Un pourcentage est une unité "neutre", sans dimension, qui exprime un rapport entre deux valeurs.
+Il est possible de préciser un pourcentage comme unité. Un pourcentage est une
+unité "neutre", sans dimension, qui exprime un rapport entre deux valeurs.
 
 Un pourcentage peut être converti en valeur numérique sans unité.
 
@@ -111,13 +123,15 @@ taux de TVA:
 
 ### Opérations sur les pourcentages
 
-L'addition d'un nombre et d'un pourcentage revient à ajouter le pourcentage à ce nombre. De même pour la soustraction.
+L'addition d'un nombre et d'un pourcentage revient à ajouter le pourcentage à ce
+nombre. De même pour la soustraction.
 
 ```publicodes
 prix TTC: 10€ + 20%
 ```
 
-En revanche, le résultat de l'addition de deux pourcentages est bien la somme des deux nombres :
+En revanche, le résultat de l'addition de deux pourcentages est bien la somme
+des deux nombres :
 
 ```publicodes
 réduction: 2.4% + 5.0%
@@ -131,7 +145,9 @@ Il est possible de combiner un pourcentage à une unité.
 taxe: 2.4%/voitures
 ```
 
-En revanche, dans ce cas, les opérations + et - se comporteront comme pour les unités classiques, et des erreurs seront levées si les unités ne sont pas compatibles.
+En revanche, dans ce cas, les opérations + et - se comporteront comme pour les
+unités classiques, et des erreurs seront levées si les unités ne sont pas
+compatibles.
 
 ```publicodes
 valeur: 4 voitures + 2.4%/voitures

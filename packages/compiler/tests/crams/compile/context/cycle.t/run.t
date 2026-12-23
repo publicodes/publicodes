@@ -18,8 +18,8 @@ Valid :
         $evaluate(_______out, rules['out'].params, params, options),
       /** @type {"number"} */
       type: "number",
-      /** @type {"aucune"} */
-      unit: "aucune",
+      /** @type {"ratio"} */
+      unit: "ratio",
       /**
        * Parameter list for "out"
        * @type {Array<keyof outParams>}
@@ -42,8 +42,8 @@ Valid :
         $evaluate(_______c, rules['c'].params, params, options),
       /** @type {"number"} */
       type: "number",
-      /** @type {"aucune"} */
-      unit: "aucune",
+      /** @type {"ratio"} */
+      unit: "ratio",
       /**
        * Parameter list for "c"
        * @type {Array<keyof cParams>}

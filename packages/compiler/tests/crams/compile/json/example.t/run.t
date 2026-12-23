@@ -794,7 +794,7 @@ Valid json doc :
     },
     "h": {
       "type": "number",
-      "unit": "aucune",
+      "unit": "ratio",
       "id": "a873ee6a3f387ed2184e5dc35a93f0a8",
       "position": {
         "file": "./rules.publicodes",
@@ -804,7 +804,7 @@ Valid json doc :
       "value_mechanism": {
         "kind": "value",
         "type": "number",
-        "unit": "aucune",
+        "unit": "ratio",
         "id": "35d43e7441c7924cef83732eab21b96c",
         "position": {
           "file": "./rules.publicodes",
@@ -815,7 +815,7 @@ Valid json doc :
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
-            "unit": "aucune",
+            "unit": "ratio",
             "id": "ba13ad44488e1ac0c88acec92caf8190",
             "position": {
               "file": "./rules.publicodes",
@@ -825,7 +825,7 @@ Valid json doc :
             "parameters": {
               "kind": "constant",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "parameters": { "kind": "const_number", "value": 30.0 },
               "id": "ba13ad44488e1ac0c88acec92caf8190",
               "position": {
@@ -842,7 +842,7 @@ Valid json doc :
         {
           "kind": "applicable_if",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "39b29728296e2cc1b4d11e0a4a45e25f",
           "position": {
             "file": "./rules.publicodes",
@@ -903,7 +903,7 @@ Valid json doc :
     },
     "i": {
       "type": "number",
-      "unit": "aucune",
+      "unit": "ratio",
       "id": "fc9d09d48ec15f5372b25c2be39b0305",
       "position": {
         "file": "./rules.publicodes",
@@ -913,7 +913,7 @@ Valid json doc :
       "value_mechanism": {
         "kind": "value",
         "type": "number",
-        "unit": "aucune",
+        "unit": "ratio",
         "id": "c5e75a6765b3a6acf3ac4b0a3426a3ff",
         "position": {
           "file": "./rules.publicodes",
@@ -924,7 +924,7 @@ Valid json doc :
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
-            "unit": "aucune",
+            "unit": "ratio",
             "id": "5ce095ead6d17e7566d6c247acef5000",
             "position": {
               "file": "./rules.publicodes",
@@ -934,7 +934,7 @@ Valid json doc :
             "parameters": {
               "kind": "constant",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "parameters": { "kind": "const_number", "value": 30.0 },
               "id": "5ce095ead6d17e7566d6c247acef5000",
               "position": {
@@ -951,7 +951,7 @@ Valid json doc :
         {
           "kind": "not_applicable_if",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "1bc64045dbe0fa998ca46b829d93582a",
           "position": {
             "file": "./rules.publicodes",
@@ -1012,7 +1012,7 @@ Valid json doc :
     },
     "j": {
       "type": "number",
-      "unit": "aucune",
+      "unit": "ratio",
       "id": "f908b43d24058caa2b466a2dec01dfcf",
       "position": {
         "file": "./rules.publicodes",
@@ -1022,7 +1022,7 @@ Valid json doc :
       "value_mechanism": {
         "kind": "not_defined",
         "type": "number",
-        "unit": "aucune",
+        "unit": "ratio",
         "id": "ed282c7af3158bb37ca9ca3594e174c1",
         "position": {
           "file": "./rules.publicodes",
@@ -1034,7 +1034,7 @@ Valid json doc :
         {
           "kind": "type_def",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "f0fc44614472f2411212b3b9322355a4",
           "position": {
             "file": "./rules.publicodes",
@@ -1046,7 +1046,7 @@ Valid json doc :
         {
           "kind": "default",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "1f587736b64cef6029098dfc0693bb85",
           "position": {
             "file": "./rules.publicodes",
@@ -1057,7 +1057,7 @@ Valid json doc :
             "value_mechanism": {
               "kind": "expr",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "id": "84df7d804a45ff606ee13a96911d8a67",
               "position": {
                 "file": "./rules.publicodes",
@@ -1067,7 +1067,7 @@ Valid json doc :
               "parameters": {
                 "kind": "constant",
                 "type": "number",
-                "unit": "aucune",
+                "unit": "ratio",
                 "parameters": { "kind": "const_number", "value": 20.0 },
                 "id": "84df7d804a45ff606ee13a96911d8a67",
                 "position": {
@@ -1084,7 +1084,7 @@ Valid json doc :
     },
     "k": {
       "type": "number",
-      "unit": "aucune",
+      "unit": "ratio",
       "id": "1adc3c522e63676241fa9249cb8337a1",
       "position": {
         "file": "./rules.publicodes",
@@ -1094,7 +1094,7 @@ Valid json doc :
       "value_mechanism": {
         "kind": "value",
         "type": "number",
-        "unit": "aucune",
+        "unit": "ratio",
         "id": "c182dadade59473e4513f318d58d359a",
         "position": {
           "file": "./rules.publicodes",
@@ -1105,7 +1105,7 @@ Valid json doc :
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
-            "unit": "aucune",
+            "unit": "ratio",
             "id": "cd721d4fcfcc8f9609ec43fc77fca9b4",
             "position": {
               "file": "./rules.publicodes",
@@ -1115,7 +1115,7 @@ Valid json doc :
             "parameters": {
               "kind": "constant",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "parameters": { "kind": "const_number", "value": 4.0 },
               "id": "cd721d4fcfcc8f9609ec43fc77fca9b4",
               "position": {
@@ -1132,7 +1132,7 @@ Valid json doc :
         {
           "kind": "ceiling",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "cbffa577b5ef6590fc331ae722581f52",
           "position": {
             "file": "./rules.publicodes",
@@ -1143,7 +1143,7 @@ Valid json doc :
             "value_mechanism": {
               "kind": "expr",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "id": "d5ce8897c6b6a25996543675a152f86b",
               "position": {
                 "file": "./rules.publicodes",
@@ -1153,7 +1153,7 @@ Valid json doc :
               "parameters": {
                 "kind": "constant",
                 "type": "number",
-                "unit": "aucune",
+                "unit": "ratio",
                 "parameters": { "kind": "const_number", "value": 2.3 },
                 "id": "d5ce8897c6b6a25996543675a152f86b",
                 "position": {
@@ -1170,7 +1170,7 @@ Valid json doc :
     },
     "l": {
       "type": "number",
-      "unit": "aucune",
+      "unit": "ratio",
       "id": "a5b8a8a1af617f26a9021e657a8817e8",
       "position": {
         "file": "./rules.publicodes",
@@ -1180,7 +1180,7 @@ Valid json doc :
       "value_mechanism": {
         "kind": "value",
         "type": "number",
-        "unit": "aucune",
+        "unit": "ratio",
         "id": "f96c7bd9a4ecf1e36b765ef3216367aa",
         "position": {
           "file": "./rules.publicodes",
@@ -1191,7 +1191,7 @@ Valid json doc :
           "value_mechanism": {
             "kind": "expr",
             "type": "number",
-            "unit": "aucune",
+            "unit": "ratio",
             "id": "c796b16d2d083caeb55a7c78b5bc2600",
             "position": {
               "file": "./rules.publicodes",
@@ -1201,7 +1201,7 @@ Valid json doc :
             "parameters": {
               "kind": "constant",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "parameters": { "kind": "const_number", "value": 2.0 },
               "id": "c796b16d2d083caeb55a7c78b5bc2600",
               "position": {
@@ -1218,7 +1218,7 @@ Valid json doc :
         {
           "kind": "floor",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "6e269c21a93d755d255f57d7b83b7340",
           "position": {
             "file": "./rules.publicodes",
@@ -1229,7 +1229,7 @@ Valid json doc :
             "value_mechanism": {
               "kind": "expr",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "id": "378eb44631c56c19d80e8e0d377e8975",
               "position": {
                 "file": "./rules.publicodes",
@@ -1239,7 +1239,7 @@ Valid json doc :
               "parameters": {
                 "kind": "constant",
                 "type": "number",
-                "unit": "aucune",
+                "unit": "ratio",
                 "parameters": { "kind": "const_number", "value": 3.0 },
                 "id": "378eb44631c56c19d80e8e0d377e8975",
                 "position": {
@@ -1256,7 +1256,7 @@ Valid json doc :
     },
     "m": {
       "type": "number",
-      "unit": "aucune",
+      "unit": "ratio",
       "id": "feb0419b5ba3943aedd3daad71c8ca70",
       "position": {
         "file": "./rules.publicodes",
@@ -1266,7 +1266,7 @@ Valid json doc :
       "value_mechanism": {
         "kind": "not_defined",
         "type": "number",
-        "unit": "aucune",
+        "unit": "ratio",
         "id": "5406acb47c400416d4bf2a80a64d7c6a",
         "position": {
           "file": "./rules.publicodes",
@@ -1278,7 +1278,7 @@ Valid json doc :
         {
           "kind": "round_nearest",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "8d5540fd0d1c6d8cf6546ac4daaddb77",
           "position": {
             "file": "./rules.publicodes",
@@ -1289,7 +1289,7 @@ Valid json doc :
             "value_mechanism": {
               "kind": "expr",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "id": "19b81eaaaba9da35c16c50dcd0acea17",
               "position": {
                 "file": "./rules.publicodes",
@@ -1299,7 +1299,7 @@ Valid json doc :
               "parameters": {
                 "kind": "constant",
                 "type": "number",
-                "unit": "aucune",
+                "unit": "ratio",
                 "parameters": { "kind": "const_number", "value": 2.3 },
                 "id": "19b81eaaaba9da35c16c50dcd0acea17",
                 "position": {
@@ -1316,7 +1316,7 @@ Valid json doc :
     },
     "n": {
       "type": "number",
-      "unit": "aucune",
+      "unit": "ratio",
       "id": "bc2956781cef1d6b192a53f236957ce4",
       "position": {
         "file": "./rules.publicodes",
@@ -1326,7 +1326,7 @@ Valid json doc :
       "value_mechanism": {
         "kind": "not_defined",
         "type": "number",
-        "unit": "aucune",
+        "unit": "ratio",
         "id": "3845f322834ca830e57c8997bd012476",
         "position": {
           "file": "./rules.publicodes",
@@ -1338,7 +1338,7 @@ Valid json doc :
         {
           "kind": "round_down",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "678bf07e09565916a3f61acb89de8d54",
           "position": {
             "file": "./rules.publicodes",
@@ -1349,7 +1349,7 @@ Valid json doc :
             "value_mechanism": {
               "kind": "expr",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "id": "7dcf7c1e83a5857fada6e7985960794b",
               "position": {
                 "file": "./rules.publicodes",
@@ -1359,7 +1359,7 @@ Valid json doc :
               "parameters": {
                 "kind": "constant",
                 "type": "number",
-                "unit": "aucune",
+                "unit": "ratio",
                 "parameters": { "kind": "const_number", "value": 2.3 },
                 "id": "7dcf7c1e83a5857fada6e7985960794b",
                 "position": {
@@ -1376,7 +1376,7 @@ Valid json doc :
     },
     "o": {
       "type": "number",
-      "unit": "aucune",
+      "unit": "ratio",
       "id": "2e34e40ae3e1e5f74ea181ba6d14615a",
       "position": {
         "file": "./rules.publicodes",
@@ -1386,7 +1386,7 @@ Valid json doc :
       "value_mechanism": {
         "kind": "not_defined",
         "type": "number",
-        "unit": "aucune",
+        "unit": "ratio",
         "id": "63e7e5b054395406113171ff8c23acbc",
         "position": {
           "file": "./rules.publicodes",
@@ -1398,7 +1398,7 @@ Valid json doc :
         {
           "kind": "round_up",
           "type": "number",
-          "unit": "aucune",
+          "unit": "ratio",
           "id": "7349f6b8921332c6222b2649ebba9b69",
           "position": {
             "file": "./rules.publicodes",
@@ -1409,7 +1409,7 @@ Valid json doc :
             "value_mechanism": {
               "kind": "expr",
               "type": "number",
-              "unit": "aucune",
+              "unit": "ratio",
               "id": "974a73fb25bfb3b0e5c598b50593ae96",
               "position": {
                 "file": "./rules.publicodes",
@@ -1419,7 +1419,7 @@ Valid json doc :
               "parameters": {
                 "kind": "constant",
                 "type": "number",
-                "unit": "aucune",
+                "unit": "ratio",
                 "parameters": { "kind": "const_number", "value": 2.3 },
                 "id": "974a73fb25bfb3b0e5c598b50593ae96",
                 "position": {

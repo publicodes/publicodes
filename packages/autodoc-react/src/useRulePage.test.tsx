@@ -238,7 +238,7 @@ describe('the host’s navigation modes', () => {
 		parameters: module.parameters,
 		basePath: '/doc',
 	})
-	const ProbeStack = () => <p>{useContextStack() || 'aucune'}</p>
+	const ProbeStack = () => <p>{useContextStack() || 'ratio'}</p>
 
 	it('writes paths of its own, under a prefix', () => {
 		render(

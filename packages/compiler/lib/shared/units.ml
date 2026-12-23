@@ -7,9 +7,11 @@ type t = int Map.M(Unit).t [@@deriving equal, compare, sexp]
 
 let empty = Map.empty (module Unit)
 
+let ratio_unit = "ratio"
+
 let pp formatter unit =
   let open Stdlib.Format in
-  if Map.is_empty unit then fprintf formatter "aucune"
+  if Map.is_empty unit then fprintf formatter "%s" ratio_unit
   else
     let map_to_list map =
       Map.to_alist map

@@ -16,8 +16,8 @@ Pow mechanism should be correctly parsed:
         $evaluate(_______a, rules['a'].params, params, options),
       /** @type {"number"} */
       type: "number",
-      /** @type {"aucune"} */
-      unit: "aucune",
+      /** @type {"ratio"} */
+      unit: "ratio",
       /**
        * Parameter list for "a"
        * @type {Array<keyof aParams>}
