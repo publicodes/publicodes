@@ -99,7 +99,7 @@
 		{/if}
 
 		<div
-			class="sticky top-16 hidden max-h-[calc(100vh-4rem)] w-48 shrink-0 overflow-auto pt-16 text-sm lg:block">
+			class="sticky top-16 hidden max-h-[calc(100vh-4rem)] w-fit shrink-0 overflow-auto pt-16 text-sm lg:block">
 			{@render MenuRight()}
 		</div>
 	</div>
@@ -144,8 +144,11 @@
 				Sur cette page
 			</h2>
 			<ul>
-				{#each headings as { title, slug }}
-					<li class="p-2">
+				{#each headings as { title, slug, level }}
+					{@const paddingLeft = (level - 2) * 0.5 + 0.5}
+					<li
+						style:padding-top={level === 2 ? '0.75rem' : '0.25rem'}
+						style:padding-left={`${paddingLeft}rem`}>
 						<a
 							class="font-regular text-slate-700 hover:text-primary-400"
 							href={`#${slug}`}

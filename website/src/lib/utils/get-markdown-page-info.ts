@@ -18,7 +18,7 @@ export function getMarkdownPagesInfo<Metadata>(
 			const metadata = pageContent.metadata;
 
 			metadata.headings = metadata.headings.filter(
-				(heading) => heading.level === 2
+				({ level }) => level >= 2 && level <= 3
 			);
 			path = path
 				.replace(/^.*\/routes/, '')
