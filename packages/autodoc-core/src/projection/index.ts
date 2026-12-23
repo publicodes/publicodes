@@ -363,6 +363,8 @@ const inputRow = (
 })
 
 export { projectContextBlock } from './stack'
+export { projectRuleReplacements } from './replacements'
+export type { RuleReplacementsOptions } from './replacements'
 export { projectUsageRows } from './usage'
 export type { UsageOptions, UsageTarget } from './usage'
 export type { ContextBlockView } from './stack'

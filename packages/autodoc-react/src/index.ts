@@ -24,6 +24,7 @@ export {
 	RuleLink,
 	RulePage,
 	RuleProvenance,
+	RuleReplacements,
 	RuleUsage,
 } from './blocks'
 export type { RulePageProps } from './blocks'

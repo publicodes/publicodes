@@ -20,6 +20,7 @@ export type {
 export {
 	projectContextBlock,
 	projectExplanation,
+	projectRuleReplacements,
 	projectUsageRows,
 	projectRule,
 	openRow,
@@ -35,6 +36,7 @@ export type {
 	RelatedRuleView,
 	OperandView,
 	ProjectionOptions,
+	RuleReplacementsOptions,
 	RuleView,
 	ValueView,
 } from './projection'

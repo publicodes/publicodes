@@ -12,6 +12,7 @@ import { RuleComputation } from './RuleComputation'
 import { RuleContext } from './RuleContext'
 import { RuleDescription } from './RuleDescription'
 import { RuleHeader } from './RuleHeader'
+import { RuleReplacements } from './RuleReplacements'
 import { RuleUsage } from './RuleUsage'
 
 export interface RulePageProps {
@@ -43,7 +44,7 @@ export function RulePage({
 	evaluation,
 }: RulePageProps): ReactElement {
 	const carried = useContextStack()
-	const { rule, contextBlock, usage, page } = useRulePage({
+	const { rule, contextBlock, replacements, usage, page } = useRulePage({
 		module,
 		ast,
 		rule: ruleName,
@@ -58,6 +59,7 @@ export function RulePage({
 				<RuleDescription description={rule.description} />
 				<RuleComputation view={rule} />
 				{contextBlock !== null && <RuleContext view={contextBlock} />}
+				{replacements !== null && <RuleReplacements view={replacements} />}
 				<RuleUsage rows={usage} />
 			</div>
 		</AutodocPageContext.Provider>
