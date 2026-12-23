@@ -36,18 +36,18 @@ Replacements should be correctly be inferred in enumerations:
   'a2':
     value: (10.000000|20.000000|30.000000)
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'a3':
     value: (10.000000|20.000000)
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'a4':
     value: "foo"
     type: "text",
   'b4':
     value: 42.000000
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'simple replacement . a':
     value: (10.000000|20.000000)
     type: "number",
@@ -59,26 +59,26 @@ Replacements should be correctly be inferred in enumerations:
   'simple variation':
     value: (10.000000|20.000000|30.000000)
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'by default':
     value: (10.000000|20.000000)
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'same rule replaced with different types . a':
     value: "foo"
     type: "text",
   'same rule replaced with different types . b':
     value: 42.000000
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'generalization of an enum . simple literal':
     value: 1.000000
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'generalization of an enum . sum':
     value: number
     type: "number",
-    unit: "aucune",
+    unit: "ratio",
   'inferred enum could be a subset of the explicit type':
     value: ('foo'|'bar'|'toot')
     type: "symbol",

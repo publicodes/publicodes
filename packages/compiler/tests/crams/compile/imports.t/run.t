@@ -42,8 +42,8 @@ Check root exports :
         $evaluate(_result, params, options),
       /** @type {"number"} */
       type: "number",
-      /** @type {"aucune"} */
-      unit: "aucune",
+      /** @type {"ratio"} */
+      unit: "ratio",
       /**
        * Parameter list for "result"
        * @type {Array<keyof resultParams>}
@@ -66,8 +66,8 @@ Check root exports :
         $evaluate(_module_c_·_regle_c, params, options),
       /** @type {"number"} */
       type: "number",
-      /** @type {"aucune"} */
-      unit: "aucune",
+      /** @type {"ratio"} */
+      unit: "ratio",
       /**
        * Parameter list for "module c . regle c"
        * @type {Array<keyof module_c_·_regle_cParams>}

@@ -199,7 +199,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:11:9 ══
     10 │   valeur: 5
     11 │   unité:
-       │          unité: aucune
+       │          unité: ratio
        ╒══  mechanism/rules.publicodes:13:13 ══
     12 │ 
     13 │ test b: b + 4 € # KO

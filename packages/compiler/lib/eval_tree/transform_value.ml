@@ -28,6 +28,12 @@ let get_unit_exn typ =
 
 let percent_power unit = Map.find unit "%" |> Option.value ~default:0
 
+(** [is_ratio unit] is true for the unit of a dimensionless value coming from a
+    simplification (e.g. [10 € / 10 €]). Such a value is *not* a percentage: it
+    is a plain number (see
+    https://github.com/publicodes/publicodes/issues/931). *)
+let is_ratio unit = Units.is_ratio unit
+
 (** [transform_percent typ pos op left_value right_value] transforms a
     binary operation and handles the case where there is a percentage involved
     by multiplying by 100 to convert to the correct unit.
@@ -67,6 +73,12 @@ let transform_percent typ pos op left_value right_value =
     let left_has_percent = percent_power left_unit <> 0 in
     let right_has_percent = percent_power right_unit <> 0 in
     match op with
+    | Shared_ast.Mul, _ when left_has_percent && is_ratio right_unit ->
+        (* [x % * ratio] is a percentage: the ratio is a plain number, so the
+           percentage must be converted to its plain value. *)
+        Binary_op (op, scale left_value factor, right_value)
+    | Shared_ast.Mul, _ when right_has_percent && is_ratio left_unit ->
+        Binary_op (op, left_value, scale right_value factor)
     | Shared_ast.Mul, _ when left_has_percent ->
         Binary_op (op, scale left_value factor, right_value)
     | Shared_ast.Mul, _ when right_has_percent ->

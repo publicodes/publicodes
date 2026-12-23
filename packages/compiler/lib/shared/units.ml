@@ -7,9 +7,18 @@ type t = int Map.M(Unit).t [@@deriving equal, compare, sexp]
 
 let empty = Map.empty (module Unit)
 
+(** The name of the unit used to represent a dimensionless value that is the
+    result of a simplification (e.g. [10 € / 10 €]). It is *not* a synonym of
+    "no unit": a [ratio] cannot be combined with any other unit, and in
+    particular it is not compatible with [%] (see
+    https://github.com/publicodes/publicodes/issues/931). *)
+let ratio_name = "ratio"
+
+let ratio = Map.singleton (module Unit) ratio_name 1
+
 let pp formatter unit =
   let open Stdlib.Format in
-  if Map.is_empty unit then fprintf formatter "aucune"
+  if Map.is_empty unit then fprintf formatter "%s" ratio_name
   else
     let map_to_list map =
       Map.to_alist map
@@ -64,6 +73,8 @@ let parse_unit (unit : string) : t =
     denom
 
 let equal (unit1 : t) (unit2 : t) : bool = Map.equal Int.equal unit1 unit2
+
+let is_ratio (unit : t) : bool = equal unit ratio
 
 let same_class (unit1 : t) (unit2 : t) : bool =
   (* Remove '%' unit in both and compare *)

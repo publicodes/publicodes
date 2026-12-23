@@ -51,6 +51,43 @@ c: 50% + 1
 `).rejects.toThrowError('unités non compatibles')
 	})
 
+	it('pourcentage et expression sans unité sont incompatibles', async () => {
+		expect(yaml`
+a: 3 + 3%/an
+`).rejects.toThrowError('unités non compatibles')
+		expect(yaml`
+a: 3€/10€ + 10%
+`).rejects.toThrowError('unités non compatibles')
+
+		const { b } = await yaml`
+a:
+  valeur: 4
+  unité: aucune
+b: 3 + a
+`
+		expect(b.evaluate().value).toEqual(7)
+		expect(b.unit).toBe('aucune')
+
+		expect(yaml`
+a:
+  valeur: 4
+  unité: aucune
+b: 3% + a
+`).rejects.toThrowError('unités non compatibles')
+		expect(yaml`
+a:
+  valeur: 4
+  unité: aucune
+b: 3% + (4 + a)
+`).rejects.toThrowError('unités non compatibles')
+		expect(yaml`
+a:
+  valeur: 4
+  unité: aucune
+b: (3% + 4) + a
+`).rejects.toThrowError('unités non compatibles')
+	})
+
 	it('mélange de pourcentages et de valeurs sans unité dans une liste', async () => {
 		const { somme, moyenne, minimum, maximum } = await yaml`
     somme:
