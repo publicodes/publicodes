@@ -49,8 +49,10 @@ let transform_percent typ pos op left_value right_value =
   let expr = Binary_op (op, left_value, right_value) in
   if Units.equal op_unit unit then expr
   else
-    let percent_pow_from = Map.find op_unit "%" |> Option.value ~default:0 in
-    let percent_pow_to = Map.find unit "%" |> Option.value ~default:0 in
+    let percent_pow_from =
+      Units.get_pow op_unit "%" |> Option.value ~default:0
+    in
+    let percent_pow_to = Units.get_pow unit "%" |> Option.value ~default:0 in
     Binary_op
       ( Mark.mk_pos ~pos Shared_ast.Mul
       , Tree.mk_value ~meta:typ ~pos expr
