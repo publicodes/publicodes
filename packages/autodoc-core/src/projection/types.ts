@@ -207,6 +207,8 @@ export interface RelatedRuleView {
  * whole projection.
  */
 export interface LookupCtx {
+	/** Preserve numeric operands whose displayed precision affects the formula. */
+	preciseNumbers?: boolean
 	ast: Ast.PublicodeAST
 	trace: Trace | undefined
 	contextStackId: ContextStackId
@@ -220,6 +222,8 @@ export interface LookupCtx {
  * imported, so the per-node modules never import each other in a cycle.
  */
 export interface Ctx extends LookupCtx {
+	/** Locally supplied parameters whose final value is missing from the trace. */
+	untracedBindings?: ReadonlySet<string>
 	/** The rows the reader has opened, by rule address. */
 	expanded: ReadonlySet<string>
 	/** The fold controls the reader has touched, by mechanism id. */

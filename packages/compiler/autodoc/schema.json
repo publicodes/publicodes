@@ -121,6 +121,7 @@
 		},
 		"evaluable": {
 			"title": "Chained value",
+			"type": "object",
 			"required": ["value_mechanism", "chained_mechanisms"],
 			"properties": {
 				"value_mechanism": {
@@ -358,6 +359,9 @@
 				},
 				{
 					"$ref": "#/$defs/mechanisms/round_nearest"
+				},
+				{
+					"$ref": "#/$defs/mechanisms/abatement"
 				}
 			]
 		},
@@ -872,6 +876,25 @@
 						"properties": {
 							"kind": {
 								"const": "round_nearest"
+							},
+							"parameters": {
+								"$ref": "#/$defs/evaluable"
+							}
+						}
+					},
+					{
+						"$ref": "#/$defs/compiler_metadata"
+					}
+				]
+			},
+			"abatement": {
+				"title": "Abatement mechanism",
+				"allOf": [
+					{
+						"required": ["kind", "parameters"],
+						"properties": {
+							"kind": {
+								"const": "abatement"
 							},
 							"parameters": {
 								"$ref": "#/$defs/evaluable"

@@ -2,6 +2,7 @@ import type * as Ast from '../../ast'
 import type { Ctx, EquationView, MechanismView, RawOperand } from '../types'
 import { finishEquation } from '../operand'
 import {
+	adjustedTerm,
 	contextInside,
 	contextModifier,
 	contextOf,
@@ -62,6 +63,7 @@ export function projectNode(
 		const equation = finishEquation(
 			{
 				...view,
+				inlineTerm: adjustedTerm(view, node, under, bound !== null),
 				operands,
 				result,
 				modifiers: bound === null ? view.modifiers : [...view.modifiers, bound],

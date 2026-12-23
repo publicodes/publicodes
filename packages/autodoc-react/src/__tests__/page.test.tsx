@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { PublicodeAST } from '@publicodes/autodoc-core/ast'
+import type {
+	ChainedMechanism,
+	ChainedValue,
+	Expression,
+	PublicodeAST,
+} from '@publicodes/autodoc-core/ast'
 import type { CompiledRules, Trace, TraceValue } from '@publicodes/autodoc-core'
 import { Autodoc, type AutodocLinkProps } from '../components/AutodocContext'
 import { RuleIndex } from '../blocks/RuleIndex'
@@ -37,34 +42,38 @@ const position = {
 	end: { index: 1, line: 1, column: 2 },
 }
 
-const expr = (id: string, parameters: unknown) => ({
+const expr = (
+	id: string,
+	parameters: Expression,
+	unit = '€',
+): ChainedValue => ({
 	value_mechanism: {
 		kind: 'expr',
 		id,
 		type: 'number',
-		unit: '€',
+		unit,
 		position,
 		parameters,
 	},
 	chained_mechanisms: [],
 })
 
-const ref = (id: string, rule: string) => ({
+const ref = (id: string, rule: string, unit = '€'): Expression => ({
 	kind: 'ref',
 	id,
 	type: 'number',
-	unit: '€',
+	unit,
 	position,
 	parameters: { rule },
 })
 
-const constant = (id: string, value: number) => ({
+const constant = (id: string, value: number, unit = '€'): Expression => ({
 	kind: 'constant',
 	id,
 	type: 'number',
-	unit: '€',
+	unit,
 	position,
-	parameters: { kind: 'const_number', value, unit: '€' },
+	parameters: { kind: 'const_number', value, unit },
 })
 
 const ast = {
@@ -1287,4 +1296,475 @@ describe('le site d’une référence', () => {
 		)
 		expect(fold?.getAttribute('aria-expanded')).toBe('true')
 	})
+})
+
+it.each([
+	{ complete: true, nested: false },
+	{ complete: false, nested: false },
+	{ complete: true, nested: true },
+	{ complete: false, nested: true },
+	{ complete: true, nested: false, sum: true },
+	{ complete: false, nested: false, sum: true },
+])(
+	'shows only a confirmed capped rate (case %#)',
+	({ complete, nested, sum }) => {
+		const wrap = (
+			id: string,
+			value: ChainedValue,
+			unit: string,
+		): ChainedValue =>
+			nested ?
+				{
+					value_mechanism: {
+						id,
+						kind: 'value',
+						parameters: value,
+						type: 'number',
+						unit,
+						position,
+					},
+					chained_mechanisms: [],
+				}
+			:	value
+		const rate = wrap(
+			'operand',
+			wrap('inner', expr('rate', constant('raw', 20, '%'), '%'), '%'),
+			'%',
+		)
+		if (nested)
+			rate.chained_mechanisms.push({
+				kind: 'type_def',
+				id: 'declared',
+				type: 'number',
+				unit: '%',
+				position,
+				parameters: { type: 'number' },
+			})
+		rate.chained_mechanisms.push({
+			kind: 'ceiling',
+			id: 'cap',
+			type: 'number',
+			unit: '%',
+			position,
+			parameters: expr('limit', constant('ten', 10, '%'), '%'),
+		})
+		const applied = sum ? 15 : 10
+		const operand: ChainedValue =
+			sum ?
+				{
+					value_mechanism: {
+						kind: 'sum',
+						id: 'combined',
+						type: 'number',
+						unit: '%',
+						position,
+						parameters: [
+							rate,
+							expr('extraRate', constant('five', 5, '%'), '%'),
+						],
+					},
+					chained_mechanisms: [],
+				}
+			:	rate
+		const base = wrap(
+			'basis',
+			wrap('nested', expr('base', constant('amount', 100)), '€'),
+			'€',
+		)
+		base.chained_mechanisms.push({
+			kind: 'abatement',
+			id: 'net',
+			type: 'number',
+			unit: '€',
+			position,
+			parameters: operand,
+		})
+		const model: PublicodeAST = {
+			total: {
+				...ast.total,
+				parameters: [],
+				value_mechanism: {
+					kind: 'sum',
+					id: 's1',
+					type: 'number',
+					unit: '€',
+					position,
+					parameters: [base, expr('extra', constant('one', 1))],
+				},
+			},
+		}
+		const trace = {
+			s1: { '': 101 - applied },
+			net: { '': 100 - applied },
+			rate: { '': 20 },
+			...(complete || sum ? { cap: { '': 10 } } : {}),
+			...(sum && complete ? { combined: { '': applied } } : {}),
+		}
+		const { container, unmount } = render(
+			<Page ast={model} rule="total" context={{}} evaluation={{ trace }} />,
+		)
+		const sheet = computation(container)
+		const button = sheet.querySelector('button[aria-expanded="false"]')
+		expect(button?.textContent).toBe(
+			complete ?
+				`100 € après abattement de ${applied} %`
+			:	'100 € après abattement',
+		)
+		fireEvent.click(button!)
+		const row = Array.from(sheet.querySelectorAll('.publicodes-row')).find(
+			(el) =>
+				el.querySelector('.publicodes-row__gutter')?.textContent ===
+				'abattement',
+		)
+		expect(row).toBeDefined()
+		expect(row?.querySelector('.publicodes-value')?.textContent).toBe(
+			complete ? `${applied} %` : undefined,
+		)
+		const detail = row?.querySelector('button[aria-expanded="false"]')
+		expect(detail?.textContent).toBe(complete && !sum ? '20 %' : 'détail')
+		fireEvent.click(detail!)
+		if (sum) {
+			expect(sheet.textContent).toContain('5 %')
+			fireEvent.click(sheet.querySelector('button[aria-expanded="false"]')!)
+		}
+		expect(sheet.textContent).toContain('20 %')
+		expect(sheet.textContent).toContain('plafond')
+		unmount()
+	},
+)
+
+it.each([
+	{ unit: '%', net: 180, complete: true, named: false },
+	{ unit: 'kg', net: 190, complete: true, named: false },
+	{ unit: '%', net: 180, complete: false, named: false },
+	{ unit: 'kg', net: 190, complete: false, named: false },
+	{ unit: '%', net: 180, complete: true, named: true },
+	{ unit: 'kg', net: 190, complete: true, named: true },
+	{ unit: '%', net: 180, complete: false, named: true },
+	{ unit: 'kg', net: 190, complete: false, named: true },
+])(
+	'shows the locally selected deduction in $unit (complete trace: $complete, named: $named)',
+	({ unit, net, complete, named }) => {
+		const flag = { type: 'boolean', position } as const
+		const local = (id: string, parameters: Expression): ChainedValue => ({
+			value_mechanism: { ...flag, id, kind: 'expr', parameters },
+			chained_mechanisms: [],
+		})
+		const part = expr('base', constant('amount', 200, 'kg'), 'kg')
+		const branch = (id: string, n: number) =>
+			expr(id, constant(id + 'Value', n, unit), unit)
+		const deduction: ChainedMechanism = {
+			kind: 'abatement',
+			id: 'net',
+			type: 'number',
+			unit: 'kg',
+			position,
+			parameters: {
+				value_mechanism: {
+					kind: 'variations',
+					id: 'choice',
+					type: 'enum',
+					position,
+					parameters: {
+						conditions: [
+							{
+								if: local('condition', {
+									...flag,
+									id: 'test',
+									kind: 'ref',
+									parameters: { rule: 'b' },
+								}),
+								then: branch('yes', 10),
+							},
+						],
+						else: branch('no', 5),
+					},
+				},
+				chained_mechanisms: [
+					{
+						kind: 'type_def',
+						id: 'declared',
+						type: 'number',
+						unit,
+						position,
+						parameters: { type: 'number' },
+					},
+					{
+						kind: 'context',
+						id: 'local',
+						type: 'enum',
+						position,
+						parameters: {
+							b: local('bound', {
+								...flag,
+								id: 'true',
+								kind: 'constant',
+								parameters: { kind: 'const_boolean', value: true },
+							}),
+						},
+					},
+				],
+			},
+		}
+		part.chained_mechanisms.push(deduction)
+		const model: PublicodeAST = {
+			b: {
+				...flag,
+				id: 'b',
+				parameters: [],
+				chained_mechanisms: [],
+				value_mechanism: { ...flag, id: 'input', kind: 'not_defined' },
+			},
+			total: {
+				...ast.total,
+				type: 'number',
+				unit: 'kg',
+				parameters: [],
+				value_mechanism: {
+					id: 's1',
+					kind: 'sum',
+					type: 'number',
+					position,
+					unit: 'kg',
+					parameters: [part, expr('extra', constant('more', 1, 'kg'), 'kg')],
+				},
+			},
+		}
+		if (named) {
+			const {
+				value_mechanism,
+				chained_mechanisms: [declaration, binding],
+			} = deduction.parameters
+			const base = { type: 'enum', position } as const
+			model.remise = {
+				...base,
+				id: 'remise',
+				value_mechanism,
+				chained_mechanisms: [binding],
+			}
+			deduction.parameters = {
+				value_mechanism: {
+					...base,
+					kind: 'expr',
+					id: 'reference',
+					parameters: {
+						...base,
+						kind: 'ref',
+						id: 'site',
+						parameters: { rule: 'remise' },
+					},
+				},
+				chained_mechanisms: [declaration],
+			}
+		}
+		const trace: Trace = {
+			s1: { '': net + 1 },
+			net: { '': net },
+			bound: { '': true },
+			choice: { '-local': 10 },
+			condition: { '-local': true },
+			yes: { '-local': 10 },
+			...(complete || named ? { local: { '': 10 } } : {}),
+			...(named && complete ? { site: { '': 10 } } : {}),
+		}
+		const { getByRole, container, unmount } = render(
+			<Page ast={model} rule="total" context={{}} evaluation={{ trace }} />,
+		)
+		try {
+			const summary =
+				'200 kg après abattement' +
+				(named ? ' de Remise'
+				: complete ? ' de 10 ' + unit
+				: '')
+			const button = getByRole('button', { name: summary })
+			expect(
+				button.closest('.publicodes-row')?.querySelector('.publicodes-value')
+					?.textContent,
+			).toBe(net + ' kg')
+			fireEvent.click(button)
+			const detail = getByRole('button', { name: named ? 'Remise' : 'détail' })
+			expect(
+				detail.closest('.publicodes-row')?.querySelector('.publicodes-value')
+					?.textContent,
+			).toBe(complete ? '10 ' + unit : undefined)
+			fireEvent.click(detail)
+			expect(computation(container).textContent).toContain('alors')
+		} finally {
+			unmount()
+		}
+	},
+)
+
+it.each(['total', 'outer'])(
+	'shows a small abatement rate in the calculation and context of %s',
+	(rule) => {
+		const rate = 0.0001
+		const model: PublicodeAST = {
+			part: {
+				...ast.part,
+				unit: '%',
+				value_mechanism: {
+					kind: 'not_defined',
+					id: 'n1',
+					type: 'number',
+					unit: '%',
+					position,
+				},
+				type: 'number',
+			},
+			total: {
+				...ast.total,
+				parameters: ['part'],
+				...expr('base', constant('amount', 1000000)),
+				chained_mechanisms: [
+					{
+						kind: 'abatement',
+						id: 'net',
+						type: 'number',
+						unit: '€',
+						position,
+						parameters: expr('input', ref('rate', 'part', '%'), '%'),
+					},
+				],
+			},
+			outer: {
+				...ast.total,
+				id: 'outer',
+				title: 'Outer',
+				parameters: [],
+				...expr('caller', ref('link', 'total')),
+				chained_mechanisms: [
+					{
+						kind: 'context',
+						id: 'local',
+						type: 'number',
+						unit: '€',
+						position,
+						parameters: {
+							part: expr('bound', constant('tiny', rate, '%'), '%'),
+						},
+					},
+				],
+			},
+		}
+		const local = rule === 'outer'
+		const stack = local ? '-local' : ''
+		const trace = {
+			bound: { '': rate },
+			link: { '-local': 999999 },
+			local: { '': 999999 },
+			base: { [stack]: 1000000 },
+			amount: { [stack]: 1000000 },
+			rate: { [stack]: rate },
+			input: { [stack]: rate },
+			net: { [stack]: 999999 },
+		}
+		const { container, unmount } = render(
+			<Page
+				ast={model}
+				rule={rule}
+				context={local ? {} : { part: rate }}
+				evaluation={{ trace }}
+			/>,
+		)
+		const sheet = computation(container)
+		for (const name of local ? ['Total', 'Part'] : ['Part']) {
+			const button = Array.from(sheet.querySelectorAll('button')).find(
+				(b) => b.textContent === name,
+			)
+			expect(button).toBeDefined()
+			if (button?.getAttribute('aria-expanded') === 'false')
+				fireEvent.click(button)
+		}
+		expect(sheet.textContent?.match(/0,0001 %/g)).toHaveLength(local ? 3 : 2)
+		expect(
+			container.querySelector('.publicodes-rule-context')?.textContent,
+		).toContain('0,0001 %')
+		unmount()
+	},
+)
+
+it('shows the same supplied percentage in a local binding and in the context panel', () => {
+	const source = expr('bound', ref('source', 'part', '%'), '%')
+	source.chained_mechanisms.push({
+		kind: 'floor',
+		id: 'floor',
+		type: 'number',
+		unit: '%',
+		position,
+		parameters: expr('limit', constant('minimum', 0.0002, '%'), '%'),
+	})
+	const percentage = {
+		...ast.part,
+		unit: '%',
+		value_mechanism: {
+			kind: 'not_defined',
+			type: 'number',
+			id: 'part',
+			unit: '%',
+			position,
+		},
+	} as const
+	const model: PublicodeAST = {
+		part: percentage,
+		rate: {
+			...percentage,
+			id: 'rate',
+			title: 'Rate',
+			value_mechanism: { ...percentage.value_mechanism, id: 'rate' },
+		},
+		total: {
+			...ast.total,
+			parameters: ['part'],
+			...expr('value', constant('base', 1000000)),
+			chained_mechanisms: [
+				{
+					kind: 'abatement',
+					id: 'net',
+					type: 'number',
+					unit: '€',
+					position,
+					parameters: expr('read', ref('x', 'rate', '%'), '%'),
+				},
+				{
+					kind: 'context',
+					id: 'local',
+					type: 'number',
+					unit: '€',
+					position,
+					parameters: { rate: source },
+				},
+			],
+		},
+	}
+	const trace = {
+		source: { '': 0.0003 },
+		floor: { '': 0.0003 },
+		net: { '-local': 999997 },
+		x: { '-local': 0.0003 },
+		local: { '': 999997 },
+	}
+	const { container, unmount } = render(
+		<Page
+			ast={model}
+			rule="total"
+			context={{ part: 0.0003 }}
+			evaluation={{ trace }}
+		/>,
+	)
+	const buttons = computation(container).querySelectorAll(
+		'button[aria-expanded="false"]',
+	)
+	fireEvent.click(buttons[buttons.length - 1])
+	const reading = (element: Element | null) =>
+		Array.from(element?.querySelectorAll('.publicodes-row') ?? [])
+			.find((r) =>
+				r.querySelector('.publicodes-row__term')?.textContent?.includes('Part'),
+			)
+			?.querySelector('.publicodes-value')?.textContent
+	expect(reading(computation(container))).toBe('0,0003 %')
+	expect(reading(container.querySelector('.publicodes-rule-context'))).toBe(
+		'0,0003 %',
+	)
+	unmount()
 })

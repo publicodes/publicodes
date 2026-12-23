@@ -1,6 +1,6 @@
 import type * as Ast from '../../ast'
 import type { Ctx, MechanismView } from '../types'
-import { projectModifiers } from '../chained'
+import { hasVisibleChain, projectModifiers } from '../chained'
 import { finishRow } from '../operand'
 import { expressionText } from '../expression-text'
 import { binaryMechanism, isBinaryOperation } from './binary'
@@ -33,14 +33,13 @@ export function projectExpr(
 		}
 	}
 	const only = ctx.projectExpression(mechanism.parameters, ctx)
-	const inlineTerm = expressionText(ctx.ast, mechanism.parameters)
+	const inlineTerm = expressionText(ctx, mechanism.parameters)
 	const value = own.state === 'absent' ? only.value : own
 	const modifiers = projectModifiers(node, ctx, value)
 	// Un littéral seul n'a rien à décomposer ; entouré d'un mécanisme chaîné (`applicable si`,
 	// `plancher`…), sa valeur doit rester visible dans la fiche.
-	const hasChain = node.chained_mechanisms.some((m) => m.kind !== 'type_def')
 	const literal =
-		!hasChain &&
+		!hasVisibleChain(node) &&
 		only.address === null &&
 		(only.term ?? only.value.text) === inlineTerm
 	return {
