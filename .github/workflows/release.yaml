@@ -64,6 +64,9 @@ jobs:
         run: find . -name '*.tar.gz' -maxdepth 1 -exec tar -xvf {} \;
       - name: Inspect extracted bins
         run: ls -lh packages/cli-*/bin
+      - run: pnpm run build
+      - name: Continuously Release
+        run: npx pkg-pr-new publish './packages/*'
 
       - name: Create Release Pull Request or Publish to npm
         uses: changesets/action@v2
