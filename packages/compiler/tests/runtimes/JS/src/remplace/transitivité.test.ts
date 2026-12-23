@@ -33,4 +33,26 @@ describe('Remplace > transitivité', () => {
   `
 		expect(x.evaluate().value).toBe(2)
 	})
+
+	it('au travers d’un remplacement exclusif', async () => {
+		const { x } = await yaml`
+    a:
+      remplace: b
+      valeur: 1
+    b:
+      remplace:
+        références à: c
+        exclusif: oui
+      valeur: 2
+    aa:
+      applicable si: non
+      remplace:
+        références à: c
+        exclusif: oui
+      valeur: 3
+    c: 10
+    x: c
+  `
+		expect(x.evaluate().value).toBe(1)
+	})
 })
