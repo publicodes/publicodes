@@ -1,17 +1,16 @@
 open Base
 open Utils
-open Utils.Output
 open Shared
 module Any = Utils.Uid.Make ()
 
-type naked_t = Concrete of Units.t | Variable of Any.t | Inv of t
+type term = Concrete of Units.t | Variable of Any.t | Inv of t
 
-and t = naked_t UnionFind.elem list
+and t = term UnionFind.elem list
 
 type normalized_t =
-  { concrete: Units.t (* Only Concrete when normalized *)
-  ; elem: naked_t UnionFind.elem list (* Only any when normalized *)
-  ; inv: naked_t UnionFind.elem list (* Only any when normalized *) }
+  { concrete: Units.t (* The known unit component *)
+  ; elem: term UnionFind.elem list (* The numerator variables *)
+  ; inv: term UnionFind.elem list (* The denominator variables *) }
 
 let concrete (unit : Units.t) = [UnionFind.make (Concrete unit)]
 
@@ -62,25 +61,26 @@ let any () = [UnionFind.make (Variable (Any.mk ()))]
 
 let none = []
 
-let unify ~pos1 ~pos2 (u1 : t) (u2 : t) =
+let unify ?(allow_percent = true) ~pos1 ~pos2 (u1 : t) (u2 : t) =
+  ignore allow_percent ;
   let n1 = normalize u1 in
   let n2 = normalize u2 in
   match (n1, n2) with
   | ( {concrete= concrete1; elem= []; inv= []}
     , {concrete= concrete2; elem= []; inv= []} ) ->
       (* The units have different classes, they cannot be converted to each other *)
-      if Units.equal concrete1 concrete2 |> not then
+      if not (Units.equal concrete1 concrete2) then
         let code, message = Err.type_unit_incoherence in
         let labels =
           [ Mark.mk_pos ~pos:pos1
               (Stdlib.Format.asprintf "unité: %a" Units.pp concrete1)
           ; Mark.mk_pos ~pos:pos2
               (Stdlib.Format.asprintf "unité: %a" Units.pp concrete2) ]
-          |> List.sort ~compare:(fun (_, {Mark.pos= p1}) (_, {Mark.pos= p2}) ->
-              Pos.compare p1 p2 )
+          |> List.sort ~compare:(fun u1 u2 ->
+              Pos.compare (Mark.pos u1) (Mark.pos u2) )
         in
-        fatal_error ~pos:pos1 ~kind:`Type ~code ~labels message
-      else return ()
+        Output.fatal_error ~pos:pos1 ~kind:`Type ~code ~labels message
+      else Output.return ()
   | {concrete= a; elem= [elem]; inv= []}, {concrete= b; elem= []; inv= []}
   | {concrete= b; elem= []; inv= []}, {concrete= a; elem= [elem]; inv= []}
   | {concrete= b; elem= []; inv= [elem]}, {concrete= a; elem= []; inv= []}
@@ -88,7 +88,7 @@ let unify ~pos1 ~pos2 (u1 : t) (u2 : t) =
       let elem_unit = Units.mul b (Units.inv a) in
       if Units.equal elem_unit Units.empty then
         (* We cannot do anything, as an infered empty unit might still be a percentage *)
-        return ()
+        Output.return ()
       else
         let _ =
           UnionFind.merge
@@ -96,17 +96,17 @@ let unify ~pos1 ~pos2 (u1 : t) (u2 : t) =
             elem
             (UnionFind.make (Concrete elem_unit))
         in
-        return ()
+        Output.return ()
   | {concrete= a; elem= [elem1]; inv= []}, {concrete= b; elem= [elem2]; inv= []}
   | {concrete= a; elem= []; inv= [elem1]}, {concrete= b; elem= []; inv= [elem2]}
     ->
       if Units.equal a b then
         let _ = UnionFind.union elem1 elem2 in
-        return ()
-      else return ()
+        Output.return ()
+      else Output.return ()
   | _ ->
       (* We could maybe handle additional case for a better unit inference system, but this one is good enough right now *)
-      return ()
+      Output.return ()
 
 let to_string t =
   let get_variable_name elem =
@@ -151,3 +151,10 @@ let is_any (u : t) =
       match UnionFind.get elem with Variable _ -> true | _ -> false )
 
 let is_none (u : t) = List.is_empty u
+
+let is_percent (u : t) =
+  match normalize u with
+  | {concrete; elem= []; inv= []} ->
+      Shared.Units.is_percent concrete
+  | _ ->
+      false

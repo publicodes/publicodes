@@ -116,26 +116,34 @@ montant: 40 kg
 moitié du montant: montant * 50%
 ```
 
-Le résultat de `moitié du montant` est `20 kg`. De même,
-`2000 € * 10%` vaut `200 €`.
+Le résultat de `moitié du montant` est `20 kg`. De même, `2000 € * 10%` vaut
+`200 €`. Concrètement cela est équivalent à l'expression `(2000 € * 10) * 0.01`.
 
-Les pourcentages s'additionnent et se soustraient entre eux :
-
-```publicodes
-réduction: 2.4% + 5.0%
-taux restant: 100% - réduction
-```
-
-Pour ajouter un pourcentage à une valeur ordinaire, il faut donc écrire
-explicitement la multiplication :
+Comme pour les autres unités, les pourcentages s'additionnent et se soustraient
+entre eux :
 
 ```publicodes
-prix hors taxe: 10 €
-prix TTC: prix hors taxe * (100% + 20%)
+réduction:
+  valeur: 2.4% + 5.0%
+  unité: '%'
+
+taux restant:
+  valeur: 100% - réduction
+  unité: '%'
 ```
 
-L'expression `10 € + 20%` n'est pas valide : ses deux termes ont des unités
-incompatibles.
+En revanche, il **n'est pas possible d'additionner ou soustraire un pourcentage
+à une valeur sans unité ([ratio](#unité-ratio))**. Il est donc nécessaire
+d'expliciter la conversion avec une multiplication :
+
+```publicodes
+employé à vélo: 10 employé
+employé total: 100 employé
+
+part utilisateur vélo:
+  valeur: (employé à vélo / employé total) * 100%
+  unité: '%'
+```
 
 Un pourcentage peut aussi être combiné à d'autres facteurs :
 

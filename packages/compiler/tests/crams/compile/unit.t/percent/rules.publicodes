@@ -18,3 +18,11 @@ simplification:
       produit:
         - 5%
         - 4€
+
+valid additions:
+  avec:
+    simple: 5% + 4%
+    inferred:
+      valeur: ref + 10%
+      avec:
+        ref: 20 * 20 %

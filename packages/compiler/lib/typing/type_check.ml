@@ -37,13 +37,22 @@ let to_label (typ : Ast.typ) =
       let msg = Ast.to_string typ |> Stdlib.Format.asprintf "est %s" in
       [Mark.mk_pos ~pos msg]
 
-let to_labels (u1 : Ast.typ) (u2 : Ast.typ) =
-  [u1; u2]
-  |> List.sort ~compare:(fun u1 u2 ->
-      let _, {Mark.pos= p1} = UnionFind.get u1 in
-      let _, {Mark.pos= p2} = UnionFind.get u2 in
+let to_labels ?(f = to_label) (u1 : Ast.typ) (u2 : Ast.typ) =
+  List.sort [u1; u2] ~compare:(fun u1 u2 ->
+      let p1 = Mark.pos (UnionFind.get u1) in
+      let p2 = Mark.pos (UnionFind.get u2) in
       Pos.compare p1 p2 )
-  |> List.map ~f:to_label |> List.concat
+  |> List.concat_map ~f
+
+let to_unit_labels =
+  to_labels ~f:(fun typ ->
+      match Mark.remove (UnionFind.get typ) with
+      | Typed (Ast.KNumber unit, _) ->
+          let pos = Mark.pos (UnionFind.get typ) in
+          let msg = Printf.sprintf "unité: %s" (Number_unit.to_string unit) in
+          [Mark.mk_pos ~pos msg]
+      | _ ->
+          [] )
 
 let error_typ_mismatch (u1 : Ast.typ) (u2 : Ast.typ) =
   let p1 = UnionFind.get u1 |> Mark.pos in
@@ -113,6 +122,13 @@ let unify_number_units ~pos1 ~pos2 typ1 typ2 =
       Output.return ()
   | _ ->
       Output.return ()
+
+let is_percent_unit typ =
+  match Mark.remove (UnionFind.get typ) with
+  | Ast.Typed (Ast.KNumber unit, _) ->
+      Number_unit.is_percent unit
+  | _ ->
+      false
 
 let return_error_if_missing_literals typ1 typ2 e1 e2 =
   let missing = Ast.get_missing_literals e1 e2 in
@@ -417,7 +433,7 @@ and check_expression (expr : Ast.typing_expr) ~ctx =
       let Ast.{pos= right_pos; _} = right_mark in
       match Mark.remove op with
       | And | Or ->
-          let* _ = Ast.mk_bool ~pos |> check_union mark.typ in
+          let* _ = check_union mark.typ (Ast.mk_bool ~pos) in
           let* _ =
             check_expression left ~ctx:{ctx with parent_typ= Some mark.typ}
           in
@@ -428,13 +444,31 @@ and check_expression (expr : Ast.typing_expr) ~ctx =
       | Add | Sub | Max | Min ->
           let* left = check_expression_is_any_number left ~pos:left_pos in
           let* right = check_expression_is_any_number right ~pos:right_pos in
-          let* _ = check_generalize left right in
-          let _ =
-            (* Operation on number must generalize from literals to number *)
-            let number_with_unit = Ast.literal_to_general left in
-            UnionFind.set mark.typ (Mark.mk_pos ~pos number_with_unit)
-          in
-          check_union_with_parent_typ ~ctx mark.typ
+          let left_is_percent = is_percent_unit left in
+          let right_is_percent = is_percent_unit right in
+          if
+            (left_is_percent && not right_is_percent)
+            || (right_is_percent && not left_is_percent)
+          then
+            let code, msg = Err.type_unit_incoherence in
+            Output.fatal_error ~pos ~kind:`Type ~code
+              ~labels:(to_unit_labels left right)
+              msg
+              ~hints:
+                [ "Il n'est pas possible d'additionner ou de soustraire un \
+                   pourcentage avec un nombre sans unité ('ratio')."
+                ; "Vous pouvez convertir le nombre sans unité en le \
+                   multipliant par '100 %'." ]
+            (* TODO: improve error pos and message and use the specific
+               expression / op in the hint. *)
+          else
+            let* _ = check_generalize left right in
+            let _ =
+              (* Operation on number must generalize from literals to number *)
+              let number_with_unit = Ast.literal_to_general left in
+              UnionFind.set mark.typ (Mark.mk_pos ~pos number_with_unit)
+            in
+            check_union_with_parent_typ ~ctx mark.typ
       | Mul ->
           let* _ = check_expression_is_any_number left ~pos:left_pos in
           let* _ = check_expression_is_any_number right ~pos:right_pos in

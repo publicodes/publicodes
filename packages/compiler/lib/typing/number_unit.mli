@@ -38,8 +38,18 @@ val multiply : t -> t -> t
 val divide : t -> t -> t
 (** [divide numerator denominator] is [numerator] divided by [denominator]. *)
 
-val unify : pos1:Utils.Pos.t -> pos2:Pos.t -> t -> t -> unit Output.t
-(** [unify ~pos1 ~pos2 left right] attempts to unify [left] and [right].
+val unify :
+     ?allow_percent:bool
+  -> pos1:Utils.Pos.t
+  -> pos2:Pos.t
+  -> t
+  -> t
+  -> unit Output.t
+(** [unify ?allow_percent ~pos1 ~pos2 left right] attempts to unify [left] and [right].
+
+    If [allow_percent] is [true], then the unification will succeed even if one
+    of the units is a percentage and the other is not. Otherwise, unifying a
+    percentage with a non-percentage unit will fail.
 
     [pos1] and [pos2] locate the expressions whose units are being unified and
     are used when reporting incompatible concrete units. *)
@@ -59,5 +69,8 @@ val is_any : t -> bool
 (** [is_any unit] is true when [unit] contains an unconstrained unit variable. *)
 
 val is_none : t -> bool
-(** [is_none unit] is true when [unit] is exactly the empty, dimensionless unit
-    expression. *)
+(** [is_none unit] is true when [unit] is exactly the dimensionless unit
+    expression ({!Shared.Units.ratio}). *)
+
+val is_percent : t -> bool
+(** [is_percent_unit unit] is true when [unit] is exactly the {!Shared.Units.percent} unit. *)

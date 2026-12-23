@@ -1,3 +1,35 @@
+incompatible units:
+  avec:
+    simple: 5%/an + 4€/an
+    inferred:
+      valeur: ref + ref2
+      avec:
+        ref: 10
+        ref2: 10
+        inf ref:
+          valeur: ref
+          unité: '%'
 
-# should have error
-e: 5%/an + 4€/an
+ratio unit:
+  description: |
+    Additions and substractions of a percentage and a ratio is not allowed, an
+    explicit conversion is needed.
+  avec:
+    sub expr: 100% - 1
+    add expr: 100% + 1
+    add mecha:
+      somme:
+        - 100%
+        - 1
+    simplification: 5 unit / 20 unit * 50%
+
+# should have error: same for the other list mechanisms
+i:
+  moyenne:
+    - 40%
+    - 1
+
+j:
+  le minimum de:
+    - 40%
+    - 1

@@ -93,4 +93,38 @@ multiplication:
 		expect(a.evaluate().value).toEqual(1)
 		expect(a.unit).toBe('€')
 	})
+
+	it('gestion des ratios avec le produit', async () => {
+		const { a, b, c, d } = await yaml`
+    a:
+      produit:
+        - 5%
+        - 200
+    b:
+      produit:
+        - 20
+        - 5%
+    c:
+      produit:
+        - 50%
+        - 20%
+    d:
+      produit:
+        - 50%
+        - 50%
+        - 20%
+
+    e:
+      produit:
+        - 5%
+    `
+		expect(a.evaluate().value).toEqual(10)
+		expect(a.unit).toBe('aucune')
+		expect(b.evaluate().value).toEqual(1)
+		expect(b.unit).toBe('aucune')
+		expect(c.evaluate().value).toEqual(10)
+		expect(c.unit).toBe('%')
+		expect(d.evaluate().value).toEqual(5)
+		expect(d.unit).toBe('%')
+	})
 })
