@@ -18,6 +18,7 @@ import { projectNotDefined } from './not-defined'
 import { projectOneOf } from './one-of'
 import { projectProduct } from './product'
 import { projectRef } from './ref'
+import { projectRootFinding } from './root-finding'
 import { projectSum } from './sum'
 import { projectUnary } from './unary'
 import { projectValueMechanism } from './value-mechanism'
@@ -86,6 +87,8 @@ export function projectNode(
 			return done(projectMaxOf(node, mechanism, under), mechanism.id)
 		case 'variations':
 			return done(projectVariations(node, mechanism, under), mechanism.id)
+		case 'root_finding':
+			return done(projectRootFinding(node, mechanism, under), mechanism.id)
 		case 'expr':
 			return done(projectExpr(node, mechanism, under), mechanism.id)
 		case 'value':

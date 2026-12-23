@@ -371,6 +371,7 @@
 	color: var(--publicodes-red);
 	font-family: var(--publicodes-figure);
 	font-weight: 400;
+	text-align: right;
 	white-space: nowrap;
 }
 
@@ -531,7 +532,8 @@
 .publicodes-row--flush .publicodes-row__term {
 	grid-column: 1 / 3;
 }
-.publicodes-row--flush .publicodes-value {
+.publicodes-row--flush .publicodes-value,
+.publicodes-row--flush .publicodes-absence {
 	grid-column: 3;
 }
 /* ── the page's small controls ──
@@ -745,7 +747,8 @@
 	.publicodes-row {
 		gap: calc(var(--publicodes-hairline) * 2) var(--publicodes-inset);
 	}
-	.publicodes-row .publicodes-value {
+	.publicodes-row .publicodes-value,
+	.publicodes-row .publicodes-absence {
 		grid-column: 2;
 	}
 	/* no margin to hang in: the control takes a line of its own */
