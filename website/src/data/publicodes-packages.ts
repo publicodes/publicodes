@@ -33,7 +33,7 @@ export const publicodesPackages: readonly PublicodesPackage[] = [
 	{
 		npm: 'modele-social',
 		maintainer: 'mon-entreprise',
-		users: ['estime', 'karburan', 'troopay', 'publipay']
+		users: ['estime', 'karburan', 'troopay', 'publipay', 'brutanet']
 	},
 	{
 		npm: 'futureco-data',

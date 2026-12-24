@@ -9,6 +9,7 @@ import teeImg from './logos/TEE.webp';
 import abcImg from './logos/ABC.png';
 import plusFraisAuTravailImg from './logos/plus-frais-au-travail.png';
 import publipayImg from './logos/publipay.png';
+import brutanetImg from './logos/brutanet.png';
 
 const rawProduits = [
 	{
@@ -172,6 +173,14 @@ const rawProduits = [
 		url: 'https://www.publipay.fr',
 		github: 'https://github.com/publipay',
 		img: publipayImg
+	},
+	{
+		slug: 'brutanet',
+		name: 'Brutanet',
+		description:
+			'Calculateur de salaire brut en net qui explique chaque cotisation. Le salaire saisi reste dans votre navigateur.',
+		url: 'https://brutanet.com',
+		img: brutanetImg
 	},
 	{
 		slug: 'calinou',
