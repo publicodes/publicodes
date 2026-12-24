@@ -45,12 +45,13 @@ b:
 a:
   le maximum de:
     - 10 %
-    - 4.4
+    - 4.4 %
     - b
 b:
   non applicable si: oui
 `
-		expect(a.evaluate().value).toBe(10)
+		// 10% = 0.1 et 4.4% = 0.044
+		expect(a.evaluate().value).toBe(0.1)
 	})
 
 	it('toutes les valeurs sont non applicables', async () => {

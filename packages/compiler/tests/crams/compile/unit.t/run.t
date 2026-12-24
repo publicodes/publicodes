@@ -91,22 +91,66 @@ Unit with percent :
   
   a:
     if is_not_defined ctx_value
-    then 5. % * 15.
+    then 0.05 * 200.
     else ctx_value
   
   b:
     if is_not_defined ctx_value
-    then (10. % * 50. €) * 0.01
+    then 0.1 * 50. €
     else ctx_value
   
   c:
     if is_not_defined ctx_value
-    then 5. %/étoile * 5. étoile
+    then 0.05 /étoile * 5. étoile
     else ctx_value
   
   d:
     if is_not_defined ctx_value
-    then (4. € / 85. %) * 100.
+    then 4. € / 0.85
+    else ctx_value
+  
+  e:
+    if is_not_defined ctx_value
+    then 0.5 * 0.2
+    else ctx_value
+  
+  f:
+    if is_not_defined ctx_value
+    then (0.5 * 0.5) * 0.2
+    else ctx_value
+  
+  g:
+    if is_not_defined ctx_value
+    then 1. - 0.4
+    else ctx_value
+  
+  h:
+    if is_not_defined ctx_value
+    then 1. - 1.
+    else ctx_value
+  
+  i:
+    if is_not_defined ctx_value
+    then 1. - 0.4
+    else ctx_value
+  
+  j:
+    if is_not_defined ctx_value
+    then 1. + 1.
+    else ctx_value
+  
+  k:
+    if is_not_defined ctx_value
+    then (0.4 + 1.) / (if 0.4 != not_applicable
+      then 1.
+      else 0. + if 1. != not_applicable
+      then 1.
+      else 0.)
+    else ctx_value
+  
+  l:
+    if is_not_defined ctx_value
+    then 0.4 min 1.
     else ctx_value
   
   simplification:
@@ -116,12 +160,12 @@ Unit with percent :
   
   simplification . inline:
     if is_not_defined ctx_value
-    then (5. % * 4. €) * 0.01
+    then 0.05 * 4. €
     else ctx_value
   
   simplification . mechanism:
     if is_not_defined ctx_value
-    then (5. % * 4. €) * 0.01
+    then 0.05 * 4. €
     else ctx_value
 
 Unit with percent error:
@@ -129,13 +173,13 @@ Unit with percent error:
   $ publicodes compile percent-error
   
   E025 unités non compatibles [type error]
-       ╒══  percent-error/rules.publicodes:3:4 ══
-     2 │ # should have error
-     3 │ e: 5%/an + 4€/an
+       ╒══  percent-error/rules.publicodes:2:4 ══
+     1 │ # should have error: incompatible units
+     2 │ e: 5%/an + 4€/an
        │    ˘˘˘˘˘ unité: %/an
-       ╒══  percent-error/rules.publicodes:3:12 ══
-     2 │ # should have error
-     3 │ e: 5%/an + 4€/an
+       ╒══  percent-error/rules.publicodes:2:12 ══
+     1 │ # should have error: incompatible units
+     2 │ e: 5%/an + 4€/an
        │            ˘˘˘˘˘ unité: €/an
   
   [123]
@@ -144,6 +188,18 @@ Unit with percent error:
 Add unit information with `unité` mechanism :
 
   $ publicodes compile mechanism
+  
+  E045
+  l'unité '%' via le mécanisme `unité` est dépréciée [syntax
+  warning]
+       ╒══  mechanism/rules.publicodes:4:10 ══
+     3 │   valeur: 5
+     4 │   unité: '%'
+       │          ˘˘˘
+   Hint: Utilisez un littéral pourcentage à la place,
+         par exemple `valeur: 10%` (qui vaut 0.10).
+   Hint: Ce mécanisme ne convertit pas la valeur et sera
+         supprimé dans une prochaine version.
   
   E025 unités non compatibles [type error]
        ╒══  mechanism/rules.publicodes:4:10 ══
@@ -157,10 +213,10 @@ Add unit information with `unité` mechanism :
   
   
   E025 unités non compatibles [type error]
-       ╒══  mechanism/rules.publicodes:11:9 ══
-    10 │   valeur: 5
-    11 │   unité:
-       │          unité: ratio
+       ╒══  mechanism/rules.publicodes:13:9 ══
+    12 │ 
+    13 │ test b: b + 4 € # KO
+       │         ˘ unité: ratio
        ╒══  mechanism/rules.publicodes:13:13 ══
     12 │ 
     13 │ test b: b + 4 € # KO

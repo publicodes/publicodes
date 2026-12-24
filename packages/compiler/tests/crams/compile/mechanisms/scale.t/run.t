@@ -5,56 +5,56 @@ Simple :
     if if is_not_defined ctx_value
       then @revenu imposable
       else ctx_value != not_applicable
-    then (((if (9807. € != not_applicable) && (0. % != not_applicable)
-      then (0. % / 100.) * (0. max ((9807. € - 0.) min (if is_not_defined ctx_value
+    then (((if (9807. € != not_applicable) && (0. != not_applicable)
+      then 0. * (0. max ((9807. € - 0.) min (if is_not_defined ctx_value
         then @revenu imposable
         else ctx_value - 0.)))
-      else 0. + if (27086. € != not_applicable) && (14. % != not_applicable)
-      then (14. % / 100.) * (0. max ((27086. € - if (9807. € != not_applicable) && (0. % != not_applicable)
+      else 0. + if (27086. € != not_applicable) && (0.14 != not_applicable)
+      then 0.14 * (0. max ((27086. € - if (9807. € != not_applicable) && (0. != not_applicable)
         then 9807. €
         else 0.) min (if is_not_defined ctx_value
         then @revenu imposable
-        else ctx_value - if (9807. € != not_applicable) && (0. % != not_applicable)
+        else ctx_value - if (9807. € != not_applicable) && (0. != not_applicable)
         then 9807. €
         else 0.)))
-      else 0.) + if (72617. € != not_applicable) && (30. % != not_applicable)
-      then (30. % / 100.) * (0. max ((72617. € - (if (27086. € != not_applicable) && (14. % != not_applicable)
+      else 0.) + if (72617. € != not_applicable) && (0.3 != not_applicable)
+      then 0.3 * (0. max ((72617. € - (if (27086. € != not_applicable) && (0.14 != not_applicable)
         then 27086. €
-        else 0. max if (9807. € != not_applicable) && (0. % != not_applicable)
+        else 0. max if (9807. € != not_applicable) && (0. != not_applicable)
         then 9807. €
         else 0.)) min (if is_not_defined ctx_value
         then @revenu imposable
-        else ctx_value - (if (27086. € != not_applicable) && (14. % != not_applicable)
+        else ctx_value - (if (27086. € != not_applicable) && (0.14 != not_applicable)
         then 27086. €
-        else 0. max if (9807. € != not_applicable) && (0. % != not_applicable)
+        else 0. max if (9807. € != not_applicable) && (0. != not_applicable)
         then 9807. €
         else 0.))))
-      else 0.) + if (153783. € != not_applicable) && (41. % != not_applicable)
-      then (41. % / 100.) * (0. max ((153783. € - ((if (72617. € != not_applicable) && (30. % != not_applicable)
+      else 0.) + if (153783. € != not_applicable) && (0.41 != not_applicable)
+      then 0.41 * (0. max ((153783. € - ((if (72617. € != not_applicable) && (0.3 != not_applicable)
         then 72617. €
-        else 0. max if (27086. € != not_applicable) && (14. % != not_applicable)
+        else 0. max if (27086. € != not_applicable) && (0.14 != not_applicable)
         then 27086. €
-        else 0.) max if (9807. € != not_applicable) && (0. % != not_applicable)
+        else 0.) max if (9807. € != not_applicable) && (0. != not_applicable)
         then 9807. €
         else 0.)) min (if is_not_defined ctx_value
         then @revenu imposable
-        else ctx_value - ((if (72617. € != not_applicable) && (30. % != not_applicable)
+        else ctx_value - ((if (72617. € != not_applicable) && (0.3 != not_applicable)
         then 72617. €
-        else 0. max if (27086. € != not_applicable) && (14. % != not_applicable)
+        else 0. max if (27086. € != not_applicable) && (0.14 != not_applicable)
         then 27086. €
-        else 0.) max if (9807. € != not_applicable) && (0. % != not_applicable)
+        else 0.) max if (9807. € != not_applicable) && (0. != not_applicable)
         then 9807. €
         else 0.))))
-      else 0.) + if 45. % != not_applicable
-      then (45. % / 100.) * (if is_not_defined ctx_value
+      else 0.) + if 0.45 != not_applicable
+      then 0.45 * (if is_not_defined ctx_value
         then @revenu imposable
-        else ctx_value - (((if (9807. € != not_applicable) && (0. % != not_applicable)
+        else ctx_value - (((if (9807. € != not_applicable) && (0. != not_applicable)
         then 9807. €
-        else 0. max if (27086. € != not_applicable) && (14. % != not_applicable)
+        else 0. max if (27086. € != not_applicable) && (0.14 != not_applicable)
         then 27086. €
-        else 0.) max if (72617. € != not_applicable) && (30. % != not_applicable)
+        else 0.) max if (72617. € != not_applicable) && (0.3 != not_applicable)
         then 72617. €
-        else 0.) max if (153783. € != not_applicable) && (41. % != not_applicable)
+        else 0.) max if (153783. € != not_applicable) && (0.41 != not_applicable)
         then 153783. €
         else 0.))
       else 0.
@@ -72,56 +72,56 @@ Simple :
     if if is_not_defined ctx_value
       then @revenu imposable
       else ctx_value != not_applicable
-    then (((if (9807. != not_applicable) && (0. % != not_applicable)
-      then (0. % / 100.) * (0. max ((9807. - 0.) min (if is_not_defined ctx_value
+    then (((if (9807. != not_applicable) && (0. != not_applicable)
+      then 0. * (0. max ((9807. - 0.) min (if is_not_defined ctx_value
         then @revenu imposable
         else ctx_value - 0.)))
-      else 0. + if (27086. != not_applicable) && (14. % != not_applicable)
-      then (14. % / 100.) * (0. max ((27086. - if (9807. != not_applicable) && (0. % != not_applicable)
+      else 0. + if (27086. != not_applicable) && (0.14 != not_applicable)
+      then 0.14 * (0. max ((27086. - if (9807. != not_applicable) && (0. != not_applicable)
         then 9807.
         else 0.) min (if is_not_defined ctx_value
         then @revenu imposable
-        else ctx_value - if (9807. != not_applicable) && (0. % != not_applicable)
+        else ctx_value - if (9807. != not_applicable) && (0. != not_applicable)
         then 9807.
         else 0.)))
-      else 0.) + if (72617. != not_applicable) && (30. % != not_applicable)
-      then (30. % / 100.) * (0. max ((72617. - (if (27086. != not_applicable) && (14. % != not_applicable)
+      else 0.) + if (72617. != not_applicable) && (0.3 != not_applicable)
+      then 0.3 * (0. max ((72617. - (if (27086. != not_applicable) && (0.14 != not_applicable)
         then 27086.
-        else 0. max if (9807. != not_applicable) && (0. % != not_applicable)
+        else 0. max if (9807. != not_applicable) && (0. != not_applicable)
         then 9807.
         else 0.)) min (if is_not_defined ctx_value
         then @revenu imposable
-        else ctx_value - (if (27086. != not_applicable) && (14. % != not_applicable)
+        else ctx_value - (if (27086. != not_applicable) && (0.14 != not_applicable)
         then 27086.
-        else 0. max if (9807. != not_applicable) && (0. % != not_applicable)
+        else 0. max if (9807. != not_applicable) && (0. != not_applicable)
         then 9807.
         else 0.))))
-      else 0.) + if (153783. != not_applicable) && (41. % != not_applicable)
-      then (41. % / 100.) * (0. max ((153783. - ((if (72617. != not_applicable) && (30. % != not_applicable)
+      else 0.) + if (153783. != not_applicable) && (0.41 != not_applicable)
+      then 0.41 * (0. max ((153783. - ((if (72617. != not_applicable) && (0.3 != not_applicable)
         then 72617.
-        else 0. max if (27086. != not_applicable) && (14. % != not_applicable)
+        else 0. max if (27086. != not_applicable) && (0.14 != not_applicable)
         then 27086.
-        else 0.) max if (9807. != not_applicable) && (0. % != not_applicable)
+        else 0.) max if (9807. != not_applicable) && (0. != not_applicable)
         then 9807.
         else 0.)) min (if is_not_defined ctx_value
         then @revenu imposable
-        else ctx_value - ((if (72617. != not_applicable) && (30. % != not_applicable)
+        else ctx_value - ((if (72617. != not_applicable) && (0.3 != not_applicable)
         then 72617.
-        else 0. max if (27086. != not_applicable) && (14. % != not_applicable)
+        else 0. max if (27086. != not_applicable) && (0.14 != not_applicable)
         then 27086.
-        else 0.) max if (9807. != not_applicable) && (0. % != not_applicable)
+        else 0.) max if (9807. != not_applicable) && (0. != not_applicable)
         then 9807.
         else 0.))))
-      else 0.) + if 45. % != not_applicable
-      then (45. % / 100.) * (if is_not_defined ctx_value
+      else 0.) + if 0.45 != not_applicable
+      then 0.45 * (if is_not_defined ctx_value
         then @revenu imposable
-        else ctx_value - (((if (9807. != not_applicable) && (0. % != not_applicable)
+        else ctx_value - (((if (9807. != not_applicable) && (0. != not_applicable)
         then 9807.
-        else 0. max if (27086. != not_applicable) && (14. % != not_applicable)
+        else 0. max if (27086. != not_applicable) && (0.14 != not_applicable)
         then 27086.
-        else 0.) max if (72617. != not_applicable) && (30. % != not_applicable)
+        else 0.) max if (72617. != not_applicable) && (0.3 != not_applicable)
         then 72617.
-        else 0.) max if (153783. != not_applicable) && (41. % != not_applicable)
+        else 0.) max if (153783. != not_applicable) && (0.41 != not_applicable)
         then 153783.
         else 0.))
       else 0.

@@ -1,3 +1,2 @@
-
-# should have error
+# should have error: incompatible units
 e: 5%/an + 4€/an

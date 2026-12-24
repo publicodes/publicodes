@@ -40,11 +40,12 @@ b:
 a:
   le minimum de:
     - 10 %
-    - 4.4
+    - 4.4 %
     - b
 b:
   non applicable si: oui
 `
-		expect(a.evaluate().value).toBe(4.4)
+		// 10% = 0.1 et 4.4% = 0.044
+		expect(a.evaluate().value).toBe(0.044)
 	})
 })

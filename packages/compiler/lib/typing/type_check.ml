@@ -58,6 +58,25 @@ let error_typ_invalid ?(hints = []) (u1 : Ast.typ) =
   let labels = to_label u1 in
   Output.fatal_error ~pos:p1 ~hints ~kind:`Type ~code ~labels message
 
+
+let rec is_unitless_number_literal (expr : Ast.typing_expr) =
+  match fst expr with
+  | Const (Number (_, None)) ->
+      true
+  | Unary_op ((Neg, _), expr) ->
+      is_unitless_number_literal expr
+  | _ ->
+      false
+
+let is_unitless_literal_value ((naked, _) : Ast.typing_value) =
+(** Same as {!is_unitless_number_literal}, for a mechanism value. *)
+  match fst naked.value with
+  | Expr expr ->
+      is_unitless_number_literal expr
+  | _ ->
+      false
+
+
 let error_pow_exponent_with_unit (typ : Ast.typ) ~(pos : Pos.t) =
   let elem = UnionFind.get typ in
   let code, message = Err.pow_exponent_with_unit in
@@ -271,12 +290,68 @@ let get_number_unit_exn = function
   | _ ->
       failwith "No number unit"
 
-let check_multiply ~pos u1 u2 : Ast.typ Output.t =
+let number_unit_of_typ (typ : Ast.typ) : Number_unit.t option =
+  let naked, _ = UnionFind.get typ in
+  get_number_unit_opt naked
+
+(** [is_pure_ratio typ] is true when [typ] is a number whose unit is exactly the
+    empty, dimensionless unit with no unresolved variable — i.e. a ratio produced
+    by a simplification (e.g. [1€ / 1€]). A plain number literal like [1] has an
+    unresolved variable unit and is *not* a pure ratio. *)
+let is_pure_ratio (typ : Ast.typ) : bool =
+  match number_unit_of_typ typ with
+  | Some u -> Number_unit.is_empty u
+  | None -> false
+
+(** [check_ratio_mixing ~pos1 ~pos2 typ1 typ2] fails when exactly one of the two
+    operands is a pure ratio: a ratio is a locked dimensionless value that cannot
+    be added to or subtracted from a plain number. See issue #931. *)
+let check_ratio_mixing ~pos1 ~pos2 (typ1 : Ast.typ) (typ2 : Ast.typ) =
+  let r1 = is_pure_ratio typ1 in
+  let r2 = is_pure_ratio typ2 in
+  if not (Bool.equal r1 r2) then
+    let code, message = Err.type_unit_incoherence in
+    let unit_str typ =
+      match number_unit_of_typ typ with
+      | Some u -> Number_unit.to_string u
+      | None -> "?"
+    in
+    let labels =
+      [ Mark.mk_pos ~pos:pos1
+          (Stdlib.Format.asprintf "unité: %s" (unit_str typ1))
+      ; Mark.mk_pos ~pos:pos2
+          (Stdlib.Format.asprintf "unité: %s" (unit_str typ2)) ]
+      |> List.sort ~compare:(fun (_, {Mark.pos= p1}) (_, {Mark.pos= p2}) ->
+          Pos.compare p1 p2 )
+    in
+    Output.fatal_error ~pos:pos1 ~kind:`Type ~code ~labels message
+  else Output.return ()
+
+let check_multiply ?(left_is_unitless_literal = false)
+    ?(right_is_unitless_literal = false) ~pos u1 u2 : Ast.typ Output.t =
   let t1, _ = UnionFind.get u1 in
   let t2, _ = UnionFind.get u2 in
   match (get_number_unit_opt t1, get_number_unit_opt t2) with
   | Some unit1, Some unit2 ->
-      let t = Number_unit.multiply unit1 unit2 in
+      let left_is_scalar =
+        left_is_unitless_literal || Number_unit.is_empty unit1
+      in
+      let right_is_scalar =
+        right_is_unitless_literal || Number_unit.is_empty unit2
+      in
+      let t =
+        if
+          (Number_unit.is_percent_only unit1
+          && Number_unit.is_percent_only unit2)
+          || (Number_unit.is_percent_only unit1 && right_is_scalar)
+          || (Number_unit.is_percent_only unit2 && left_is_scalar)
+        then
+          (* A percentage multiplied by a unitless value or by another
+             percentage is a unitless value (ratio): % is a scale factor
+             (x 0.01), not a unit. *)
+          Number_unit.concrete Units.empty
+        else Number_unit.multiply unit1 unit2
+      in
       let m = Ast.mk_general ~pos Ast.(KNumber t) in
       Output.return m
   | _, _ ->
@@ -415,6 +490,8 @@ and check_expression (expr : Ast.typing_expr) ~ctx =
   | Binary_op (op, ((_, left_mark) as left), ((_, right_mark) as right)) -> (
       let Ast.{pos= left_pos; _} = left_mark in
       let Ast.{pos= right_pos; _} = right_mark in
+      let left_is_unitless_literal = is_unitless_number_literal left in
+      let right_is_unitless_literal = is_unitless_number_literal right in
       match Mark.remove op with
       | And | Or ->
           let* _ = Ast.mk_bool ~pos |> check_union mark.typ in
@@ -428,6 +505,10 @@ and check_expression (expr : Ast.typing_expr) ~ctx =
       | Add | Sub | Max | Min ->
           let* left = check_expression_is_any_number left ~pos:left_pos in
           let* right = check_expression_is_any_number right ~pos:right_pos in
+          let* _ =
+            check_ratio_mixing ~pos1:left_pos ~pos2:right_pos left_mark.typ
+              right_mark.typ
+          in
           let* _ = check_generalize left right in
           let _ =
             (* Operation on number must generalize from literals to number *)
@@ -438,7 +519,10 @@ and check_expression (expr : Ast.typing_expr) ~ctx =
       | Mul ->
           let* _ = check_expression_is_any_number left ~pos:left_pos in
           let* _ = check_expression_is_any_number right ~pos:right_pos in
-          let* mul_typ = check_multiply ~pos left_mark.typ right_mark.typ in
+          let* mul_typ =
+            check_multiply ~pos ~left_is_unitless_literal
+              ~right_is_unitless_literal left_mark.typ right_mark.typ
+          in
           let* _ = check_union mark.typ mul_typ in
           check_union_with_parent_typ ~ctx mark.typ
       | Div | FloorDiv | Mod ->
@@ -457,9 +541,12 @@ and check_expression (expr : Ast.typing_expr) ~ctx =
               error_pow_exponent_with_unit exponent_typ ~pos:right_pos
             else Output.return ()
           in
-          (* Power operation aren't handle by the unit system, so we need to
-                 remove the unit from the expression. *)
-          UnionFind.set mark.typ (Mark.mk_pos ~pos Ast.number_without_unit) ;
+          (* Power operations aren't handled by the unit system: the result is
+             a plain number with a fresh (unresolved) unit variable, *not* a
+             locked ratio (empty unit), so that [2**3 + 1] remains valid. *)
+          UnionFind.set mark.typ
+            (Mark.mk_pos ~pos
+               (Ast.Typed (Ast.KNumber (Number_unit.any ()), Ast.General))) ;
           check_union_with_parent_typ ~ctx mark.typ
       | Gt | Lt | GtEq | LtEq | Eq | NotEq ->
           let* left =
@@ -509,7 +596,9 @@ and check_value_mechanism (value : Ast.typing_marked_value_mechanism) ~ctx =
   | Average [] | Sum [] | Min_of [] | Max_of [] | Product [] ->
       Output.return ()
   | Average values | Sum values | Min_of values | Max_of values ->
-      let* _ = check_each values ~mk_wip:(fun () -> Ast.mk_any_number ~pos) in
+      let* _ =
+        check_each values ~mk_wip:(fun () -> Ast.mk_any_number ~pos)
+      in
       let fst_pos = Ast.get_first_element_pos_exn values in
       let sum_typ = Ast.mk_number ~unit:None ~pos:fst_pos in
       let* _ =
@@ -522,10 +611,25 @@ and check_value_mechanism (value : Ast.typing_marked_value_mechanism) ~ctx =
       let* typs =
         check_each values ~mk_wip:(fun () -> Ast.mk_any_number ~pos)
       in
+      let typed_values =
+        List.map2_exn typs values ~f:(fun typ value ->
+            (typ, is_unitless_literal_value value) )
+      in
       let* product_typ =
-        match typs with
-        | hd :: rest ->
-            Output.fold rest ~init:hd ~f:(check_multiply ~pos)
+        match typed_values with
+        | (hd, hd_is_unitless_literal) :: rest ->
+            let* product_typ, _ =
+              Output.fold rest
+                ~init:(hd, hd_is_unitless_literal)
+                ~f:(fun (left, left_is_unitless_literal)
+                    (right, right_is_unitless_literal) ->
+                  let* product_typ =
+                    check_multiply ~pos ~left_is_unitless_literal
+                      ~right_is_unitless_literal left right
+                  in
+                  Output.return (product_typ, false) )
+            in
+            Output.return product_typ
         | [] ->
             failwith "unreachable"
       in

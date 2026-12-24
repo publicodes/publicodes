@@ -7,6 +7,23 @@ open Tree
 let convert_constant expr_const =
   match expr_const with
   | Shared_ast.Number (n, unit) ->
+      (* % is a scale factor (multiply by 0.01), not a unit: scale the literal
+         value uniformly and drop the % factor from the unit. The % marker
+         remains available in the shared type (meta) for mechanisms. *)
+      let n, unit =
+        match unit with
+        | Some u ->
+            let p = Units.get_pow u "%" |> Option.value ~default:0 in
+            if p = 0 then (n, Some u)
+            else
+              let rest = Units.remove_factor "%" u in
+              let rest =
+                if Units.equal rest Units.empty then None else Some rest
+              in
+              (n *. (0.01 **. Float.of_int p), rest)
+        | None ->
+            (n, None)
+      in
       Tree.Number (n, unit)
   | Bool b ->
       Bool b
@@ -15,52 +32,6 @@ let convert_constant expr_const =
   | Date d ->
       Date d
 
-let get_unit_exn typ =
-  match typ with
-  | Some (Typ.TNumber (Some unit))
-  | Some (Typ.Literal (LNumber (_, Some unit), _))
-  | Some (Typ.TEnum ((LNumber (_, Some unit), _) :: _)) ->
-      unit
-  | _ ->
-      failwith "No unit"
-
-(** [transform_percent typ pos op left_value right_value] transforms a
-    binary operation and handles the case where there is a percentage involved
-    by multiplying by 100 to convert to the correct unit.
-
-
-    For example the [10 % * 20 €] expression will be transformed into
-    [(10 % * 20 €) * 0.01]. *)
-let transform_percent typ pos op left_value right_value =
-  let unit = get_unit_exn typ in
-  let right_typ = left_value.meta in
-  let left_typ = right_value.meta in
-  let right_unit = get_unit_exn right_typ in
-  let left_unit = get_unit_exn left_typ in
-  let op_unit =
-    match op with
-    | Shared_ast.Mul, _ ->
-        Units.mul right_unit left_unit
-    | Shared_ast.Div, _ ->
-        Units.mul right_unit (Units.inv left_unit)
-    | _ ->
-        failwith "Unexpected operator"
-  in
-  let expr = Binary_op (op, left_value, right_value) in
-  if Units.equal op_unit unit then expr
-  else
-    let percent_pow_from =
-      Units.get_pow op_unit "%" |> Option.value ~default:0
-    in
-    let percent_pow_to = Units.get_pow unit "%" |> Option.value ~default:0 in
-    Binary_op
-      ( Mark.mk_pos ~pos Shared_ast.Mul
-      , Tree.mk_value ~meta:typ ~pos expr
-      , Tree.mk_value ~pos ~meta:(Some (Typ.TNumber (Some Units.empty)))
-          (Const
-             (Number
-                (100. **. Float.of_int (percent_pow_to - percent_pow_from), None)
-             ) ) )
 
 let rec transform ?(undefined = Tree.const_not_defined) ?(is_root = false)
     (value : Shared_ast.typed_value) : Typ.t option Tree.value =
@@ -86,14 +57,6 @@ and transform_expr
   match expr with
   | Const value ->
       mk_value (Const (convert_constant value))
-  | Binary_op (((Shared_ast.Mul, _) as op), left, right)
-  | Binary_op (((Shared_ast.Div, _) as op), left, right) ->
-      let left_value = transform_expr left in
-      let right_value = transform_expr right in
-      let with_transformed_percent =
-        transform_percent typ pos op left_value right_value
-      in
-      mk_value with_transformed_percent
   | Binary_op (op, left, right) ->
       mk_value (Binary_op (op, transform_expr left, transform_expr right))
   | Unary_op ((Neg, {pos}), expr) ->
@@ -118,8 +81,8 @@ and transform_mechanism_value
       transform_fold values ~pos ~typ ~f:(fun left right ->
           Tree.binop_add ~pos left right )
   | Product values ->
-      let op = Mark.mk_pos Shared_ast.Mul ~pos in
-      transform_fold values ~pos ~typ ~f:(transform_percent typ pos op)
+      transform_fold values ~pos ~typ ~f:(fun left right ->
+          Tree.binop_mul ~pos left right )
   | Average values ->
       transform_average ~pos ~typ values
   | One_of values ->
@@ -320,8 +283,9 @@ and transform_abatement ~pos ~typ abatement value =
   | Some (TNumber (Some unit)) | Some (Literal (LNumber (_, Some unit), _)) ->
       let abatement =
         if Units.is_percent unit then
-          let op = Mark.mk_pos Shared_ast.Mul ~pos in
-          p (transform_percent typ pos op value abatement)
+          (* Relative rate: the % literal is pre-scaled to a fraction by
+             convert_constant, so multiply the value by the rate directly. *)
+          p (Tree.binop_mul ~pos value abatement)
         else abatement
       in
       Tree.(
@@ -360,9 +324,6 @@ and transform_scale ~pos ~typ scales remaining_rate value =
     | [] ->
         Tree.(p (const_number 0.))
   in
-  let compute_percent value =
-    Tree.(p (binop_div ~pos value (p (const_number 100.))))
-  in
   let scales_slices =
     List.fold_map ~init:[] scales ~f:(fun prev_scales scale ->
         let amount =
@@ -377,10 +338,7 @@ and transform_scale ~pos ~typ scales remaining_rate value =
                        (p (binop_sub ~pos cur_ceiling max_ceiling))
                        (p (binop_sub ~pos value max_ceiling)) ) ) ) )
         in
-        let rate =
-          let scale = Shared_ast.scale_rate scale |> transform in
-          compute_percent scale
-        in
+        let rate = Shared_ast.scale_rate scale |> transform in
         let cond = is_applicable_scale scale in
         let then_ = Tree.(p (binop_mul ~pos rate amount)) in
         ( scale :: prev_scales
@@ -397,7 +355,7 @@ and transform_scale ~pos ~typ scales remaining_rate value =
         let then_ =
           Tree.(
             p
-              (binop_mul ~pos (compute_percent rate)
+              (binop_mul ~pos rate
                  Tree.(p (binop_sub ~pos value (max_ceiling scales))) ) )
         in
         [Tree.(p (mk_condition ~cond ~then_ ~else_:(p (const_number 0.))))]

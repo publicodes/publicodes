@@ -53,9 +53,22 @@ let parse_unit (unit : string) : t =
 
 let get_pow = Map.find
 
+let remove_factor factor unit = Map.remove unit factor
+
 (** {1 Comparison} *)
 
 let equal = Map.equal Int.equal
+
+(** The name of the unit used to represent a dimensionless value that is the
+    result of a simplification (e.g. [10 € / 10 €]). It is *not* a synonym of
+    "no unit": a [ratio] cannot be combined with any other unit, and in
+    particular it is not compatible with [%] (see
+    https://github.com/publicodes/publicodes/issues/931). *)
+let ratio_name = "ratio"
+
+let ratio = Map.singleton (module String) ratio_name 1
+
+let is_ratio (unit : t) : bool = equal unit ratio
 
 (** {1 Operations} *)
 
@@ -92,10 +105,8 @@ let is_decimal = equal decimal
 
 (** {1 Formatting} *)
 
-let ratio_unit = "ratio"
-
 let pp formatter unit =
-  if Map.is_empty unit then Stdlib.Format.pp_print_string formatter ratio_unit
+  if Map.is_empty unit then Stdlib.Format.pp_print_string formatter ratio_name
   else
     let factors =
       Map.to_alist unit
