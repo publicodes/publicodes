@@ -1,6 +1,7 @@
 import GithubSlugger from 'github-slugger';
 import { toString } from 'mdast-util-to-string';
 import { visit } from 'unist-util-visit';
+
 export function remarkHeadings() {
 	return async function transformer(tree, vFile) {
 		const slugs = new GithubSlugger();

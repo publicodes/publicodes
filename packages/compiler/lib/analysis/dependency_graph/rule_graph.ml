@@ -98,35 +98,36 @@ let rec find_references_in_expr
   | Binary_op (_, expr, expr') ->
       find_references_in_expr expr @ find_references_in_expr expr'
 
-let get_context current_rule
+let get_stack current_rule
     (chainable_mechanisms :
       ( (Rule_name.t, Mark.pos_mark) Shared_ast.chainable_mechanism
       , Mark.pos_mark )
       Mark.ed
-      list ) : Rule_context.t option =
+      list ) : Rule_context.stack =
   (* NOTE: there is only one context for each value, so we can stop at the first
      one we find *)
-  List.find_map chainable_mechanisms ~f:(fun (mecha, {pos; _}) ->
+  chainable_mechanisms
+  |> List.sort ~compare:(fun (a, _) (b, _) ->
+      Shared_ast.compare_chainable_mechanism Rule_name.compare
+        Mark.compare_pos_mark a b )
+  |> List.fold ~init:[] ~f:(fun acc (mecha, Mark.{pos; _}) ->
       match mecha with
       | Shared_ast.Context contexts ->
           let context_rules = List.map contexts ~f:fst in
-          Some (Rule_context.mk current_rule context_rules pos)
+          Rule_context.mk current_rule context_rules pos :: acc
+      | Shared_ast.Resolve_circular_dependency ->
+          Rule_context.mk current_rule [Mark.mk_pos ~pos current_rule] pos
+          :: acc
       | _ ->
-          None )
+          acc )
 
 let rec find_references (only_in_chainable : bool)
     (context_stack : Rule_context.t list) (current_rule : Rule_name.t)
     (({value; chainable_mechanisms}, _) : Shared_ast.resolved_value) :
     Rule_vertex.t Mark.pos list =
   let context_stack =
-    match get_context current_rule chainable_mechanisms with
-    | Some ctx ->
-        let already_visited =
-          List.exists context_stack ~f:(Rule_context.equal ctx)
-        in
-        if not already_visited then ctx :: context_stack else context_stack
-    | None ->
-        context_stack
+    get_stack current_rule chainable_mechanisms
+    |> Rule_context.stack_concat context_stack
   in
   let chainable_refs =
     List.concat_map chainable_mechanisms ~f:(fun (mecha, _) ->
@@ -136,7 +137,7 @@ let rec find_references (only_in_chainable : bool)
   else
     let value_refs =
       find_references_in_value only_in_chainable context_stack current_rule
-        (Mark.remove value)
+        value
     in
     value_refs @ chainable_refs
 
@@ -148,19 +149,30 @@ and find_references_in_chainable (context_stack : Rule_context.t list)
   match chainable_mechanism with
   | Shared_ast.Context contexts ->
       List.concat_map contexts ~f:(fun (_, v) -> find_references v)
-  | Default v
+  | Default v ->
+      if Rule_context.stack_contains context_stack current_rule then []
+      else find_references v
   | Ceiling v
   | Floor v
+  | Abatement v
   | Round (_, v)
   | Applicable_if v
   | Not_applicable_if v ->
       find_references v
   | Type _ ->
       []
+  | Scale (scales, remaining_rate) ->
+      List.concat_map scales ~f:(fun {ceiling; rate} -> [ceiling; rate])
+      @ Option.to_list remaining_rate
+      |> List.concat_map ~f:find_references
+  | Resolve_circular_dependency ->
+      []
 
 and find_references_in_value (only_in_chainable : bool)
     (context_stack : Rule_context.t list) (current_rule : Rule_name.t)
-    (value : (Rule_name.t, 'mark) Shared_ast.value_mechanism) =
+    ((value, {pos}) :
+      ((Rule_name.t, 'mark) Shared_ast.value_mechanism, Mark.pos_mark) Mark.ed
+      ) =
   let find_references =
     find_references only_in_chainable context_stack current_rule
   in
@@ -193,6 +205,15 @@ and find_references_in_value (only_in_chainable : bool)
         match else_opt with Some else_ -> find_references else_ | None -> []
       in
       variation_refs @ else_refs
+  | Root_finding {with_; _} ->
+      let context_stack =
+        let ctx =
+          Rule_context.mk current_rule [Mark.mk_pos ~pos current_rule] pos
+        in
+        Rule_context.stack_append context_stack ctx
+      in
+      with_
+      |> List.map ~f:(Mark.map ~f:(fun ref_name -> (ref_name, context_stack)))
 
 let find_replacements_references replacement_graph ~reference ~current_rule =
   let ref_name, ref_context_stack = Mark.remove reference in
@@ -231,8 +252,18 @@ let mk ast ~replacement_graph ~make_not_applicable_graph =
           value of the current rule is overridden by the context. *)
         Rule_context.stack_contains context_stack current_rule
       in
+      let parents_applicable_on_namespace : Rule_vertex.t Mark.pos list =
+        Shared_ast.parents_applicable_on_namespace ast current_rule
+        |> List.map ~f:(fun (parent : Shared_ast.resolved_rule_def) ->
+            let name = Mark.remove parent.name in
+            let pos =
+              Shared_ast.get_applicable_on_namespace_exn parent |> Mark.get
+            in
+            Mark.add pos (name, context_stack) )
+      in
       let references =
         find_references only_in_chainable context_stack current_rule value
+        |> List.append parents_applicable_on_namespace
         |> List.concat_map ~f:(fun reference ->
             let replacements =
               find_replacements_references replacement_graph ~reference
@@ -253,15 +284,4 @@ let mk ast ~replacement_graph ~make_not_applicable_graph =
       )
   in
   List.iter ast ~f:(fun rule_def -> add_rule_dependencies rule_def []) ;
-  graph
-
-let transitive_dependencies graph : t =
-  let graph = copy graph |> Oper.transitive_closure ~reflexive:false in
-  iter_edges
-    (fun (from, fromctx) (to_, toctx) ->
-      let matching =
-        List.exists toctx ~f:(fun ctx -> Rule_context.contains ctx to_)
-      in
-      if matching then remove_edge graph (from, fromctx) (to_, toctx) )
-    graph ;
   graph

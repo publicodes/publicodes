@@ -40,8 +40,17 @@ val stack_contains : stack -> Rule_name.t -> bool
 (** [stack_contains ctx_stack rule_name ] checks if any context in the
     [ctx_stack] contains the rule [rule_name]. *)
 
+val stack_concat : stack -> stack -> stack
+(** [stack_concat stack1 stack2 ] concat two deduplicated stacks. *)
+
+val stack_append : stack -> t -> stack
+(** [stack_append stack ctx ] append a context to a stack if not already there. *)
+
 val to_string : t -> string
 (** [to_string ctx] converts the context [ctx] to a string representation. *)
+
+val stack_to_string : stack -> string
+(** [stack_to_string stack] converts the context stack [stack] to a string representation. *)
 
 val from_rule_def : Shared_ast.resolved_rule_def -> t list
 (** [from_rule_def rule_def] collects all contexts defined in a given

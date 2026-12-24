@@ -44,9 +44,11 @@ const NotApplicable = /** @type {NotApplicable} */ (
  *
  * Other types:
  * @typedef {string} RuleName
- * @typedef {Record<string, Value>} Trace
+ * @typedef {Record<string, Record<string, Value>>} Trace
+ * @typedef {Record<string, Partial<Record<RuleName, Value>>>} Global
+ *
  * @typedef {{cache?: boolean, trace?: boolean}} Options
- * @typedef {{[rule: RuleName]: Value } & { _global: Partial<Record<RuleName, Value>>, _options: Options, _trace: Trace}} Context
+ * @typedef {{[rule: RuleName]: Value } & { _global: Partial<Record<RuleName, Value>>, _options: Options, _trace: Trace, _context_stack: string }} Context
  * @typedef {{value: Value, needed: RuleName[], missing: RuleName[], trace: Trace}} Evaluated
  */
 
@@ -192,7 +194,8 @@ function $mul(l, right) {
  * @throws {RuntimeError} if the right operand is evaluated to zero.
  *
  * @specification
- * The division operation is defined as follows by order of precedence:
+ * The euclidean division operation is defined as follows by order of
+ * precedence:
  * - ∀ x. div(0, x) = 0
  * - ∀ x. div(x, 0) = throw RuntimeError('Division by zero')
  * - ∀ x. div(NotDefined, x) = div(x, NotDefined) = NotDefined
@@ -219,6 +222,80 @@ function $div(l, right) {
 	}
 
 	return l / r
+}
+
+/**
+ * @param {number | NotDefined | NotApplicable} l
+ * @param {() => number | NotDefined | NotApplicable} right
+ * @returns {number | NotApplicable | NotDefined}
+ *
+ * @throws {RuntimeError} if the right operand is evaluated to zero.
+ *
+ * @specification
+ * The division operation is defined as follows by order of precedence:
+ * - ∀ x. floor_div(0, x) = 0
+ * - ∀ x. floor_div(x, 0) = throw RuntimeError('Division by zero')
+ * - ∀ x. floor_div(NotDefined, x) = floor_div(x, NotDefined) = NotDefined
+ * - ∀ x. floor_div(NotApplicable, x) = floor_div(x, NotApplicable) = NotApplicable
+ * - ∀ x, y. floor_div(x, y) = floor(x / y)
+ */
+function $floor_div(l, right) {
+	if (l === 0) {
+		return 0
+	}
+
+	const r = right()
+	if (r === 0) {
+		// TODO: improve information provided in the error
+		throw new RuntimeError(`Division by zero: ${String(l)} / ${String(r)}`)
+	}
+
+	if (isNotDefined(l) || isNotDefined(r)) {
+		return NotDefined
+	}
+
+	if (isNotApplicable(l) || isNotApplicable(r)) {
+		return NotApplicable
+	}
+
+	return (l - (l % r)) / r
+}
+
+/**
+ * @param {number | NotDefined | NotApplicable} l
+ * @param {() => number | NotDefined | NotApplicable} right
+ * @returns {number | NotApplicable | NotDefined}
+ *
+ * @throws {RuntimeError} if the right operand is evaluated to zero.
+ *
+ * @specification
+ * The modulo operation is defined as follows by order of precedence:
+ * - ∀ x. mod(0, x) = 0
+ * - ∀ x. mod(x, 0) = throw RuntimeError('Division by zero')
+ * - ∀ x. mod(NotDefined, x) = mod(x, NotDefined) = NotDefined
+ * - ∀ x. mod(NotApplicable, x) = mod(x, NotApplicable) = NotApplicable
+ * - ∀ x, y. mod(x, y) = x % y
+ */
+function $mod(l, right) {
+	if (l === 0) {
+		return 0
+	}
+
+	const r = right()
+	if (r === 0) {
+		// TODO: improve information provided in the error
+		throw new RuntimeError(`Division by zero: ${String(l)} / ${String(r)}`)
+	}
+
+	if (isNotDefined(l) || isNotDefined(r)) {
+		return NotDefined
+	}
+
+	if (isNotApplicable(l) || isNotApplicable(r)) {
+		return NotApplicable
+	}
+
+	return l % r
 }
 
 /**
@@ -664,22 +741,21 @@ const globalCache = {}
  * @returns {Value}
  */
 function $ref(rule, fn, ctx, params) {
-	if (rule in ctx || rule in ctx._global) {
-		return $get(rule, ctx, params)
-	}
+	const ctxValue =
+		rule in ctx || rule in ctx._global ? $get(rule, ctx, params) : NotDefined
 
 	if (ctx._options.cache) {
 		const cache = globalCache[rule] ?? new WeakMap()
 		if (cache.has(ctx)) {
 			return cache.get(ctx)
 		}
-		const value = fn(ctx, params)
+		const value = fn(ctx, params, ctxValue)
 		cache.set(ctx, value)
 		globalCache[rule] = cache
 		return value
 	}
 
-	return fn(ctx, params)
+	return fn(ctx, params, ctxValue)
 }
 
 /**
@@ -690,15 +766,24 @@ function $ref(rule, fn, ctx, params) {
  * the global context).
  *
  * @param {Function} fn
+ * @param {string[]} alloweds
  * @param {Context['_global']} _global
  * @param {Options} options
  * @returns {Evaluated}
  */
-function $evaluate(fn, _global, options = {}) {
+function $evaluate(fn, alloweds, _global, options = {}) {
 	/** @type {RuleName[]} */
 	const params = []
-	const ctx = { _global, _options: options, _trace: {} }
-	const value = fn(ctx, params)
+
+	const forbidden = Object.keys(_global).filter(
+		(global) => !alloweds.includes(global),
+	)
+	if (forbidden.length > 0) {
+		throw new RuntimeError(`Forbidden parameter ${forbidden.join(', ')}`)
+	}
+
+	const ctx = { _global, _options: options, _trace: {}, _context_stack: '' }
+	const value = fn(ctx, params, NotDefined)
 	const needed = Array.from(new Set(params))
 	const missing = needed.filter((p) => !(p in _global))
 
@@ -716,7 +801,8 @@ function $evaluate(fn, _global, options = {}) {
  */
 function $ret(id, ctx, value) {
 	if (ctx._options.trace) {
-		ctx._trace[id] = value
+		ctx._trace[id] ??= {}
+		ctx._trace[id][ctx._context_stack] = value
 	}
 	return value
 }
@@ -726,7 +812,7 @@ function $ret(id, ctx, value) {
  * replacements is applicable. Does not replace when none are applicable.
  * Throws error if more than 2 are applicable.
  *
- * @param {() => Value} target
+ * @param {[RuleName, Function]} target
  * @param {[RuleName, Function][]} replacements
  * @param {Context} ctx
  * @param {RuleName[]} params
@@ -744,9 +830,9 @@ function $exclusive_replacement(target, replacements, ctx, params) {
 
 	switch (applicableReplacements.length) {
 		case 0:
-			return target(ctx, params)
+			return $ref(target[0], target[1], ctx, params)
 		case 1:
-			return evaluatedReplacements[0][1]
+			return applicableReplacements[0][1]
 		default:
 			const applicableReplacementsRuleNames = applicableReplacements.map(
 				(r) => r[0],
@@ -755,6 +841,309 @@ function $exclusive_replacement(target, replacements, ctx, params) {
 				`Exclusivity check: more than 1 applicable replacement ${applicableReplacementsRuleNames.join(', ')}`,
 			)
 	}
+}
+
+/**
+ * Copied from https://gist.github.com/borgar/3317728
+ *
+ * Searches the interval from <tt>lowerLimit</tt> to <tt>upperLimit</tt>
+ * for a root (i.e., zero) of the function <tt>func</tt> with respect to
+ * its first argument using Brent's method root-finding algorithm.
+ *
+ * Translated from zeroin.c in http://www.netlib.org/c/brent.shar.
+ *
+ * Copyright (c) 2012 Borgar Thorsteinsson <borgar@borgar.net>
+ * MIT License, http://www.opensource.org/licenses/mit-license.php
+ *
+ * @param {Function} func
+ * @param lowerLimit the lower point of the interval to be searched.
+ * @param upperLimit the upper point of the interval to be searched.
+ * @param errorTol the desired accuracy (convergence tolerance).
+ * @param maxIter the maximum number of iterations.
+ * @param acceptableErrorTol return a result even if errorTol isn't reached after maxIter.
+ * @returns an estimate for the root within accuracy.
+ */
+function uniroot(
+	func,
+	lowerLimit,
+	upperLimit,
+	errorTol = 0,
+	maxIter = 100,
+	acceptableErrorTol = 0,
+) {
+	let a = lowerLimit,
+		b = upperLimit,
+		c = a,
+		fa = func(a),
+		fb = func(b),
+		fc = fa,
+		actualTolerance = undefined,
+		newStep = 0, // Step at this iteration
+		prevStep = 0, // Distance from the last but one to the last approximation
+		p = 0, // Interpolation step is calculated in the form p/q; division is delayed until the last moment
+		q = 0,
+		fallback = undefined
+
+	while (maxIter-- > 0) {
+		prevStep = b - a
+
+		if (Math.abs(fc) < Math.abs(fb)) {
+			// Swap data for b to be the best approximation
+			;(a = b), (b = c), (c = a)
+			;(fa = fb), (fb = fc), (fc = fa)
+		}
+
+		actualTolerance = 1e-15 * Math.abs(b) + errorTol / 2
+		newStep = (c - b) / 2
+
+		if (Math.abs(newStep) <= actualTolerance || fb === 0) {
+			return b // Acceptable approx. is found
+		}
+
+		// Decide if the interpolation can be tried
+		if (Math.abs(prevStep) >= actualTolerance && Math.abs(fa) > Math.abs(fb)) {
+			// If prevStep was large enough and was in true direction, Interpolatiom may be tried
+			let t1 = 0,
+				t2 = 0
+			const cb = c - b
+			if (a === c) {
+				// If we have only two distinct points linear interpolation can only be applied
+				t1 = fb / fa
+				p = cb * t1
+				q = 1.0 - t1
+			} else {
+				// Quadric inverse interpolation
+				;(q = fa / fc), (t1 = fb / fc), (t2 = fb / fa)
+				p = t2 * (cb * q * (q - t1) - (b - a) * (t1 - 1))
+				q = (q - 1) * (t1 - 1) * (t2 - 1)
+			}
+
+			if (p > 0) {
+				q = -q // p was calculated with the opposite sign; make p positive
+			} else {
+				p = -p // and assign possible minus to q
+			}
+
+			if (
+				p < 0.75 * cb * q - Math.abs(actualTolerance * q) / 2 &&
+				p < Math.abs((prevStep * q) / 2)
+			) {
+				// If (b + p / q) falls in [b,c] and isn't too large it is accepted
+				newStep = p / q
+			}
+
+			// If p/q is too large then the bissection procedure can reduce [b,c] range to more extent
+		}
+
+		if (Math.abs(newStep) < actualTolerance) {
+			// Adjust the step to be not less than tolerance
+			newStep = newStep > 0 ? actualTolerance : -actualTolerance
+		}
+
+		;(a = b), (fa = fb) // Save the previous approx.
+		;(b += newStep), (fb = func(b)) // Do step to a new approxim.
+
+		if ((fb > 0 && fc > 0) || (fb < 0 && fc < 0)) {
+			;(c = a), (fc = fa) // Adjust c for it to have a sign opposite to that of b
+		}
+		if (Math.abs(fb) < errorTol) {
+			return b
+		}
+		if (Math.abs(fb) < acceptableErrorTol) {
+			fallback = b
+		}
+	}
+	return fallback
+}
+
+/**
+ * Returns the root-finding solution for a rule, given a list of candidate,
+ * and some options. The evaluation function will look at the available
+ * value of these candidates, and use the first one that is defined as its
+ * "goal" for the inversion.
+ *
+ * @param {RuleName} ruleToInverse
+ * @param {[RuleName, Function][]} candidates
+ * @param {number} min
+ * @param {number} max
+ * @param {number} errorTolerance
+ *
+ * @param {() => Value} target
+ * @param {[RuleName, Function][]} replacements
+ * @param {Context} initCtx
+ * @param {RuleName[]} params
+ * @returns {Value}
+ */
+function $root_finding(
+	ruleToInverse,
+	candidates,
+	min,
+	max,
+	errorTolerance,
+	initCtx,
+	params,
+) {
+	const copyCtx = (ctx) => {
+		return JSON.parse(JSON.stringify(ctx))
+	}
+	const res = candidates.find((candidate) => {
+		const ctx = copyCtx(initCtx)
+		if ($get(candidate[0], ctx, params) === NotDefined) {
+			return false
+		}
+		delete ctx._global[candidate[0]]
+		ctx[ruleToInverse] = 1
+		const res = $ref(candidate[0], candidate[1], ctx, params)
+		if (isNotDefined(res) || isNotApplicable(res)) {
+			return false
+		}
+		return true
+	})
+	if (res === undefined) {
+		return NotDefined
+	}
+	let ref, fn
+	;[ref, fn] = res
+
+	const goal = $get(ref, initCtx, params)
+	let numberOfIteration = 0
+
+	const ctx = copyCtx(initCtx)
+	delete ctx._global[ref]
+
+	let lastEvaluation
+	const evaluateWithValue = (n) => {
+		numberOfIteration++
+		ctx[ruleToInverse] = n
+		delete ctx[ref]
+		lastEvaluation = $ref(ref, fn, ctx, params)
+
+		return lastEvaluation
+	}
+
+	let value = NotDefined
+
+	// We do some blind attempts here to avoid using the default minimum and
+	// maximum of +/- 10^8 that are required by the `uniroot` function. For the
+	// first attempt we use the goal value as a very rough first approximation.
+	// For the second attempt we do a proportionality coefficient with the result
+	// from the first try and the goal value. The two attempts are then used in
+	// the following way:
+	// - if both results are `undefined` we assume that the inversion is impossible
+	//   because of missing variables
+	// - otherwise, we calculate the missing variables of the node as the union of
+	//   the missings variables of our two attempts
+	// - we cache the result of our two attempts so that `uniroot` doesn't
+	//   recompute them
+	const x1 = goal
+	const y1 = evaluateWithValue(x1)
+	const coeff = y1 > goal ? 0.9 : 1.2 // here
+	const x2 = y1 !== NotDefined ? (x1 * goal * coeff) / y1 : 2000
+	const y2 = evaluateWithValue(x2)
+
+	const maxIterations = ctx._options.inversionMaxIterations ?? 10
+
+	if (y1 !== NotDefined || y2 !== NotDefined) {
+		// The `uniroot` function parameter. It will be called with its `min` and
+		// `max` arguments, so we can use our cached nodes if the function is called
+		// with the already computed x1 or x2.
+		const test = (x) => {
+			const y =
+				x === x1 ? y1
+				: x === x2 ? y2
+				: evaluateWithValue(x)
+			return y - goal
+		}
+
+		const nearestBelowGoal =
+			y2 !== NotDefined && y2 < goal && (y2 > y1 || y1 > goal) ? x2
+			: y1 !== NotDefined && y1 < goal && (y1 > y2 || y2 > goal) ? x1
+			: min
+		const nearestAboveGoal =
+			y2 !== NotDefined && y2 > goal && (y2 < y1 || y1 < goal) ? x2
+			: y1 !== NotDefined && y1 > goal && (y1 < y2 || y2 < goal) ? x1
+			: max
+
+		value = uniroot(
+			test,
+			nearestBelowGoal,
+			nearestAboveGoal,
+			errorTolerance,
+			maxIterations,
+			1,
+		)
+
+		if (value == undefined || value < min || value > max) {
+			throw new RuntimeError(`Root-finding failure`)
+		}
+	}
+
+	return value
+}
+
+/**
+ * Returns the root-finding solution for a rule, given a list of candidate,
+ * and some options. The evaluation function will look at the available
+ * value of these candidates, and use the first one that is defined as its
+ * "goal" for the inversion.
+ *
+ * @param {RuleName} ruleToInverse
+ * @param {Function} fn
+ *
+ * @param {() => Value} target
+ * @param {[RuleName, Function][]} replacements
+ * @param {Context} initCtx
+ * @param {RuleName[]} params
+ * @returns {Value}
+ */
+function $resolve_circular(ruleToInverse, fn, initCtx, params) {
+	const copyCtx = (ctx) => {
+		return JSON.parse(JSON.stringify(ctx))
+	}
+	let numberOfIteration = 0
+
+	const ctx = copyCtx(initCtx)
+
+	const evaluateWithValue = (n) => {
+		numberOfIteration++
+		ctx[ruleToInverse] = n
+		return fn(ctx, params)
+	}
+
+	const x0 = 1
+	const y0 = evaluateWithValue(x0)
+	if (isNotApplicable(y0)) {
+		return NotApplicable
+	}
+	if (isNotDefined(y0)) {
+		return NotDefined
+	}
+
+	let value = NotDefined
+
+	const maxIterations = ctx._options.inversionMaxIterations ?? 25
+
+	// The `uniroot` function parameter. It will be called with its `min` and
+	// `max` arguments, so we can use our cached nodes if the function is called
+	// with the already computed x1 or x2.
+	const test = (x) => {
+		if (x === x0) {
+			return y0 - x0
+		}
+		const y = evaluateWithValue(x)
+		return y - x
+	}
+
+	const min = -1_000_000
+	const max = 100_000_000
+
+	value = uniroot(test, min, max, 0.5, maxIterations, 2)
+
+	if (value == undefined || value < min || value > max) {
+		throw new RuntimeError(`Resolve circular failure`)
+	}
+
+	return value
 }
 
 export const p = {

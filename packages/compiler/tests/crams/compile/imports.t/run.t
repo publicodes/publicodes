@@ -1,26 +1,65 @@
 Nominal imports :
 
   $ publicodes compile subjects/ok -t debug_eval_tree -o -
+  __module a:
+    if is_not_defined ctx_value
+    then @module a
+    else ctx_value
+  
+  __module b:
+    if is_not_defined ctx_value
+    then @module b
+    else ctx_value
+  
+  __module c:
+    if is_not_defined ctx_value
+    then @module c
+    else ctx_value
+  
+  __module c__regle c:
+    if is_not_defined ctx_value
+    then @module c . regle c
+    else ctx_value
+  
+  __result:
+    if is_not_defined ctx_value
+    then @result
+    else ctx_value
+  
   module a:
-    get_context(module a)
+    if is_not_defined ctx_value
+    then get_context(module a)
+    else ctx_value
   
   module a . regle a:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   module b:
-    get_context(module b)
+    if is_not_defined ctx_value
+    then get_context(module b)
+    else ctx_value
   
   module b . regle b:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
   
   module c:
-    get_context(module c)
+    if is_not_defined ctx_value
+    then get_context(module c)
+    else ctx_value
   
   module c . regle c:
-    get_context(module c . regle c)
+    if is_not_defined ctx_value
+    then get_context(module c . regle c)
+    else ctx_value
   
   result:
-    @module c . regle c
+    if is_not_defined ctx_value
+    then @module c . regle c
+    else ctx_value
 
 Check root exports :
 
@@ -36,10 +75,10 @@ Check root exports :
       /**
        * Evaluate "result" with evaluation trace, and information on
        * missing and needed parameters.
-       * @type {(params?: resultParams, options?: {Options}) => {value: number, needed: Array<keyof resultParams>, missing: Array<keyof resultParams>, trace: {Trace}}}
+       * @type {(params?: resultParams, options?: Options) => {value: number, needed: Array<keyof resultParams>, missing: Array<keyof resultParams>, trace: Trace}}
        */
       evaluate: (params = {}, options) =>
-        $evaluate(_result, params, options),
+        $evaluate(_______result, rules['result'].params, params, options),
       /** @type {"number"} */
       type: "number",
       /** @type {"ratio"} */
@@ -60,10 +99,10 @@ Check root exports :
       /**
        * Evaluate "module c . regle c" with evaluation trace, and information on
        * missing and needed parameters.
-       * @type {(params?: module_c_·_regle_cParams, options?: {Options}) => {value: number, needed: Array<keyof module_c_·_regle_cParams>, missing: Array<keyof module_c_·_regle_cParams>, trace: {Trace}}}
+       * @type {(params?: module_c_·_regle_cParams, options?: Options) => {value: number, needed: Array<keyof module_c_·_regle_cParams>, missing: Array<keyof module_c_·_regle_cParams>, trace: Trace}}
        */
       evaluate: (params = {}, options) =>
-        $evaluate(_module_c_·_regle_c, params, options),
+        $evaluate(_______module_c______regle_c, rules['module c . regle c'].params, params, options),
       /** @type {"number"} */
       type: "number",
       /** @type {"ratio"} */
@@ -180,24 +219,30 @@ Missing reference :
    Hint: le chemin 'vendor/package a/vendored missing'
          n'existe pas
   
-  E034 champ manquant : modèle [syntax error]
-       ╒══  subjects/missing/rules.publicodes:21:3 ══
-    20 │   valeur: rule vendored c + 3
+  E017 mécanisme invalide [syntax error]
+       ╒══  subjects/missing/rules.publicodes:22:5 ══
     21 │   importer:
-       │   ˘˘˘˘˘˘˘˘˘
-  
+    22 │     paquet: package a
+       │     ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+   Hint: clef `modèle` attendue
   [123]
 
 Vendor reference :
   $ PUBLICODESPATH=vendor publicodes compile subjects/vendored -t debug_eval_tree -o -
   out:
-    @out . rule vendored a + 3.
+    if is_not_defined ctx_value
+    then @out . rule vendored a + 3.
+    else ctx_value
   
   out . rule vendored a:
-    @out . rule vendored a . rule vendored b
+    if is_not_defined ctx_value
+    then @out . rule vendored a . rule vendored b
+    else ctx_value
   
   out . rule vendored a . rule vendored b:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
 
 Vendor invalid reference :
   $ PUBLICODESPATH=vendor publicodes compile "subjects/vendored invalid" -t debug_eval_tree -o -
@@ -206,7 +251,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:3:13 ══
      2 │   valeur: rule vendored a + 3
      3 │   importer: foo/../bar # invalide
-       │             ˘˘˘˘˘˘˘˘˘˘˘
+       │             ˘˘˘˘˘˘˘˘˘˘
    Hint: 'foo/../bar' n'est pas une valeur de modèle
          valide
   
@@ -214,7 +259,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:8:13 ══
      7 │   importer:
      8 │     paquet: ../node_modules/foo # invalide
-       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
+       │             ˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘˘
    Hint: '../node_modules/foo' n'est pas une valeur de
          paquet valide
   
@@ -222,7 +267,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:15:13 ══
     14 │     paquet: package a
     15 │     modèle: bar/../toot # invalide
-       │             ˘˘˘˘˘˘˘˘˘˘˘˘
+       │             ˘˘˘˘˘˘˘˘˘˘˘
    Hint: 'bar/../toot' n'est pas une valeur de modèle
          valide
   
@@ -230,7 +275,7 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:21:13 ══
     20 │     paquet: package a
     21 │     modèle: bar/./toot # invalide
-       │             ˘˘˘˘˘˘˘˘˘˘˘
+       │             ˘˘˘˘˘˘˘˘˘˘
    Hint: 'bar/./toot' n'est pas une valeur de modèle
          valide
   
@@ -238,71 +283,127 @@ Vendor invalid reference :
        ╒══  subjects/vendored invalid/main.publicodes:26:13 ══
     25 │   importer:
     26 │     paquet: ./foo # invalide
-       │             ˘˘˘˘˘˘
+       │             ˘˘˘˘˘
    Hint: './foo' n'est pas une valeur de paquet valide
   [123]
 
 Module relative import :
   $ publicodes compile "subjects/relative" -t debug_eval_tree -o -
   out:
-    @out . regle relative
+    if is_not_defined ctx_value
+    then @out . regle relative
+    else ctx_value
   
   out . regle relative:
-    20.
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
   
   out2:
-    @out2 . regle relative
+    if is_not_defined ctx_value
+    then @out2 . regle relative
+    else ctx_value
   
   out2 . regle relative:
-    20.
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
   
   out3:
-    @out3 . regle relative
+    if is_not_defined ctx_value
+    then @out3 . regle relative
+    else ctx_value
   
   out3 . regle relative:
-    @out3 . regle relative . regle relative 2
+    if is_not_defined ctx_value
+    then @out3 . regle relative . regle relative 2
+    else ctx_value
   
   out3 . regle relative . regle relative 2:
-    30.
+    if is_not_defined ctx_value
+    then 30.
+    else ctx_value
 
 Module relative import with ./ :
   $ publicodes compile "./subjects/relative" -t debug_eval_tree -o -
   out:
-    @out . regle relative
+    if is_not_defined ctx_value
+    then @out . regle relative
+    else ctx_value
   
   out . regle relative:
-    20.
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
   
   out2:
-    @out2 . regle relative
+    if is_not_defined ctx_value
+    then @out2 . regle relative
+    else ctx_value
   
   out2 . regle relative:
-    20.
+    if is_not_defined ctx_value
+    then 20.
+    else ctx_value
   
   out3:
-    @out3 . regle relative
+    if is_not_defined ctx_value
+    then @out3 . regle relative
+    else ctx_value
   
   out3 . regle relative:
-    @out3 . regle relative . regle relative 2
+    if is_not_defined ctx_value
+    then @out3 . regle relative . regle relative 2
+    else ctx_value
   
   out3 . regle relative . regle relative 2:
-    30.
+    if is_not_defined ctx_value
+    then 30.
+    else ctx_value
 
 Vendor relative import :
   $ PUBLICODESPATH=./vendor publicodes compile "subjects/vendored relative" -t debug_eval_tree -o -
   out:
-    @out . rule vendored d
+    if is_not_defined ctx_value
+    then @out . rule vendored d
+    else ctx_value
   
   out . rule vendored d:
-    @out . rule vendored d . rule vendored e
+    if is_not_defined ctx_value
+    then @out . rule vendored d . rule vendored e
+    else ctx_value
   
   out . rule vendored d . rule vendored e:
-    40.
+    if is_not_defined ctx_value
+    then 40.
+    else ctx_value
 
 Vendor distant :
   $ publicodes compile -C "subjects/distant/src" main -t debug_eval_tree -o -
+  __module a:
+    if is_not_defined ctx_value
+    then @module a
+    else ctx_value
+  
   module a:
-    get_context(module a)
+    if is_not_defined ctx_value
+    then get_context(module a)
+    else ctx_value
   
   module a . rule a:
-    10.
+    if is_not_defined ctx_value
+    then 10.
+    else ctx_value
+
+Check monkey-patching accross modules :
+  $ publicodes compile "subjects/forbidden context" -t debug_eval_tree -o -
+  
+  E044
+  certaines règles du contexte ne sont pas des paramètres [syntax
+  error]
+       ╒══  subjects/forbidden context/rules.publicodes:7:5 ══
+     6 │   contexte:
+     7 │     module d . b: 4  # doit lever une erreur
+       │     ˘˘˘˘˘˘˘˘˘˘˘˘ contexte non-autorisé
+  
+  [123]

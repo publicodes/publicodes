@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll } from 'bun:test'
-import { p, TestPublicodes, yaml } from './compile'
+import { compilePublicodesToJS, p, TestPublicodes, yaml } from './compile'
 
 describe('Needed parameters', () => {
 	let r: TestPublicodes
@@ -135,18 +135,91 @@ with constant:
 			missing: [],
 			needed: ['params . a'],
 			trace: {
-				'10abf6c7f2c16c679b3f7d350545fa68': 5,
-				'216ba178589c5bf6af6f62736b9d9c6c': 9,
-				'3995e1cfcf8c1666c35779e207459887': 8,
-				'66949866d332f6ff155f582874dcd2a6': 9,
-				'7550cfb124972996fad946b6db00e232': 4,
-				'861b8269b686ac199002e3c33e7d4bd9': 4,
-				'8885e743e306fba608d1f3dc1e89e1d0': 2,
-				a50700c71e4a5e4b8d3094e40d0f00f9: 4,
-				c6840802b288f3af441975e12cc3875e: 9,
-				f98aa99f879b3a5eb3818948a9440837: 17,
+				'01e29767f7ce488dbba59a4e5631925e': {
+					'': 17,
+				},
+				'0ed5b53cb2753a0faa5f2bc527de337b': {
+					'-2d63f9eeac17a00c7354400bc79525d5': 4,
+				},
+				'2675ea3d44a1313d2e6804d498ee1eea': {
+					'': 2,
+				},
+				'2d63f9eeac17a00c7354400bc79525d5': {
+					'': 9,
+				},
+				'36afc00ebb1b01aa763355e9702b53a4': {
+					'': 4,
+				},
+				'4d7ebcb2270a53a1aa48b1e8af51f1a5': {
+					'-2d63f9eeac17a00c7354400bc79525d5': 5,
+				},
+				'68a4895ed1434e4f3cfdda7bf2c32164': {
+					'': 4,
+					'-2d63f9eeac17a00c7354400bc79525d5': 4,
+				},
+				'7a8dbdc2bd4b7836e0e210b0bf74599c': {
+					'-2d63f9eeac17a00c7354400bc79525d5': 9,
+				},
+				'7b939aa0731f1d4c245ee89baafcb3be': {
+					'': 4,
+				},
+				'8ac0fa99bafa578baf1aa20634efdd8a': {
+					'': 17,
+				},
+				b09acab07de50de644cda6f301adc41f: {
+					'-2d63f9eeac17a00c7354400bc79525d5': 9,
+				},
+				d7851224515b6fc4d4e1bcf05975f53e: {
+					'': 17,
+				},
+				e3db437063c464e464e5318060fa738c: {
+					'': 8,
+				},
+				e6e16368ead80cd3d2f73a8c768287be: {
+					'-2d63f9eeac17a00c7354400bc79525d5': 9,
+				},
 			},
 			value: 17,
 		})
+	})
+})
+
+describe('Evaluating a non-public parameter', () => {
+	test('evaluates an exported parameter directly', async () => {
+		const rules = await compilePublicodesToJS(
+			`
+sortie:
+  public: oui
+  valeur: entrée + 1
+
+entrée:
+  par défaut: 5
+`,
+			{ defaultToPublic: false },
+		)
+		expect(rules['entrée'].evaluate().value).toBe(5)
+		expect(rules['entrée'].evaluate({ entrée: 10 }).value).toBe(10)
+	})
+
+	test('evaluates an exported parameter directly when it is replaced', async () => {
+		const rules = await compilePublicodesToJS(
+			`
+sortie:
+  public: oui
+  valeur: entrée + 1
+
+entrée:
+  par défaut: 5
+
+entrée exn:
+  applicable si: oui
+  remplace: entrée
+  valeur: 10
+`,
+			{ defaultToPublic: false },
+		)
+		expect(rules['entrée'].evaluate().value).toBe(10)
+		expect(rules['sortie'].evaluate().value).toBe(11)
+		expect(rules['entrée'].evaluate({ entrée: 20 }).value).toBe(10)
 	})
 })

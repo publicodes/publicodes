@@ -6,15 +6,15 @@ type constant =
   | Number of float * Units.t option
   | Bool of bool
   | String of string
-  | Symbol of string
   | Date of Shared_ast.date
   | Not_defined
   | Not_applicable
+  | Ctx_value
 [@@deriving show]
 
 type binary_op = Shared_ast.binary_op [@@deriving show]
 
-type unary_op = Neg | Is_not_defined [@@deriving show]
+type unary_op = Neg | Is_not_defined | Is_not_applicable [@@deriving show]
 
 type 'meta naked_value =
   | Const of constant
@@ -26,10 +26,16 @@ type 'meta naked_value =
   | Set_context of 'meta context
   | Round of (Shared_ast.rounding * 'meta value * 'meta value)
   | Exclusive_replacement of (Rule_name.t * Rule_name.t list)
+  | Root_finding of 'meta root_finding
+  | Resolve_circular_dependency of 'meta value
 [@@deriving show]
 
 and 'meta context =
   {context: (Rule_name.t Mark.pos * 'meta value) list; value: 'meta value}
+[@@deriving show]
+
+and 'meta root_finding =
+  {with_: Shared_ast.inlined_ref list; tolerance: float; min: float; max: float}
 [@@deriving show]
 
 (** NOTE: do we really need to have a generic meta type here as we only build
@@ -71,6 +77,11 @@ let rec map_value ~(f : 'a value -> 'a value) (c : 'a value) : 'a value =
         Round (rounding, map_value ~f precision, map_value ~f value)
     | Ref _ | Const _ | Get_context _ | Exclusive_replacement _ ->
         c.value
+    | Root_finding {with_; tolerance; min; max} ->
+        Root_finding {with_; tolerance; min; max}
+    | Resolve_circular_dependency value ->
+        let value = map_value ~f value in
+        Resolve_circular_dependency value
   in
   f {c with value= new_value}
 
@@ -80,6 +91,9 @@ let mk_binop ~pos op left right = Binary_op (Mark.mk_pos ~pos op, left, right)
 
 let unop_is_not_defined ~pos comp =
   Unary_op (Mark.mk_pos ~pos Is_not_defined, comp)
+
+let unop_is_not_applicable ~pos comp =
+  Unary_op (Mark.mk_pos ~pos Is_not_applicable, comp)
 
 let binop_or ~pos = mk_binop ~pos Shared_ast.Or
 
@@ -94,6 +108,8 @@ let binop_lt ~pos = mk_binop ~pos Shared_ast.Lt
 let binop_gt ~pos = mk_binop ~pos Shared_ast.Gt
 
 let binop_add ~pos = mk_binop ~pos Shared_ast.Add
+
+let binop_sub ~pos = mk_binop ~pos Shared_ast.Sub
 
 let binop_mul ~pos = mk_binop ~pos Shared_ast.Mul
 
@@ -110,9 +126,16 @@ let mk_condition ~cond ~then_ ~else_ = Condition (cond, then_, else_)
 let mk_exclusive_replacement ~target ~replacements =
   Exclusive_replacement (target, replacements)
 
+let mk_root_finding ~with_ ~tolerance ~min ~max =
+  Root_finding {with_; tolerance; min; max}
+
+let mk_resolve_circular_dependency value = Resolve_circular_dependency value
+
 let const_not_applicable = Const Not_applicable
 
 let const_not_defined = Const Not_defined
+
+let const_ctx_value = Const Ctx_value
 
 let const_false = Const (Bool false)
 

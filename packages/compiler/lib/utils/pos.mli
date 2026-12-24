@@ -11,6 +11,12 @@ module Point : sig
   val pp : Format.formatter -> t -> unit
 
   val of_position : Lexing.position -> t
+  (** [of_position p] converts a lexing position [p] to a {!Point.t}. *)
+
+  val of_ending_position : Lexing.position -> t
+  (** [of_ending_position p] converts a lexing position [p] to a {!Point.t}.
+      Because lexing point are right excluding, we shift one byte to the
+      left. *)
 
   val to_position : t -> file:File.t -> Lexing.position
 

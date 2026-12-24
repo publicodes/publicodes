@@ -10,10 +10,14 @@ Cycle analysis should  be context-sensitive:
       salaire brut = 1000. €
       plafond = 10.
     } in
-    @cotisation
+    if is_not_defined ctx_value
+    then @cotisation
+    else ctx_value
   
   salaire brut:
-    10000. €
+    if is_not_defined ctx_value
+    then 10000. €
+    else ctx_value
 
 Without context, the cycle is detected:
   $ publicodes compile ./error/ -t debug_eval_tree -o -
@@ -96,7 +100,7 @@ Without context, the cycle is detected:
        ╒══  ./error/rules.publicodes:87:15 ══
     86 │       rend non applicable: plafond
     87 │       valeur: plafond = 10
-       │               ˘˘˘˘˘˘˘˘ règle 'avec rend non applicable . plafond' référencée de nouveau
+       │               ˘˘˘˘˘˘˘ règle 'avec rend non applicable . plafond' référencée de nouveau
   
   
   E027 cycle de dépendance détecté [cycle warning]
@@ -108,6 +112,17 @@ Without context, the cycle is detected:
     82 │     plafond: # should fail
     83 │       valeur: cotisation
        │               ˘˘˘˘˘˘˘˘˘˘ règle 'avec rend non applicable . cotisation' référencée de nouveau
+  
+  
+  E027 cycle de dépendance détecté [cycle warning]
+       ╒══  ./error/rules.publicodes:92:15 ══
+    91 │     a:
+    92 │       valeur: b + c +d
+       │               ˘ règle 'une seule erreur pas deux . b' référencée ici
+       ╒══  ./error/rules.publicodes:96:15 ══
+    95 │     b:
+    96 │       valeur: a
+       │               ˘ règle 'une seule erreur pas deux . a' référencée de nouveau
   
   [123]
 

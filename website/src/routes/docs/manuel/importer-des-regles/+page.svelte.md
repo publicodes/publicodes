@@ -49,10 +49,17 @@ d'importer un modèle depuis un autre paquet.
 Le système de recherche de paquets est pensé pour s'intégrer avec la
 pluparts des systèmes de distributions. Le compilateur utilise la variable
 d'environnement `PUBLICODESPATH` pour trouver les paquets. Cette variable
-spécifie une liste de chemin, séparé par des `:`, auquel le compilateur va
-attacher le chemin du paquet qu'il recherche. Lorsque le paquet est trouvé,
-le compilateur importe alors le modèle ciblé. Ce paquet devient le nouveau
-paquet courant, et les imports qu'il contient seront relatifs à celui-ci.
+spécifie une liste de chemins, séparés par `:` sous Unix et `;` sous Windows,
+auxquels le compilateur va attacher le chemin du paquet recherché. Lorsque le
+paquet est trouvé, le compilateur importe alors le modèle ciblé. Ce paquet
+devient le nouveau paquet courant, et les imports qu'il contient seront
+relatifs à celui-ci.
+
+Les chemins relatifs sont résolus depuis le dossier où le compilateur est
+exécuté. Lorsque le compilateur est lancé via le paquet npm (`@publicodes/cli`),
+le lanceur définit `PUBLICODESPATH` par défaut à `./node_modules:node_modules`
+(`./node_modules;node_modules` sous Windows) si la variable n'est pas déjà
+définie.
 
 </Callout>
 

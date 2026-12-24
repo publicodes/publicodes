@@ -29,7 +29,7 @@ let%test_unit "Lex Date" =
     (Mark.remove (lexstr "12/1998"))
 
 let%test_unit "Lex Number" =
-  [%test_eq: Tokens.t] (NUMBER (1239., None)) (Mark.remove (lexstr "01239")) ;
+  [%test_eq: Tokens.t] (NUMBER (1239., None)) (Mark.remove (lexstr "1239")) ;
   [%test_eq: Tokens.t] (NUMBER (12.098, None)) (Mark.remove (lexstr "12.098")) ;
   [%test_eq: Tokens.t] (NUMBER (12.8, Some "€")) (Mark.remove (lexstr "12.80€")) ;
   [%test_eq: Tokens.t] (NUMBER (42., Some "£")) (Mark.remove (lexstr "42 £")) ;
@@ -46,15 +46,55 @@ let%test_unit "Lex Number" =
   [%test_eq: Tokens.t] (NUMBER (10., Some "%")) (Mark.remove (lexstr "10 %")) ;
   [%test_eq: Tokens.t]
     (NUMBER (42., Some "kW.h/an.personne"))
-    (Mark.remove (lexstr "42 kW.h/an.personne"))
+    (Mark.remove (lexstr "42 kW.h/an.personne")) ;
+  [%test_eq: Tokens.t] (NUMBER (2., None)) (Mark.remove (lexstr "2E0")) ;
+  [%test_eq: Tokens.t] (NUMBER (300., None)) (Mark.remove (lexstr "3e2")) ;
+  [%test_eq: Tokens.t] (NUMBER (0.2, None)) (Mark.remove (lexstr "2E-1")) ;
+  [%test_eq: Tokens.t] (NUMBER (0.002, None)) (Mark.remove (lexstr "2e-3")) ;
+  [%test_eq: Tokens.t] (NUMBER (1200., None)) (Mark.remove (lexstr "12e2")) ;
+  [%test_eq: Tokens.t] (NUMBER (120., None)) (Mark.remove (lexstr "1.2e2")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (50000000000., None))
+    (Mark.remove (lexstr "5e10")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (2., Some "€/an"))
+    (Mark.remove (lexstr "2E0 €/an")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (300., Some "€/an"))
+    (Mark.remove (lexstr "3E2 €/an")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (0.03, Some "€/an"))
+    (Mark.remove (lexstr "3E-2 €/an")) ;
+  [%test_eq: Tokens.t] (NUMBER (2000., None)) (Mark.remove (lexstr "2_000")) ;
+  [%test_eq: Tokens.t] (NUMBER (23000., None)) (Mark.remove (lexstr "23_000")) ;
+  [%test_eq: Tokens.t] (NUMBER (234000., None)) (Mark.remove (lexstr "234_000")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (1234567., None))
+    (Mark.remove (lexstr "1_234_567")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (2000., Some "€/an"))
+    (Mark.remove (lexstr "2_000 €/an")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (1234567., Some "€/an"))
+    (Mark.remove (lexstr "1_234_567 €/an")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (123.456789, Some "€/an"))
+    (Mark.remove (lexstr "123.456_789 €/an")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (1234000., Some "€/an"))
+    (Mark.remove (lexstr "1_234E3 €/an")) ;
+  [%test_eq: Tokens.t]
+    (NUMBER (1234200., Some "€/an"))
+    (Mark.remove (lexstr "1_234.2E3 €/an")) ;
+  [%test_eq: Tokens.t] (NUMBER (100., Some "E3")) (Mark.remove (lexstr "1E2E3"))
 
 let%test_unit "Lex string" =
-  [%test_eq: Tokens.t] (STRING "abc") (Mark.remove (lexstr "\"abc\"")) ;
-  [%test_eq: Tokens.t] (STRING "1239") (Mark.remove (lexstr "\"1239\""))
-
-let%test_unit "Lex symbol" =
-  [%test_eq: Tokens.t] (SYMBOL "abc") (Mark.remove (lexstr "'abc'")) ;
-  [%test_eq: Tokens.t] (SYMBOL "1239") (Mark.remove (lexstr "'1239'"))
+  [%test_eq: Tokens.t] (STRING {|abc|}) (Mark.remove (lexstr {|"abc"|})) ;
+  [%test_eq: Tokens.t] (STRING {|1239|}) (Mark.remove (lexstr {|"1239"|})) ;
+  [%test_eq: Tokens.t] (STRING {|abc|}) (Mark.remove (lexstr {|'abc'|})) ;
+  [%test_eq: Tokens.t] (STRING {|1239|}) (Mark.remove (lexstr {|'1239'|})) ;
+  [%test_eq: Tokens.t] (STRING {|12'39|}) (Mark.remove (lexstr {|'12''39'|})) ;
+  [%test_eq: Tokens.t] (STRING {|12"39|}) (Mark.remove (lexstr {|"12\"39"|}))
 
 let%test_unit "Lex Rule Name" =
   [%test_eq: Tokens.t] (RULE_NAME "rule_name")
@@ -101,3 +141,44 @@ let%test_unit "Lex Expressions with" =
     ; DIV
     ; BOOLEAN true
     ; EOF ]
+
+let%test_unit "Lex Expressions division and remainder" =
+  let tokens = lex (Mark.mk_pos ~pos:Pos.dummy "12 // 2 + 7 /% 2") |> to_exn in
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove tokens)
+    [ NUMBER (12., None)
+    ; FLOORDIV
+    ; NUMBER (2., None)
+    ; ADD
+    ; NUMBER (7., None)
+    ; MOD
+    ; NUMBER (2., None)
+    ; EOF ]
+
+let%test_unit "Lex Expressions with texts" =
+  let tokens input = lex (Mark.mk_pos ~pos:Pos.dummy input) |> to_exn in
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|10 + "foo" + "bar"|}))
+    [NUMBER (10., None); ADD; STRING {|foo|}; ADD; STRING {|bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|10 + 'foo' + 'bar'|}))
+    [NUMBER (10., None); ADD; STRING {|foo|}; ADD; STRING {|bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|10 + "foo\" + \"bar"|}))
+    [NUMBER (10., None); ADD; STRING {|foo" + "bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|10 + 'foo'' + ''bar'|}))
+    [NUMBER (10., None); ADD; STRING {|foo' + 'bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|foo ' bar|}))
+    [RULE_NAME {|foo ' bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|foo " bar|}))
+    [RULE_NAME {|foo " bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|"foo \" bar"|}))
+    [STRING {|foo " bar|}; EOF] ;
+  [%test_eq: Tokens.t list]
+    (List.map ~f:Mark.remove (tokens {|'foo '' bar'|}))
+    [STRING {|foo ' bar|}; EOF] ;
+  ()

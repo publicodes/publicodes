@@ -26,8 +26,11 @@ export default tseslint.config(
 	{
 		ignores: [
 			'.jj/',
+			'**/*.local/',
 			'build/',
 			'dist/',
+			'**/dist/',
+			'examples/autodoc-playground/vendored/',
 			'examples/',
 			'**/eslint.config.js',
 			'.yarn',

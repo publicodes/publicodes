@@ -34,8 +34,6 @@ let from_rule_type (tree : Typ.t option Eval_tree.t) (rule_name : Rule_name.t) =
         Tobj [("type", Tstr "date"); ("year", Tint year); ("month", Tint month)]
     | LString s ->
         Tobj [("type", Tstr "text"); ("value", Tstr s)]
-    | LSymbol s ->
-        Tobj [("type", Tstr "symbol"); ("value", Tstr s)]
     | LNumber (n, Some u) ->
         Tobj
           [ ("type", Tstr "number")
@@ -74,6 +72,10 @@ let from_op : Shared.Shared_ast.binary_op -> tvalue = function
       Tstr "mul"
   | Div ->
       Tstr "div"
+  | FloorDiv ->
+      Tstr "floor_div"
+  | Mod ->
+      Tstr "mod"
   | Pow ->
       Tstr "pow"
   | Eq ->
@@ -98,7 +100,7 @@ let from_op : Shared.Shared_ast.binary_op -> tvalue = function
       Tstr "max"
 
 let is_lazy : Shared_ast.binary_op -> bool = function
-  | And | Or | Lt | Gt | GtEq | LtEq | Pow | Div | Mul ->
+  | And | Or | Lt | Gt | GtEq | LtEq | Pow | Div | FloorDiv | Mod | Mul ->
       true
   | Add | Sub | Eq | NotEq | Min | Max ->
       false
@@ -129,8 +131,9 @@ let metas_of_meta (meta : Shared_ast.rule_meta list) =
                (meta_of_type_value "custom" @@ Tstr (Yojson.Safe.to_string meta))
          | Public ->
              None
-         | Module_id _ ->
-             None ) )
+         | Make_namespace_applicable ->
+             Some (meta_of_type_value "applicable_on_namespace" @@ Tbool true) )
+    )
 
 let node_of (id : Shared.Id.t) (type_ : string) (value : tvalue) =
   let id = Shared.Id.to_string id in
@@ -148,8 +151,6 @@ let node_of_number id value units =
 
 let node_of_text id value = node_of id "text" @@ Tstr value
 
-let node_of_symbol id value = node_of id "symbol" @@ Tstr value
-
 let node_of_bool id value = node_of id "bool" @@ Tbool value
 
 let node_of_date id value =
@@ -165,6 +166,8 @@ let node_of_date id value =
 let node_of_not_applicable id = node_of id "not_applicable" @@ Tnull
 
 let node_of_not_defined id = node_of id "not_defined" @@ Tnull
+
+let node_of_ctx_value id = node_of id "ctx_value" @@ Tnull
 
 let node_of_round id (mode : Shared_ast.rounding) (value_rule : tvalue)
     (precision_rule : tvalue) =
@@ -204,6 +207,9 @@ let node_of_neg_op id (arg : tvalue) = node_of_unary_op id "neg_op" arg
 let node_of_is_not_defined_op id (arg : tvalue) =
   node_of_unary_op id "is_not_defined_op" arg
 
+let node_of_is_not_applicable_op id (arg : tvalue) =
+  node_of_unary_op id "is_not_applicable_op" arg
+
 let node_of_ref id (name : string) = node_of id "ref" @@ Tstr name
 
 let node_of_get_ctx id (name : string) = node_of id "get_ctx" @@ Tstr name
@@ -221,6 +227,19 @@ let node_of_exclusive_replacement id (target : string)
   node_of id "exclusive_replacement"
   @@ Tobj [("target", Tstr target); ("replacements", Tlist replacements)]
 
+let node_of_root_finding id rule with_ tolerance min max =
+  node_of id "root_finding"
+  @@ Tobj
+       [ ("rule", Tstr (Rule_name.show rule))
+       ; ("with_", with_)
+       ; ("tolerance", Tfloat tolerance)
+       ; ("min", Tfloat min)
+       ; ("max", Tfloat max) ]
+
+let node_of_resolve_circular_dependency id (expr : tvalue) rule =
+  node_of id "resolve_circular_dependency"
+  @@ Tobj [("expr", expr); ("rule", Tstr (Rule_name.show rule))]
+
 let rec node_of_tree_val (name : Shared.Rule_name.t)
     ({value; pos; _} : Typ.t option Eval_tree.value) =
   let id = Shared.Id.hash name pos in
@@ -230,8 +249,6 @@ let rec node_of_tree_val (name : Shared.Rule_name.t)
       node_of_number id n units
   | Const (String s) ->
       node_of_text id s
-  | Const (Symbol s) ->
-      node_of_symbol id s
   | Const (Bool b) ->
       node_of_bool id b
   | Const (Date d) ->
@@ -240,6 +257,8 @@ let rec node_of_tree_val (name : Shared.Rule_name.t)
       node_of_not_applicable id
   | Const Not_defined ->
       node_of_not_defined id
+  | Const Ctx_value ->
+      node_of_ctx_value id
   | Round (mode, precision, value) ->
       node_of_round id mode (node_of_tree_val value)
         (node_of_tree_val precision)
@@ -253,6 +272,8 @@ let rec node_of_tree_val (name : Shared.Rule_name.t)
       node_of_neg_op id (node_of_tree_val comp)
   | Unary_op ((Is_not_defined, _), comp) ->
       node_of_is_not_defined_op id (node_of_tree_val comp)
+  | Unary_op ((Is_not_applicable, _), comp) ->
+      node_of_is_not_applicable_op id (node_of_tree_val comp)
   | Ref rule_name ->
       node_of_ref id (Rule_name.to_string rule_name)
   | Get_context rule_name ->
@@ -267,6 +288,14 @@ let rec node_of_tree_val (name : Shared.Rule_name.t)
       let target = Rule_name.to_string target in
       let replacements = List.map replacements ~f:Rule_name.to_string in
       node_of_exclusive_replacement id target replacements
+  | Root_finding {with_; tolerance; min; max} ->
+      let with_ =
+        List.map with_ ~f:(fun Shared_ast.{rule; _} ->
+            Tstr (Rule_name.to_string rule) )
+      in
+      node_of_root_finding id name (Tlist with_) tolerance min max
+  | Resolve_circular_dependency value ->
+      node_of_resolve_circular_dependency id (node_of_tree_val value) name
 
 let from_rules eval_tree =
   let rules =
@@ -307,9 +336,11 @@ let from_output eval_tree
     get_rule_str_unit eval_tree rule_name
     |> function None -> Tnull | Some str -> Tstr str
   in
+  let reference = Rule_name.as_reserved_reference rule_name in
   Tobj
     [ ("rule_type", rule_type)
     ; ("rule_name", Tstr (Rule_name.to_string rule_name))
+    ; ("evaluate", Tstr (Rule_name.to_string reference))
     ; ("title", title)
     ; ("description", description)
     ; ("return_type", return_type)

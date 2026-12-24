@@ -117,6 +117,13 @@ type find_package_error =
   | Empty_env
   | Invalid_env of string list
 
+let publicodes_path = Stdlib.Sys.getenv_opt "PUBLICODESPATH"
+
+let split_publicodes_path ?(win32 = Stdlib.Sys.win32) path =
+  let separator = if win32 then ';' else ':' in
+  String.split path ~on:separator
+  |> List.filter ~f:(fun seg -> not (String.is_empty seg))
+
 let find_package current_package path =
   let* path =
     match Fpath.of_string path with
@@ -127,16 +134,13 @@ let find_package current_package path =
   in
   let* vendors =
     let* value =
-      match Stdlib.Sys.getenv_opt "PUBLICODESPATH" with
+      match publicodes_path with
       | Some value ->
           Ok value
       | None ->
           Error Absent_env
     in
-    let values =
-      String.split value ~on:':'
-      |> List.filter ~f:(fun part -> String.is_empty part |> not)
-    in
+    let values = split_publicodes_path value in
     let* values_str =
       if List.is_empty values then Error Empty_env else Ok values
     in
@@ -172,19 +176,8 @@ let find_package current_package path =
       Error (Not_found paths)
 
 let dirname path =
-  let segs = Fpath.segs path |> List.drop_last_exn in
-  let hd, rest =
-    match segs with [] -> ("./", []) | hd :: rest -> (hd, rest)
+  let dirname =
+    if Fpath.is_dir_path path then Fpath.rem_empty_seg path
+    else Fpath.parent path |> Fpath.rem_empty_seg
   in
-  let acc = Fpath.v hd in
-  List.fold rest ~init:acc ~f:Fpath.add_seg
-
-let%test_unit "dirname" =
-  let dirname_str path =
-    let path = of_string_exn path in
-    let res = dirname path in
-    to_intern res
-  in
-  [%test_eq: string] (dirname_str "foo/bar/toot.publicodes") "foo/bar" ;
-  [%test_eq: string] (dirname_str "foo/bar/") "foo/bar" ;
-  [%test_eq: string] (dirname_str "foo") "./"
+  if Fpath.is_current_dir dirname then Fpath.v "./" else dirname

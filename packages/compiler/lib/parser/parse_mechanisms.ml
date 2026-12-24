@@ -5,130 +5,200 @@ open Utils.Output.Let_syntax
 open Parser_utils
 open Parse_types
 
+(* [on_root]: is the mechanism only allowed as rule root *)
+type 'fn parse_mechanism = {on_root: bool; fn: 'fn parse_meca}
+
 (* Those mechanism cannot appear more than once at the same level *)
 let value_mechanisms =
   Hashtbl.of_alist_exn
     (module String)
     [ ( ( "valeur"
-        , fun ~pos ~parse value ->
-            let+ value = parse ~pos value in
-            Value value )
-        : string * ('a, 'mark) value_mechanism parse_meca )
+        , { on_root= false
+          ; fn=
+              (fun ~parse value ->
+                let+ value = parse value in
+                Value value ) } )
+        : string * ('a, 'mark) value_mechanism parse_mechanism )
     ; ( "somme"
-      , fun ~pos ~parse value ->
-          let+ nodes = parse_array ~pos ~parse value in
-          Sum nodes )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
+              Sum nodes ) } )
     ; ( "produit"
-      , fun ~pos ~parse value ->
-          let+ nodes = parse_array ~pos ~parse value in
-          Product nodes )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
+              Product nodes ) } )
     ; ( "moyenne"
-      , fun ~pos ~parse value ->
-          let+ nodes = parse_array ~pos ~parse value in
-          Average nodes )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
+              Average nodes ) } )
     ; ( "une de ces conditions"
-      , fun ~pos ~parse value ->
-          let+ nodes = parse_array ~pos ~parse value in
-          One_of nodes )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
+              One_of nodes ) } )
     ; ( "toutes ces conditions"
-      , fun ~pos ~parse value ->
-          let+ nodes = parse_array ~pos ~parse value in
-          All_of nodes )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
+              All_of nodes ) } )
     ; ( "le maximum de"
-      , fun ~pos ~parse value ->
-          let+ nodes = parse_array ~pos ~parse value in
-          Max_of nodes )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
+              Max_of nodes ) } )
     ; ( "le minimum de"
-      , fun ~pos ~parse value ->
-          let+ nodes = parse_array ~pos ~parse value in
-          Min_of nodes )
-    ; ("variations", Mecha_variations.parse)
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ nodes = parse_array ~parse value in
+              Min_of nodes ) } )
+    ; ("variations", {on_root= false; fn= Mecha_variations.parse})
     ; ( "est applicable"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Is_applicable value )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Is_applicable value ) } )
     ; ( "est non applicable"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Is_not_applicable value )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Is_not_applicable value ) } )
     ; ( "est défini"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Is_defined value )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Is_defined value ) } )
     ; ( "est non défini"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Is_not_defined value ) ]
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Is_not_defined value ) } )
+    ; ("inversion numérique", {on_root= true; fn= Mecha_root_finding.parse}) ]
 
 let chainable_mechanisms =
   Hashtbl.of_alist_exn
     (module String)
     [ ( ( "applicable si"
-        , fun ~pos ~parse value ->
-            let+ value = parse ~pos value in
-            Applicable_if value )
-        : string * ('a, 'mark) chainable_mechanism parse_meca )
+        , { on_root= false
+          ; fn=
+              (fun ~parse value ->
+                let+ value = parse value in
+                Applicable_if value ) } )
+        : string * ('a, 'mark) chainable_mechanism parse_mechanism )
     ; ( "non applicable si"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Not_applicable_if value )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Not_applicable_if value ) } )
     ; ( "plafond"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Ceiling value )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Ceiling value ) } )
     ; ( "plancher"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Floor value )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Floor value ) } )
+    ; ( "abattement"
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Abatement value ) } )
     ; ( "par défaut"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Default value )
-    ; ("contexte", Mecha_contexte.parse)
-    ; ("type", Mecha_type.parse_type)
-    ; ("unité", Mecha_type.parse_units)
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Default value ) } )
+    ; ("contexte", {on_root= false; fn= Mecha_contexte.parse})
+    ; ("type", {on_root= false; fn= Mecha_type.parse_type})
+    ; ("unité", {on_root= false; fn= Mecha_type.parse_units})
     ; ( "arrondi"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Round (Nearest, value) )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Round (Nearest, value) ) } )
     ; ( "arrondi à l'inférieur"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Round (Down, value) )
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Round (Down, value) ) } )
     ; ( "arrondi au supérieur"
-      , fun ~pos ~parse value ->
-          let+ value = parse ~pos value in
-          Round (Up, value) ) ]
+      , { on_root= false
+        ; fn=
+            (fun ~parse value ->
+              let+ value = parse value in
+              Round (Up, value) ) } )
+    ; ("barème", {on_root= false; fn= Mecha_scale.parse})
+    ; ( "résoudre la référence circulaire"
+      , { on_root= true
+        ; fn=
+            (fun ~parse:_ value ->
+              let+ _ = check_boolean value in
+              Resolve_circular_dependency ) } ) ]
 
-let parse_value_mechanism ~pos ~parse mapping :
+let find_parse_mechanism ~pos ~is_root hashtbl name =
+  let {on_root; fn} = Hashtbl.find_exn hashtbl name in
+  if on_root && not is_root then
+    let code, message = Err.parsing_invalid_mechanism in
+    Output.fatal_error ~code ~pos ~kind:`Syntax
+      ~hints:
+        [ Stdlib.Format.asprintf
+            "Ce mécanisme ne peut se trouver qu'à la racine d'une rêgle." ]
+      message
+  else Output.return fn
+
+let parse_value_mechanism ~pos ~parse ~is_root (mapping : Yaml_parser.mapping) :
     ('a, 'mark) value_mechanism Mark.pos Output.t =
   (* 1. Check that there is at most one value mechanism *)
   let mechanism =
-    List.find mapping ~f:(fun (key, _) ->
-        Hashtbl.mem value_mechanisms (get_value key) )
+    List.find mapping ~f:(fun ((key, _), _) ->
+        Hashtbl.mem value_mechanisms key.value )
   in
   match mechanism with
   | None ->
       Output.return (Mark.mk_pos ~pos Not_defined)
-  | Some (key, value) ->
-      let mechanism_name = get_value key in
-      let mechanism_fn = Hashtbl.find_exn value_mechanisms mechanism_name in
-      let pos = Mark.pos key in
-      let+ result = mechanism_fn ~pos ~parse value in
+  | Some ((key, Mark.{pos}), value) ->
+      let mechanism_name = key.value in
+      let* mechanism_fn =
+        find_parse_mechanism ~pos ~is_root value_mechanisms mechanism_name
+      in
+      let+ result = mechanism_fn ~parse value in
       Mark.mk_pos ~pos result
 
-let parse_chainable_mechanisms ~parse mapping :
+let parse_chainable_mechanisms ~parse ~is_root (mapping : Yaml_parser.mapping) :
     ('a, 'mark) chainable_mechanism Mark.pos list Output.t =
   let chainable_mechanism_entries =
-    List.filter mapping ~f:(fun (key, _) ->
-        Hashtbl.mem chainable_mechanisms (get_value key) )
+    List.filter mapping ~f:(fun ((key, _), _) ->
+        Hashtbl.mem chainable_mechanisms key.value )
   in
   List.map
-    ~f:(fun (key, value) ->
-      let mechanism_name = get_value key in
-      let mechanism_fn = Hashtbl.find_exn chainable_mechanisms mechanism_name in
-      let pos = Mark.pos key in
-      let+ value = mechanism_fn ~pos ~parse value in
+    ~f:(fun ((key, Mark.{pos}), value) ->
+      let mechanism_name = key.value in
+      let* mechanism_fn =
+        find_parse_mechanism ~pos ~is_root chainable_mechanisms mechanism_name
+      in
+      let+ value = mechanism_fn ~parse value in
       Mark.mk_pos ~pos value )
     chainable_mechanism_entries
   |> Output.all_keep_logs

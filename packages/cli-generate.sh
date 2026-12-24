@@ -4,7 +4,6 @@
 # ARCHS arm arm64 ia32 loong64 mips mipsel ppc64 riscv64 s390 s390x x64
 targets() {
 	sort -n <<-EOF
-		darwin x64
 		darwin arm64
 		linux x64
 		linux arm64
@@ -66,5 +65,10 @@ mv "$tmp" ../.changeset/config.json
 targets | while read -r PLATFORM ARCH; do
 	export PLATFORM
 	export ARCH
+	if [ "$PLATFORM" = "win32" ]; then
+		export BIN_NAME="compiler.exe"
+	else
+		export BIN_NAME="compiler"
+	fi
 	generate
 done

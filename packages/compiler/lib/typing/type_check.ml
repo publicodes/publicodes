@@ -10,21 +10,17 @@ open Output.Let_syntax
     separate this clearly. *)
 type typing_context =
   { ast: Ast.typing_tree
-  ; replacements: Replacement_graph.Rule_graph.t
   ; rules_type: Ast.typing_value Rule_name.Hashtbl.t
-  ; current_rule: Rule_name.t option
   ; parent_typ: Ast.typ option }
 
-let get_init_context ~ast ~replacements =
+let get_init_context ~ast =
   { ast
-  ; replacements
   ; rules_type= Hashtbl.create (module Shared.Rule_name) ~growth_allowed:true
-  ; current_rule= None
   ; parent_typ= None }
 
-let reset_context ?current_rule ?parent_typ ctx =
+let reset_context ?parent_typ ctx =
   Hashtbl.clear ctx.rules_type ;
-  {ctx with current_rule; parent_typ}
+  {ctx with parent_typ}
 
 let to_label (typ : Ast.typ) =
   let typ, Mark.{pos} = UnionFind.get typ in
@@ -296,7 +292,7 @@ let get_literals_from_precision = function
     incompatible (not the same kind, or precisions).
 
     If [grow] is true, it will also grow the enumerations to include all
-    literals from both types. For now, this is only true for symbols.
+    literals from both types. For now, this is only true for strings.
 
     @note If [grow] is false, [typ1] is the expected type and [typ2] is the
     actual type, and will Output.return an error if [typ2] is not a subset of [typ1]. *)
@@ -314,10 +310,10 @@ let check_generalize ?(grow = true) (typ1 : Ast.typ) (typ2 : Ast.typ) :
   in
   let symbolize_any kind precision =
     match (kind, precision) with
-    | Ast.KSymbol, Ast.Literal lit ->
-        Ast.Typed (Ast.KSymbol, Ast.mk_enum_precision [lit])
-    | Ast.KSymbol, Ast.Enum e ->
-        Ast.Typed (Ast.KSymbol, Ast.mk_enum_precision e)
+    | Ast.KString, Ast.Literal lit ->
+        Ast.Typed (Ast.KString, Ast.mk_enum_precision [lit])
+    | Ast.KString, Ast.Enum e ->
+        Ast.Typed (Ast.KString, Ast.mk_enum_precision e)
     | _ ->
         Ast.Typed (kind, Ast.Any_kind (Ast.Any.mk ()))
   in
@@ -333,27 +329,30 @@ let check_generalize ?(grow = true) (typ1 : Ast.typ) (typ2 : Ast.typ) :
       set_typ1 (symbolize_any k p)
   | Ast.Typed (k, p), Ast.Any _ ->
       set_typ2 (symbolize_any k p)
-  | Ast.Typed (Ast.KSymbol, p1), Ast.Typed (Ast.KSymbol, p2) -> (
+  | Ast.Typed (Ast.KString, p1), Ast.Typed (Ast.KString, p2) -> (
     match (p1, p2) with
-    | Ast.Literal (Ast.LSymbol s1, _), Ast.Literal (Ast.LSymbol s2, _) ->
+    | Ast.Literal (Ast.LString s1, _), Ast.Literal (Ast.LString s2, _) ->
         if String.equal s1 s2 then Output.return ()
         else error_typ_mismatch typ1 typ2
     | Ast.Enum e, Ast.Literal lit ->
         if grow then
-          set_typ1 Ast.(Typed (KSymbol, mk_enum_precision (e @ [lit])))
+          set_typ1 Ast.(Typed (KString, mk_enum_precision (e @ [lit])))
         else return_error_if_missing_literals typ2 typ1 [lit] e
     | Ast.Literal lit, Ast.Enum e ->
         if grow then
-          set_typ2 Ast.(Typed (KSymbol, mk_enum_precision (e @ [lit])))
+          set_typ2 Ast.(Typed (KString, mk_enum_precision (e @ [lit])))
         else return_error_if_missing_literals typ1 typ2 e [lit]
     | Ast.Enum e1, Ast.Enum e2 ->
         if grow then
           let merged =
-            Ast.Typed (Ast.KSymbol, Ast.mk_enum_precision (e1 @ e2))
+            Ast.Typed (Ast.KString, Ast.mk_enum_precision (e1 @ e2))
           in
           let _ = set_typ1 merged in
           set_typ2 merged
         else return_error_if_missing_literals typ2 typ1 e2 e1
+    | Ast.Literal (Ast.LString _, _), Ast.General
+    | Ast.General, Ast.Literal (Ast.LString _, _) ->
+        Output.return ()
     | _ ->
         error_typ_mismatch typ1 typ2 )
   | Ast.Typed (k1, _), Ast.Typed (k2, _) when Ast.is_kind_equal k1 k2 ->
@@ -366,6 +365,12 @@ let get_number_unit_opt = function
       Some unit
   | _ ->
       None
+
+let get_number_unit_exn = function
+  | Ast.Typed (KNumber unit, _) ->
+      unit
+  | _ ->
+      failwith "No number unit"
 
 let check_multiply ?(left_is_unitless_literal = false)
     ?(right_is_unitless_literal = false) ~pos u1 u2 : Ast.typ Output.t =
@@ -463,9 +468,11 @@ let check_enumerate ~pos typ1 typ2 : Ast.typ Output.t =
   | _, _ ->
       error_typ_mismatch typ1 typ2
 
-let rec check_expression (expr : Ast.typing_expr) ~ctx =
-  let expr, mark = expr in
-  let pos = mark.pos in
+let rec get_ref_typ ~pos ~ctx ?(replaced_by = []) ref =
+  let rec flatten nodes =
+    List.concat_map nodes ~f:(fun node ->
+        node.Shared_ast.rule :: flatten node.replaced_by )
+  in
   let get_checked_rule_def ref =
     let rule_def, status = Hashtbl.find_exn ctx.ast ref in
     let* _ =
@@ -479,6 +486,32 @@ let rec check_expression (expr : Ast.typing_expr) ~ctx =
     in
     Output.return rule_def
   in
+  let* value =
+    match Hashtbl.find ctx.rules_type ref with
+    | Some value ->
+        Output.return value
+    | None ->
+        let* rule_def = get_checked_rule_def ref in
+        Output.return rule_def.value
+  in
+  let value_mark = Mark.get value in
+  let replacements = flatten replaced_by in
+  let* typ =
+    Output.fold_no_interrupt replacements ~init:value_mark.typ
+      ~f:(fun ptyp ref ->
+        (* TODO: we should have a dedicated type error for replacements. *)
+        let* rule_def = get_checked_rule_def ref in
+        let mark = Mark.get rule_def.value in
+        (* We need to verify that the type of the replacement is
+                 compatible with the type of the original value (i.e. at least
+                 as precise). *)
+        check_enumerate ~pos ptyp mark.typ )
+  in
+  Output.return typ
+
+and check_expression (expr : Ast.typing_expr) ~ctx =
+  let expr, mark = expr in
+  let pos = mark.pos in
   let check_expression_is_any_number expr ~pos =
     let typ = Ast.mk_any_number ~pos in
     let* _ = check_expression expr ~ctx:{ctx with parent_typ= Some typ} in
@@ -487,40 +520,14 @@ let rec check_expression (expr : Ast.typing_expr) ~ctx =
   match expr with
   | Const _ ->
       check_union_with_parent_typ ~ctx mark.typ
-  | Ref ref ->
+  | Ref {Shared_ast.rule; replaced_by; _} ->
       let* _ =
-        let* value =
-          match Hashtbl.find ctx.rules_type ref with
-          | Some value ->
-              Output.return value
-          | None ->
-              let* rule_def = get_checked_rule_def ref in
-              Output.return rule_def.value
-        in
-        let value_mark = Mark.get value in
-        let replacements =
-          match ctx.current_rule with
-          | Some from ->
-              Replacement_graph.find_transitive_replacements ctx.replacements
-                ~from ~rule:ref
-              |> List.map ~f:Mark.remove
-          | None ->
-              []
-        in
-        let* typ =
-          Output.fold_no_interrupt replacements ~init:value_mark.typ
-            ~f:(fun ptyp ref ->
-              (* TODO: we should have a dedicated type error for replacements. *)
-              let* rule_def = get_checked_rule_def ref in
-              let mark = Mark.get rule_def.value in
-              (* We need to verify that the type of the replacement is
-                 compatible with the type of the original value (i.e. at least
-                 as precise). *)
-              check_enumerate ~pos ptyp mark.typ )
-        in
-        check_union_with_parent_typ ~ctx typ
+        let* typ = get_ref_typ ~pos ~ctx ~replaced_by rule in
+        let* _ = check_union typ (Option.value_exn ctx.parent_typ) in
+        Output.return ()
       in
-      check_union_with_parent_typ ~ctx mark.typ
+      let* _ = check_union mark.typ (Option.value_exn ctx.parent_typ) in
+      Output.return ()
   | Binary_op (op, ((_, left_mark) as left), ((_, right_mark) as right)) -> (
       let Ast.{pos= left_pos; _} = left_mark in
       let Ast.{pos= right_pos; _} = right_mark in
@@ -559,7 +566,7 @@ let rec check_expression (expr : Ast.typing_expr) ~ctx =
           in
           let* _ = check_union mark.typ mul_typ in
           check_union_with_parent_typ ~ctx mark.typ
-      | Div ->
+      | Div | FloorDiv | Mod ->
           let* _ = check_expression_is_any_number left ~pos:left_pos in
           let* _ = check_expression_is_any_number right ~pos:right_pos in
           let* div_typ = check_divide ~pos left_mark.typ right_mark.typ in
@@ -707,6 +714,39 @@ and check_value_mechanism (value : Ast.typing_marked_value_mechanism) ~ctx =
             check_branch_and_enumerate else_ variations_typ
       in
       check_union variations_with_else_typ mark.typ
+  | Root_finding {with_; _} ->
+      let* with_ =
+        List.map with_ ~f:Mark.remove
+        |> List.map ~f:(fun Shared_ast.{rule; _} -> rule)
+        |> List.map ~f:(get_ref_typ ~ctx ~pos)
+        |> Output.all_okay
+      in
+      (* check all number *)
+      let* _ =
+        match with_ with
+        | [] ->
+            Output.return ()
+        | hd :: rest ->
+            let* init =
+              let wip = Ast.mk_any_number ~pos in
+              let* _ = check_union wip hd in
+              Output.return wip
+            in
+            let* _ =
+              Output.fold ~init rest ~f:(fun wip value ->
+                  let* _ = check_union wip value in
+                  Output.return wip )
+            in
+            Output.return ()
+      in
+      (* we are TNumber *)
+      let wip = Ast.mk_number ~unit:None ~pos in
+      (* gather unit *)
+      let* _ =
+        List.map with_ ~f:(fun typ -> check_union wip typ) |> Output.all_okay
+      in
+      let* _ = check_union wip mark.typ in
+      Output.return ()
 
 and check_chainable_mechanism
     (chainable : Ast.typing_marked_chainable_mechanism) ~ctx =
@@ -733,7 +773,26 @@ and check_chainable_mechanism
       in
       check_union_with_parent_typ ~ctx mark.typ
   | Type (typ, {Mark.pos}) ->
-      let type_def_typ = Ast.mk_typ ~pos typ in
+      let* type_def_typ =
+        match typ with
+        | TEnum values ->
+            let literals = List.map values ~f:Ast.literal_of_shared_typ in
+            let* _ =
+              let values =
+                List.map literals ~f:(fun (value, {pos}) ->
+                    Ast.mk_literal ~pos value )
+              in
+              Output.fold ~init:(Ast.mk_any ~pos) values
+                ~f:(fun prev_typ value_typ ->
+                  let+ _ = check_union value_typ prev_typ in
+                  prev_typ )
+            in
+            let enum = Ast.mk_enum ~pos literals in
+            Output.return enum
+        | _ ->
+            let typ = Ast.mk_typ ~pos typ in
+            Output.return typ
+      in
       with_value_typ (fun ptyp ->
           let* _ = check_generalize type_def_typ ptyp ~grow:false in
           check_union type_def_typ mark.typ )
@@ -752,6 +811,23 @@ and check_chainable_mechanism
       in
       let* _ = check_union value_typ mark.typ in
       check_union_with_parent_typ ~ctx mark.typ
+  | Abatement value ->
+      let {Ast.pos; _} = Mark.get value in
+      let* _ =
+        let wip = Ast.mk_number ~unit:None ~pos in
+        check_value value ~ctx:{ctx with parent_typ= Some wip}
+      in
+      let _, value_mark = value in
+      let typ, _ = UnionFind.get value_mark.typ in
+      let wip = Ast.mk_number ~unit:None ~pos in
+      let* _ =
+        let concrete = get_number_unit_exn typ |> Number_unit.to_concrete in
+        if Units.is_percent concrete || Units.is_decimal concrete then
+          Output.return ()
+        else check_union value_mark.typ wip
+      in
+      let* _ = check_union wip mark.typ in
+      check_union_with_parent_typ ~ctx mark.typ
   | Round (_, value) ->
       let* _ = check_value value ~ctx:{ctx with parent_typ= None} in
       let _, value_mark = value in
@@ -763,13 +839,40 @@ and check_chainable_mechanism
           match get_number_unit_opt typ with
           | Some unit ->
               let concrete = Number_unit.to_concrete unit in
-              if Units.equal concrete (Units.parse_unit "décimales") then
-                Output.return ()
+              if Units.is_decimal concrete then Output.return ()
               else check_union value_mark.typ wip
           | None ->
               let hints = ["arrondi doit être un nombre ou un booléen"] in
               error_typ_invalid ~hints value_mark.typ
       in
+      let* _ = check_union wip mark.typ in
+      check_union_with_parent_typ ~ctx mark.typ
+  | Scale (scales, remaining_rate) ->
+      let wip = Ast.mk_number ~unit:None ~pos in
+      let* _ =
+        List.map scales ~f:(fun {ceiling; rate} ->
+            let* _ = check_value ceiling ~ctx:{ctx with parent_typ= Some wip} in
+            let* _ =
+              let {Ast.pos; _} = Mark.get rate in
+              let wip_rate = Ast.mk_number ~unit:(Some Units.percent) ~pos in
+              check_value rate ~ctx:{ctx with parent_typ= Some wip_rate}
+            in
+            Output.return () )
+        |> Output.all_okay
+      in
+      let* _ =
+        match remaining_rate with
+        | None ->
+            Output.return ()
+        | Some remaining_rate ->
+            let {Ast.pos; _} = Mark.get remaining_rate in
+            let wip_rate = Ast.mk_number ~unit:(Some Units.percent) ~pos in
+            check_value remaining_rate ~ctx:{ctx with parent_typ= Some wip_rate}
+      in
+      let* _ = check_union wip mark.typ in
+      check_union_with_parent_typ ~ctx mark.typ
+  | Resolve_circular_dependency ->
+      let wip = Ast.mk_number ~unit:None ~pos in
       let* _ = check_union wip mark.typ in
       check_union_with_parent_typ ~ctx mark.typ
 
@@ -796,7 +899,7 @@ and check_contexts (chainables : Ast.typing_marked_chainable_mechanism list)
       | Context values ->
           let* _ =
             List.map values ~f:(fun ((ref, _), value) ->
-                check_context_entry ref value )
+                check_context_entry ref.Shared_ast.rule value )
             |> Output.all_okay
           in
           Output.return ()
@@ -841,10 +944,10 @@ and check_rule_def rule_def ~ctx =
   if not (Ast.is_todo typing_state) then Output.return ()
   else (
     Ast.set_typing_state ctx.ast rule_def Ast.Doing ;
-    let Shared_ast.{value; name= current_rule, _; _} = rule_def in
+    let Shared_ast.{value; _} = rule_def in
     let res =
       let* _ =
-        let ctx = reset_context ctx ~current_rule in
+        let ctx = reset_context ctx in
         check_value value ~ctx
       in
       let _, mark = value in
@@ -858,8 +961,8 @@ and check_rule_def rule_def ~ctx =
         Ast.set_typing_state ctx.ast rule_def Ast.Done ;
         Output.break ~logs () )
 
-let type_check ast replacements : unit Output.t =
-  let ctx = get_init_context ~ast ~replacements in
+let type_check ast : unit Output.t =
+  let ctx = get_init_context ~ast in
   let* _ =
     Ast.get_sorted_rule_defs ast
     |> List.map ~f:(check_rule_def ~ctx)

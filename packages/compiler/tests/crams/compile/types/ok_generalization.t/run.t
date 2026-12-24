@@ -9,17 +9,17 @@ Should generalize the least precise side:
     value: boolean
     type: "boolean",
   'inferred from comparison . texte':
-    value: text
+    value: "toto"
     type: "text",
   'inferred from comparison . enum':
-    value: ('toto'|'tutu')
-    type: "symbol",
+    value: ("toto"|"tutu")
+    type: "text",
   'inferred from comparison . date':
     value: date
     type: "date",
   'inferred from comparison . enum 2':
-    value: ('foo'|'bar')
-    type: "symbol",
+    value: ("foo"|"bar")
+    type: "text",
   'generalize to number . sum':
     value: number
     type: "number",

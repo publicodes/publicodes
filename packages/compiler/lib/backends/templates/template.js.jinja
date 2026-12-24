@@ -8,6 +8,8 @@
 	{%- case "sub" -%} $sub
 	{%- case "mul" -%} $mul
 	{%- case "div" -%} $div
+	{%- case "floor_div" -%} $floor_div
+	{%- case "mod" -%} $mod
 	{%- case "pow" -%} $pow
 	{%- case "eq" -%} $eq
 	{%- case "neq" -%} $neq
@@ -60,8 +62,6 @@
 		{%- endif -%}
 	{%- case "text" -%}
 		"{{ literal.value }}"
-	{%- case "symbol" -%}
-		'{{ literal.value }}'
 	{%- case "number" -%}
 		{{ printf('%f', literal.value) }}
 	{%- endswitch %}
@@ -75,8 +75,6 @@
 		date
 	{%- case "text" -%}
 		text
-	{%- case "symbol" -%}
-		symbol
 	{%- case "number" -%}
 		number
 	{%- endswitch %}
@@ -143,8 +141,6 @@
 		{{ node_value.number }}
 	{%- case "text" -%}
 		"{{ fmt_esc(node_value) }}"
-	{%- case "symbol" -%}
-		"{{ fmt_esc(node_value) }}"
 	{%- case "bool" -%}
 		{{ node_value }}
 	{%- case "date" -%}
@@ -152,13 +148,15 @@
 			{{ printf("new Date('%d-%02d-%02d')",
 				node_value.year, node_value.month, node_value.day) }}
 		{%- else -%}
-			{{ printf("new Date('%02d-%02d')",
+			{{ printf("new Date('%d-%02d')",
 				node_value.year, node_value.month) }}
 		{%- endif -%}
 	{%- case "not_applicable" -%}
 		NotApplicable
 	{%- case "not_defined" -%}
 		NotDefined
+	{%- case "ctx_value" -%}
+		ctxValue
 	{%- case "round" -%}
 		$round("{{ node_value.mode }}", {{ fmt_node(node_value.number) }}, () => {{ fmt_node(node_value.precision) }})
 	{%- case "condition" -%}
@@ -183,9 +181,11 @@
 	{%- case "unary_op" -%}
 		{%- switch node_value.op -%}
 		{%- case "neg_op" -%}
-			(-{{ fmt_node(node_value.arg) }})
+			$neg({{ fmt_node(node_value.arg) }})
 		{%- case "is_not_defined_op" -%}
 			(isNotDefined({{ fmt_node(node_value.arg) }}))
+		{%- case "is_not_applicable_op" -%}
+			(isNotApplicable({{ fmt_node(node_value.arg) }}))
 		{%- endswitch -%}
 	{%- case "ref" -%}
 		$ref("{{ node_value }}", {{ fmt_method(node_value) }}, ctx, params)
@@ -195,6 +195,7 @@
 		((ctx) => {{ fmt_node(node_value.expr) }})(
 			{
 				...ctx,
+				_context_stack: ctx._context_stack + "-{{ node_id }}",
 				{%- for item in node_value.items %}
 				{%- set item_name, item_value = (item.name, item.value) %}
 					"{{ item_name }}": {{ fmt_node(item_value) }},
@@ -202,11 +203,19 @@
 			}
 		)
 	{%- case "exclusive_replacement" -%}
-		$exclusive_replacement({{ fmt_method(node_value.target) }}, [
+		$exclusive_replacement(["{{ node_value.target }}", {{ fmt_method(node_value.target) }}], [
 		{%- for r in node_value.replacements -%}
 		["{{ r }}", {{ fmt_method(r) }}]{%- if !loop.last -%}, {% endif -%}
 		{%- endfor -%}
 	], ctx, params)
+	{%- case "root_finding" -%}
+		$root_finding("{{ node_value.rule }}", [
+			{%- for c in node_value.with_ -%}
+				["{{ c }}", {{ fmt_method(c) }}]{%- if !loop.last -%}, {% endif -%}
+			{%- endfor -%}
+		], {{ node_value.min }}, {{ node_value.max }}, {{ node_value.tolerance }}, ctx, params)
+	{%- case "resolve_circular_dependency" -%}
+		$resolve_circular("{{ node_value.rule }}", (ctx, params) => {{ fmt_node(node_value.expr) }}, ctx, params)
 	{%- default -%}
 		>>>> Templating error: unknown rule type "{{ rule_type }}" <<<<
 	{%- endswitch -%}
@@ -216,7 +225,7 @@
 {%- for rule_type, rule_name, rule_node in rules %}
 
 /** @type {(ctx: Context, params: RuleName[]) => {{ fmt_ts_type(rule_type) }}} */
-function {{ fmt_method(rule_name) }}(ctx, params) {
+function {{ fmt_method(rule_name) }}(ctx, params, ctxValue) {
   return /** @type \{{{ fmt_ts_type(rule_type, false)}}\} */ (
     {%- call indentret ("    ") -%}
     {{ fmt_node(rule_node) }}
@@ -256,10 +265,10 @@ const rules = {
     /**
      * Evaluate "{{ out.rule_name }}" with evaluation trace, and information on
      * missing and needed parameters.
-     * @type {(params?: {{ fmt_type(out.rule_name) }}, options?: {Options}) => {value: {{ fmt_ts_type(out.return_type, false) }}, needed: Array<keyof {{ fmt_type(out.rule_name) }}>, missing: Array<keyof {{ fmt_type(out.rule_name) }}>, trace: {Trace}}}
+     * @type {(params?: {{ fmt_type(out.rule_name) }}, options?: Options) => {value: {{ fmt_ts_type(out.return_type, false) }}, needed: Array<keyof {{ fmt_type(out.rule_name) }}>, missing: Array<keyof {{ fmt_type(out.rule_name) }}>, trace: Trace}}
      */
     evaluate: (params = {}, options) =>
-      $evaluate({{ fmt_method(out.rule_name) }}, params, options),
+      $evaluate({{ fmt_method(out.evaluate) }}, rules['{{ fmt_esc(out.rule_name) }}'].params, params, options),
     /** @type \{"{{ fmt_ts_type(out.rule_type, true) }}"} */
     type: "{{ fmt_ts_type(out.rule_type, true) }}",
     {%- if out.unit %}

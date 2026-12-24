@@ -1,11 +1,61 @@
-let trim = String.trim
-
 open Base
-module Unit = String
 
-type t = int Map.M(Unit).t [@@deriving equal, compare, sexp]
+(** {1 Unit representation} *)
 
-let empty = Map.empty (module Unit)
+type t = int Map.M(String).t [@@deriving equal, compare, sexp]
+
+(** {1 Construction} *)
+
+let empty = Map.empty (module String)
+
+let trim = Stdlib.String.trim
+
+let add_power ~unit_name ~power unit =
+  match power + Option.value (Map.find unit unit_name) ~default:0 with
+  | 0 ->
+      Map.remove unit unit_name
+  | new_power ->
+      Map.set unit ~key:unit_name ~data:new_power
+
+let of_list factors =
+  List.fold factors ~init:empty ~f:(fun unit (unit_name, power) ->
+      add_power unit ~unit_name ~power )
+
+let parse_factor_list text =
+  if String.is_empty (trim text) then []
+  else
+    String.split text ~on:'.'
+    |> List.map ~f:(fun factor ->
+        let factor = trim factor in
+        if String.is_empty factor then
+          invalid_arg "Unit factors cannot be empty"
+        else factor )
+
+let parse_unit (unit : string) : t =
+  let unit_blocks = String.split unit ~on:'/' |> List.map ~f:trim in
+  match unit_blocks with
+  | [] | [""] ->
+      invalid_arg "Unit cannot be empty"
+  | numerator :: denominators ->
+      let parsed_numerator = parse_factor_list numerator in
+      let parsed_denominators =
+        List.concat_map denominators ~f:(fun denominator ->
+            if String.is_empty denominator then
+              invalid_arg "Unit denominator cannot be empty"
+            else parse_factor_list denominator )
+      in
+      let unit =
+        List.fold parsed_numerator ~init:empty ~f:(fun unit unit_name ->
+            add_power unit ~unit_name ~power:1 )
+      in
+      List.fold parsed_denominators ~init:unit ~f:(fun unit unit_name ->
+          add_power unit ~unit_name ~power:(-1) )
+
+let get_pow = Map.find
+
+(** {1 Comparison} *)
+
+let equal = Map.equal Int.equal
 
 (** The name of the unit used to represent a dimensionless value that is the
     result of a simplification (e.g. [10 € / 10 €]). It is *not* a synonym of
@@ -14,65 +64,7 @@ let empty = Map.empty (module Unit)
     https://github.com/publicodes/publicodes/issues/931). *)
 let ratio_name = "ratio"
 
-let ratio = Map.singleton (module Unit) ratio_name 1
-
-let pp formatter unit =
-  let open Stdlib.Format in
-  if Map.is_empty unit then fprintf formatter "%s" ratio_name
-  else
-    let map_to_list map =
-      Map.to_alist map
-      |> List.sort ~compare:(fun (_, a) (_, b) -> Int.compare b a)
-    in
-    let positive_units, negative_units =
-      unit |> map_to_list |> List.partition_tf ~f:(fun (_, power) -> power > 0)
-    in
-    let format_unit (unit_name, power) =
-      let abs_power = abs power in
-      if abs_power = 1 then unit_name
-      else unit_name ^ "^" ^ Int.to_string abs_power
-    in
-    let positive_str =
-      positive_units |> List.map ~f:format_unit |> String.concat ~sep:"."
-    in
-    let negative_str =
-      negative_units |> List.map ~f:format_unit |> String.concat ~sep:"."
-    in
-    let units_str =
-      match (positive_str, negative_str) with
-      | "", "" ->
-          ""
-      | pos, "" ->
-          pos
-      | "", neg ->
-          "/" ^ neg
-      | pos, neg ->
-          pos ^ "/" ^ neg
-    in
-    fprintf formatter "%s" units_str
-
-let parse_unit (unit : string) : t =
-  let unit_blk = unit |> String.split ~on:'/' |> List.map ~f:trim in
-  let num, denoms =
-    match unit_blk with
-    | [] ->
-        raise (Invalid_argument "Unit cannot be empty")
-    | num :: denom ->
-        (num, denom)
-  in
-  let num = num |> String.split ~on:'.' |> List.map ~f:trim in
-  let denom =
-    denoms |> List.concat_map ~f:(String.split ~on:'.') |> List.map ~f:trim
-  in
-  num
-  |> List.fold ~init:empty
-       ~f:(Map.update ~f:(function Some n -> n + 1 | None -> 1))
-  |> fun acc ->
-  List.fold ~init:acc
-    ~f:(Map.update ~f:(function Some n -> n - 1 | None -> -1))
-    denom
-
-let equal (unit1 : t) (unit2 : t) : bool = Map.equal Int.equal unit1 unit2
+let ratio = Map.singleton (module String) ratio_name 1
 
 let is_ratio (unit : t) : bool = equal unit ratio
 
@@ -82,17 +74,14 @@ let same_class (unit1 : t) (unit2 : t) : bool =
   let unit2 = Map.remove unit2 "%" in
   equal unit1 unit2
 
-let mul (t1 : t) (t2 : t) : t =
-  let new_map =
-    Map.fold t2 ~init:t1 ~f:(fun ~key ~data acc ->
-        Map.update acc key ~f:(function Some n -> n + data | None -> data) )
-  in
-  (* Step to remove 0 *)
-  Map.filter new_map ~f:(fun power -> power <> 0)
+(** {1 Operations} *)
 
-let inv (t1 : t) : t = Map.map t1 ~f:(fun power -> -power)
+let mul left right =
+  Map.fold left ~init:right ~f:(fun ~key ~data unit ->
+      add_power ~unit_name:key ~power:data unit )
 
-(** Simplify unit *)
+let inv = Map.map ~f:(fun power -> -power)
+
 let simplify number_unit =
   let percent_pow = Map.find number_unit "%" |> Option.value ~default:0 in
   let percent_is_only_unit_in_numerator =
@@ -107,3 +96,41 @@ let simplify number_unit =
       Map.set number_unit ~key:"%" ~data:1
   | _ ->
       Map.remove number_unit "%"
+
+(** {1 Predicates and constants} *)
+
+let percent = parse_unit "%"
+
+let is_percent = equal percent
+
+let decimal = parse_unit "décimales"
+
+let is_decimal = equal decimal
+
+(** {1 Formatting} *)
+
+let pp formatter unit =
+  if Map.is_empty unit then Stdlib.Format.pp_print_string formatter ratio_name
+  else
+    let factors =
+      Map.to_alist unit
+      |> List.sort ~compare:(fun (_, left) (_, right) -> Int.compare right left)
+    in
+    let numerator, denominator =
+      List.partition_tf factors ~f:(fun (_, power) -> power > 0)
+    in
+    let pp_factor formatter (name, power) =
+      Stdlib.Format.pp_print_string formatter name ;
+      let absolute_power = Int.abs power in
+      if absolute_power <> 1 then
+        Stdlib.Format.fprintf formatter "^%d" absolute_power
+    in
+    let pp_factors =
+      Stdlib.Format.pp_print_list
+        ~pp_sep:(fun formatter () -> Stdlib.Format.pp_print_char formatter '.')
+        pp_factor
+    in
+    pp_factors formatter numerator ;
+    if not (List.is_empty denominator) then (
+      Stdlib.Format.pp_print_char formatter '/' ;
+      pp_factors formatter denominator )

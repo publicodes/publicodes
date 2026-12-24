@@ -39,7 +39,8 @@ runs:
         key:
           ${{ inputs.platform }}-${{ steps.build-version.outputs.version }}-${{ hashFiles(
           format('{0}/**/*',  inputs.compiler-path),
-          format('!{0}/_build/**/*',  inputs.compiler-path)
+          format('!{0}/_build/**/*',  inputs.compiler-path),
+          '.github/actions/build-compiler/action.yaml'
           ) }}-build
 
     - name: Install node
@@ -67,6 +68,20 @@ runs:
     - name: Build cli packages
       run: pnpm run build:compiler
       shell: bash
+
+    - name: Check CLI wrapper
+      shell: bash
+      run: |
+        unset PUBLICODESPATH
+        output=$(node packages/cli/bin/publicodes.js version --verbose)
+        printf '%s\n' "$output"
+        expected='./node_modules:node_modules'
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          expected='./node_modules;node_modules'
+        fi
+        printf '%s\n' "$output" | grep -Fx "PUBLICODESPATH: $expected"
+        override=$(PUBLICODESPATH=vendor node packages/cli/bin/publicodes.js version --verbose)
+        printf '%s\n' "$override" | grep -Fx "PUBLICODESPATH: vendor"
 
     - name: Run tests
       if: steps.cache-build-restore.outputs.cache-hit != 'true'

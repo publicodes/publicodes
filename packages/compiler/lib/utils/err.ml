@@ -53,6 +53,9 @@ module Code = struct
     | Parsing_no_rules
     | Type_missing_enums
     | Type_exponent_with_unit
+    | Invalid_root_finding
+    | Invalid_scale
+    | Forbidden_context
   [@@deriving equal, enum, show]
 
   let show = fun code -> Stdlib.Format.sprintf "E%03d" (to_enum code)
@@ -109,7 +112,7 @@ let invalid_meta = (Code.Parsing_invalid_meta, "meta invalide")
 
 let invalid_rule_name = (Code.Parsing_invalid_rule_name, "nom de règle invalide")
 
-let invalid_symbol = (Code.Parsing_invalid_value, "symbole invalide")
+let invalid_literal = (Code.Parsing_invalid_value, "valeur litérale invalide")
 
 let type_invalid_type = (Code.Type_invalid_type, "type invalide détecté")
 
@@ -120,13 +123,13 @@ let type_missing_enums enums =
     match enums with
     | [] ->
         failwith "empty enums"
-    | [symbol] ->
-        Stdlib.Format.asprintf
-          "le symbole %s ne fait pas partie de l'énumération" symbol
+    | [string] ->
+        Stdlib.Format.asprintf "le texte %s ne fait pas partie de l'énumération"
+          string
     | _ ->
         String.concat ~sep:", " enums
         |> Stdlib.Format.asprintf
-             "les symboles %s ne font pas partie de l'énumération"
+             "les textes %s ne font pas partie de l'énumération"
   in
   (Code.Type_missing_enums, msg)
 
@@ -180,6 +183,28 @@ let import_cycle = (Code.Cycle_detected, "cycle d'import détecté")
 
 let unused_context =
   (Code.Unused_context, "certaines règles du contexte sont non utilisées")
+
+let forbidden_context =
+  ( Code.Forbidden_context
+  , "certaines règles du contexte ne sont pas des paramètres" )
+
+let invalid_root_finding with_ rule ctx =
+  let msg =
+    match ctx with
+    | Some ctx ->
+        Stdlib.Format.sprintf
+          "la règle '%s' fournie pour résoudre l'inversion numérique ne \
+           dépends pas en retour de la règle '%s', avec le contexte %s"
+          with_ rule ctx
+    | None ->
+        Stdlib.Format.sprintf
+          "la règle '%s' fournie pour résoudre l'inversion numérique ne \
+           dépends pas en retour de la règle '%s'"
+          with_ rule
+  in
+  (Code.Invalid_root_finding, msg)
+
+let invalid_scale msg = (Code.Invalid_scale, msg)
 
 let no_rules =
   (Code.Parsing_no_rules, "aucune règle trouvée dans le fichier ou le stream")

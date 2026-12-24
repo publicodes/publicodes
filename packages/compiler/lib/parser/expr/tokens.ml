@@ -5,6 +5,8 @@ type t =
   | SUB
   | MUL
   | DIV
+  | FLOORDIV
+  | MOD
   | POW
   | GT
   | LT
@@ -19,7 +21,6 @@ type t =
   | DATE_LITERAL of [`Day of int * int * int | `Month of int * int]
   | NUMBER of float * string option
   | STRING of string
-  | SYMBOL of string
   | RULE_NAME of string
   | BOOLEAN of bool
 [@@deriving equal, compare, show, sexp]
@@ -33,6 +34,10 @@ let to_string = function
       "*"
   | DIV ->
       "/"
+  | FLOORDIV ->
+      "//"
+  | MOD ->
+      "/%"
   | POW ->
       "**"
   | GT ->
@@ -65,8 +70,6 @@ let to_string = function
       Printf.sprintf "%g" n
   | STRING s ->
       Printf.sprintf "\"%s\"" s
-  | SYMBOL s ->
-      Printf.sprintf "'%s'" s
   | RULE_NAME name ->
       Printf.sprintf "%s" name
   | BOOLEAN true ->
@@ -75,7 +78,19 @@ let to_string = function
       "non"
 
 let is_operator = function
-  | ADD | SUB | MUL | DIV | POW | GT | LT | GTE | LTE | EQ | NEQ ->
+  | ADD
+  | SUB
+  | MUL
+  | DIV
+  | FLOORDIV
+  | MOD
+  | POW
+  | GT
+  | LT
+  | GTE
+  | LTE
+  | EQ
+  | NEQ ->
       true
   | _ ->
       false

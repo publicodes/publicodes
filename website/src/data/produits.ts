@@ -8,6 +8,7 @@ import jagisImg from './logos/jagis.webp';
 import teeImg from './logos/TEE.webp';
 import abcImg from './logos/ABC.png';
 import plusFraisAuTravailImg from './logos/plus-frais-au-travail.png';
+import publipayImg from './logos/publipay.png';
 
 const rawProduits = [
 	{
@@ -162,6 +163,15 @@ const rawProduits = [
 			'Plus frais au travail aide les employeurs à agir concrètement face aux risques liés à la chaleur et améliorer les conditions de travail.',
 		url: 'https://plusfraisautravail.beta.gouv.fr/',
 		img: plusFraisAuTravailImg
+	},
+	{
+		slug: 'publipay',
+		name: 'Publipay',
+		description:
+			'Simulateur de fiche de paie gratuit, calculé dans votre navigateur.',
+		url: 'https://www.publipay.fr',
+		github: 'https://github.com/publipay',
+		img: publipayImg
 	},
 	{
 		slug: 'calinou',

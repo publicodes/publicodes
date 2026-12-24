@@ -24,12 +24,22 @@ let contains (_, rules) rule_name =
 let stack_contains ctx_stack rule_name =
   List.exists ctx_stack ~f:(fun ctx -> contains ctx rule_name)
 
+let stack_concat stack1 stack2 =
+  stack1 @ stack2
+  |> List.stable_dedup ~compare:(fun (id1, _) (id2, _) -> Id.compare id1 id2)
+
+let stack_append stack ctx =
+  if List.exists stack ~f:(equal ctx) then stack else ctx :: stack
+
 let to_string (id, rules) =
   let rules_str =
     List.map rules ~f:(fun (r, _) -> Rule_name.to_string r)
     |> String.concat ~sep:", "
   in
   Printf.sprintf "(%s, { %s })" (Id.to_string id) rules_str
+
+let stack_to_string stack =
+  List.map stack ~f:to_string |> String.concat ~sep:"; "
 
 let from_rule_def (rule_def : Shared_ast.resolved_rule_def) : t list =
   let current_rule = Mark.remove rule_def.name in
@@ -47,15 +57,22 @@ let from_rule_def (rule_def : Shared_ast.resolved_rule_def) : t list =
             ~init:([], acc)
         in
         mk current_rule current_context_rules pos :: acc
+    | Resolve_circular_dependency ->
+        mk current_rule [Mark.mk_pos ~pos current_rule] pos :: acc
     | Applicable_if v
     | Not_applicable_if v
     | Default v
     | Ceiling v
     | Floor v
+    | Abatement v
     | Round (_, v) ->
         get_contexts acc v
     | Type _ ->
         acc
+    | Scale (scales, remaining_rate) ->
+        List.concat_map scales ~f:(fun {ceiling; rate} -> [ceiling; rate])
+        @ Option.to_list remaining_rate
+        |> List.fold ~init:acc ~f:(fun acc value -> get_contexts acc value)
   and get_contexts_in_value
       (value : (Rule_name.t, Mark.pos_mark) Shared_ast.naked_value) acc : t list
       =
@@ -84,6 +101,8 @@ let from_rule_def (rule_def : Shared_ast.resolved_rule_def) : t list =
     | One_of values ->
         List.concat_map values ~f:(get_contexts []) @ acc
     | Expr _ | Not_defined ->
+        acc
+    | Root_finding _ ->
         acc
   in
   get_contexts [] rule_def.value

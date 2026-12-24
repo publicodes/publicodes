@@ -32,40 +32,47 @@ let char = [%sedlex.regexp? letter | symbol | digit]
 let any_char = [%sedlex.regexp? Utf8 (char | Chars "+-#.,")]
 
 (* Number *)
-let number = [%sedlex.regexp? Plus digit, Opt ('.', Plus digit)]
+
+let unit_identifier =
+  [%sedlex.regexp? letter, Star any_char, Star (hspace, char, Star any_char)]
 
 let unit_symbol =
   [%sedlex.regexp? Utf8 ('$' | sc (* Currencies *) | Chars "°%")]
 
-let unit_identifier =
+let with_unit =
   [%sedlex.regexp?
-    (letter | unit_symbol), Star any_char, Star (hspace, char, Star any_char)]
-
-let number_with_unit =
-  [%sedlex.regexp?
-    ( number
-    , Opt hspace
-    , Opt '/'
-    , unit_identifier
+    ( Opt hspace
+    , (unit_symbol | '/', unit_identifier | unit_identifier)
     , Star (Opt hspace, Chars "./", unit_identifier) )]
+
+let with_underscore =
+  [%sedlex.regexp? Rep (digit, 0 .. 2), Plus ('_', Rep (digit, 3))]
+
+let with_scientific =
+  [%sedlex.regexp? Chars "eE", Opt '-', (Plus digit | digit, with_underscore)]
+
+let number =
+  [%sedlex.regexp?
+    ( ('0' | '1' .. '9', Star digit | '1' .. '9', with_underscore)
+    , Opt ('.', (Plus digit | digit, with_underscore))
+    , Opt with_scientific
+    , Opt with_unit )]
 
 (* RuleName *)
 let rule_name =
   [%sedlex.regexp? letter, Star any_char, Star (hspace, char, Star any_char)]
 
-let string = [%sedlex.regexp? '"', Star any, '"']
+let string_single =
+  [%sedlex.regexp? '\'', Star (Sub (any, '\'') | Rep ('\'', 2)), '\'']
 
-let symbol = [%sedlex.regexp? '\'', Star any, '\'']
+let string_double =
+  [%sedlex.regexp? '"', Star (Sub (any, '"') | '\\', '"'), '"']
 
 let date =
   [%sedlex.regexp?
     Opt (Rep (digit, 2), '/'), Rep (digit, 2), '/', Rep (digit, 4)]
 
 exception Invalid_token of string
-
-let update_acc (lexbuf : lexbuf) : unit =
-  let _ = Utf8.lexeme lexbuf in
-  ()
 
 (* match !code_buffer with
   | None -> failwith "Lexer update outside of a lexing context"
@@ -88,47 +95,50 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
       Pos.
         { file
         ; start_pos= Pos.Point.of_position start_pos
-        ; end_pos= Pos.Point.of_position end_pos }
+        ; end_pos= Pos.Point.of_ending_position end_pos }
     in
     Mark.mk_pos ~pos token
   in
   match%sedlex lexbuf with
   | space_plus ->
-      update_acc lexbuf ; lex_one lexbuf
+      lex_one lexbuf
   | "+" ->
-      update_acc lexbuf ; with_pos ADD
+      with_pos ADD
   | "-" ->
-      update_acc lexbuf ; with_pos SUB
+      with_pos SUB
   | "*" ->
-      update_acc lexbuf ; with_pos MUL
+      with_pos MUL
   | "/" ->
-      update_acc lexbuf ; with_pos DIV
+      with_pos DIV
+  | "//" ->
+      with_pos FLOORDIV
+  | "/%" ->
+      with_pos MOD
   | "**" ->
-      update_acc lexbuf ; with_pos POW
+      with_pos POW
   | ">" ->
-      update_acc lexbuf ; with_pos GT
+      with_pos GT
   | "<" ->
-      update_acc lexbuf ; with_pos LT
+      with_pos LT
   | ">=" ->
-      update_acc lexbuf ; with_pos GTE
+      with_pos GTE
   | "<=" ->
-      update_acc lexbuf ; with_pos LTE
+      with_pos LTE
   | "=" ->
-      update_acc lexbuf ; with_pos EQ
+      with_pos EQ
   | "!=" ->
-      update_acc lexbuf ; with_pos NEQ
+      with_pos NEQ
   | "(" ->
-      update_acc lexbuf ; with_pos LPAREN
+      with_pos LPAREN
   | ")" ->
-      update_acc lexbuf ; with_pos RPAREN
+      with_pos RPAREN
   | " . " ->
-      update_acc lexbuf ; with_pos DOT
+      with_pos DOT
   | "oui" ->
-      update_acc lexbuf ; with_pos (BOOLEAN true)
+      with_pos (BOOLEAN true)
   | "non" ->
-      update_acc lexbuf ; with_pos (BOOLEAN false)
+      with_pos (BOOLEAN false)
   | date -> (
-      update_acc lexbuf ;
       lexbuf |> Utf8.lexeme |> String.split ~on:'/'
       |> function
       | [mm; yyyy] ->
@@ -140,43 +150,48 @@ let rec lex_one (lexbuf : lexbuf) : Tokens.t Mark.pos =
             )
       | _ ->
           raise (Invalid_token "Invalid date Stdlib.Format") )
-  | number_with_unit ->
-      update_acc lexbuf ;
-      let str = Utf8.lexeme lexbuf in
-      let number_part =
-        str |> String.to_list
-        |> List.take_while ~f:(fun c -> Char.is_digit c || Char.equal c '.')
-        |> String.of_list
-      in
-      let unit_part =
-        let with_space = String.drop_prefix str (String.length number_part) in
-        if String.is_prefix with_space ~prefix:" " then
-          String.drop_prefix with_space 1
-        else with_space
-      in
-      let number = Float.of_string number_part in
-      with_pos (NUMBER (number, Some unit_part))
   | number ->
-      update_acc lexbuf ;
-      let number = lexbuf |> Utf8.lexeme |> Float.of_string in
-      with_pos (NUMBER (number, None))
-  | string ->
-      update_acc lexbuf ;
+      let lexeme = Utf8.lexeme lexbuf in
+      let is_not_unit_state = function `Unit -> false | _ -> true in
+      let (number, unit), _ =
+        String.fold lexeme
+          ~init:(("", ""), `Integer)
+          ~f:(fun (((number, unit) as acc), state) ch ->
+            match (ch, state) with
+            | '.', `Integer ->
+                ((number ^ Char.to_string ch, unit), `Decimal)
+            | '_', state when is_not_unit_state state ->
+                (acc, state)
+            | ('e' | 'E'), (`Integer | `Decimal) ->
+                ((number ^ "e", unit), `Neg_exponent)
+            | '-', `Neg_exponent ->
+                ((number ^ "-", unit), `Exponent)
+            | '0' .. '9', state when is_not_unit_state state ->
+                ((number ^ Char.to_string ch, unit), state)
+            | ' ', state when is_not_unit_state state ->
+                (acc, `Unit)
+            | _ ->
+                ((number, unit ^ Char.to_string ch), `Unit) )
+      in
+      let number = Float.of_string number in
+      let unit = if String.is_empty unit then None else Some unit in
+      with_pos (NUMBER (number, unit))
+  | string_single ->
       let str =
         String.drop_suffix (String.drop_prefix (Utf8.lexeme lexbuf) 1) 1
+        |> String.substr_replace_all ~pattern:{|''|} ~with_:{|'|}
       in
       with_pos (STRING str)
-  | symbol ->
-      update_acc lexbuf ;
+  | string_double ->
       let str =
         String.drop_suffix (String.drop_prefix (Utf8.lexeme lexbuf) 1) 1
+        |> String.substr_replace_all ~pattern:{|\"|} ~with_:{|"|}
       in
-      with_pos (SYMBOL str)
+      with_pos (STRING str)
   | rule_name ->
-      update_acc lexbuf ;
       with_pos (RULE_NAME (Utf8.lexeme lexbuf))
   | eof ->
-      update_acc lexbuf ; with_pos EOF
+      with_pos EOF
   | _ ->
       raise (Invalid_token (Utf8.lexeme lexbuf))
 

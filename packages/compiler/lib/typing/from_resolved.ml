@@ -2,7 +2,7 @@ open Base
 open Shared
 open Utils
 
-let rec transform_expr (expr : Shared_ast.resolved_expr) : Ast.typing_expr =
+let rec transform_expr (expr : Shared_ast.inlined_expr) : Ast.typing_expr =
   let expr, ({Mark.pos} as mark) = expr in
   let mk = Ast.from_mark mark in
   match expr with
@@ -12,8 +12,6 @@ let rec transform_expr (expr : Shared_ast.resolved_expr) : Ast.typing_expr =
       (expr, mk (Ast.mk_lit_bool ~pos bool))
   | Const (String string) as expr ->
       (expr, mk (Ast.mk_lit_string ~pos string))
-  | Const (Symbol symbol) as expr ->
-      (expr, mk (Ast.mk_lit_symbol ~pos symbol))
   | Const (Date (Day {day; year; month})) as expr ->
       (expr, mk (Ast.mk_lit_day ~pos day year month))
   | Const (Date (Month {year; month})) as expr ->
@@ -35,7 +33,7 @@ let rec transform_expr (expr : Shared_ast.resolved_expr) : Ast.typing_expr =
       let value = transform_expr value in
       (Unary_op (op, value), mk (Ast.mk_any ~pos))
 
-and transform_value_mechanism (value : Shared_ast.resolved_value_mechanism) :
+and transform_value_mechanism (value : Shared_ast.inlined_value_mechanism) :
     Ast.typing_value_mechanism =
   match value with
   | Expr expr ->
@@ -96,9 +94,11 @@ and transform_value_mechanism (value : Shared_ast.resolved_value_mechanism) :
             Some value
       in
       Variations (variations, value)
+  | Root_finding {with_; tolerance; min; max} ->
+      Root_finding {with_; tolerance; min; max}
 
 and transform_chainable_mechanism
-    (chainable : Shared_ast.resolved_chainable_mechanism) :
+    (chainable : Shared_ast.inlined_chainable_mechanism) :
     Ast.typing_chainable_mechanism =
   match chainable with
   | Context values ->
@@ -109,6 +109,15 @@ and transform_chainable_mechanism
             (ref, value) )
       in
       Context values
+  | Scale (scales, remaining_rate) ->
+      let scales =
+        List.map scales ~f:(fun {ceiling; rate} ->
+            let ceiling = transform_value ceiling in
+            let rate = transform_value rate in
+            {Shared_ast.ceiling; rate} )
+      in
+      let remaining_rate = Option.map remaining_rate ~f:transform_value in
+      Scale (scales, remaining_rate)
   | Applicable_if value ->
       let value = transform_value value in
       Applicable_if value
@@ -129,8 +138,13 @@ and transform_chainable_mechanism
   | Round (rounding, value) ->
       let value = transform_value value in
       Round (rounding, value)
+  | Abatement value ->
+      let value = transform_value value in
+      Abatement value
+  | Resolve_circular_dependency ->
+      Resolve_circular_dependency
 
-and transform_value (value : Shared_ast.resolved_value) : Ast.typing_value =
+and transform_value (value : Shared_ast.inlined_value) : Ast.typing_value =
   let {Shared_ast.value; chainable_mechanisms}, ({Mark.pos} as mark) = value in
   let value =
     let value, ({Mark.pos} as mark) = value in
@@ -146,13 +160,13 @@ and transform_value (value : Shared_ast.resolved_value) : Ast.typing_value =
   ( {Shared_ast.value; chainable_mechanisms}
   , Ast.mk_any ~pos |> Ast.from_mark mark )
 
-let transform_rule_def (rule_def : Shared_ast.resolved_rule_def) :
+let transform_rule_def (rule_def : Shared_ast.inlined_rule_def) :
     Ast.typing_rule_def =
   let {Shared_ast.value; _} = rule_def in
   let value = transform_value value in
   {rule_def with value}
 
-let from_resolved (ast : Shared_ast.resolved) : Ast.typing_tree =
+let from_resolved (ast : Shared_ast.inlined) : Ast.typing_tree =
   List.map ast ~f:transform_rule_def
   |> List.map ~f:(fun rule_def ->
       let Shared_ast.{name; _} = rule_def in

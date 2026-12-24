@@ -2,28 +2,6 @@ open Base
 open Shared
 open Utils
 open Utils.Output
-module Rule_context = Dependency_graph.Rule_context
-module Dependency_graph = Dependency_graph.Rule_graph
-
-let is_parameter rule_name ~ast =
-  let rule_def = Shared_ast.find_exn rule_name ast in
-  not (Shared_ast.has_value rule_def)
-
-let extract_parameters rule_name ~graph ~ast : Rule_name.t * Rule_name.t list =
-  let parameter_rules =
-    Dependency_graph.succ graph (rule_name, [])
-    |> List.filter ~f:(fun (dep_rule_name, _) ->
-        is_parameter dep_rule_name ~ast )
-    |> List.map ~f:fst
-  in
-  (rule_name, List.stable_dedup parameter_rules ~compare:Rule_name.compare)
-
-let add_self_dependencies_for_parameters ~(graph : Dependency_graph.t)
-    ~(ast : Shared_ast.typed) : unit =
-  List.iter ast ~f:(fun rule_def ->
-      let rule_name = Mark.remove rule_def.name in
-      if is_parameter rule_name ~ast then
-        Dependency_graph.add_edge graph (rule_name, []) (rule_name, []) )
 
 let get_missing_type_warnings_opt ({rule_name; typ; _} : Model_output.t) ~ast :
     Log.t option =
@@ -48,28 +26,34 @@ let get_missing_type_warnings_opt ({rule_name; typ; _} : Model_output.t) ~ast :
   | Some _ ->
       None
 
-let extract_outputs (graph : Dependency_graph.t) ~(ast : Shared_ast.typed)
+let extract_outputs (parameters : Rule_parameters.t) (ast : Shared_ast.typed)
     ~(warn_types : bool) : Model_output.t list Output.t =
-  let graph = Dependency_graph.transitive_dependencies graph in
-  add_self_dependencies_for_parameters ~graph ~ast ;
   let wrap_meta ~is_output (rule_name, parameters) =
     let Shared_ast.{meta; value; _} = Shared_ast.find_exn rule_name ast in
     let Shared_ast.{typ; _} = Mark.get value in
+    let meta = List.map meta ~f:Mark.remove in
     Model_output.{rule_name; parameters; typ; meta; is_output}
   in
   let output_parameters =
     List.filter_map ast ~f:(fun rule_def ->
         let rule_name = Mark.remove rule_def.name in
-        let module_id = Shared_ast.get_module_id_exn rule_def in
-        if Shared_ast.has_public_tag rule_def && Module_id.is_root module_id
-        then Some (extract_parameters rule_name ~graph ~ast)
+        if
+          Shared_ast.has_public_tag rule_def
+          && Module_id.is_root rule_def.module_id
+        then
+          let dependencies =
+            Rule_parameters.get_exn parameters rule_name
+            |> List.dedup_and_sort ~compare:Rule_name.compare
+          in
+          Some (rule_name, dependencies)
         else None )
   in
   let outputs = List.map ~f:(wrap_meta ~is_output:true) output_parameters in
   let parameters =
     List.concat_map ~f:snd output_parameters
     |> List.stable_dedup ~compare:Rule_name.compare
-    |> List.map ~f:(extract_parameters ~graph ~ast)
+    |> List.map ~f:(fun rule_name ->
+        (rule_name, Rule_parameters.get_exn parameters rule_name) )
     |> List.map ~f:(wrap_meta ~is_output:false)
   in
   let rules =

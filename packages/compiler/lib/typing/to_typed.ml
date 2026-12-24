@@ -16,9 +16,7 @@ let transform_typ typ =
     | KString ->
         Some Typ.TString
     | KDate ->
-        Some Typ.TDate
-    | KSymbol ->
-        Some (Typ.TEnum []) )
+        Some Typ.TDate )
   | Ast.Typed (_, (Literal lit | Enum [lit])) ->
       Some (Typ.Literal (Ast.literal_to_shared_typ lit))
   | Ast.Typed (_, Enum values) ->
@@ -36,8 +34,6 @@ let rec to_expr (expr : Ast.typing_expr) : Shared_ast.typed_expr Output.t =
   | Const (Bool _) as expr ->
       Output.return (expr, {Shared_ast.pos; typ})
   | Const (String _) as expr ->
-      Output.return (expr, {Shared_ast.pos; typ})
-  | Const (Symbol _) as expr ->
       Output.return (expr, {Shared_ast.pos; typ})
   | Const (Date (Day _)) as expr ->
       Output.return (expr, {Shared_ast.pos; typ})
@@ -117,6 +113,8 @@ and to_value_mechanism (value : Ast.typing_value_mechanism) :
             Some value
       in
       Shared_ast.Variations (variations, value)
+  | Root_finding {with_; tolerance; min; max} ->
+      Output.return @@ Shared_ast.Root_finding {with_; tolerance; min; max}
 
 and to_chainable_mechanism (chainable : Ast.typing_chainable_mechanism) :
     Shared_ast.typed_chainable_mechanism Output.t =
@@ -147,9 +145,24 @@ and to_chainable_mechanism (chainable : Ast.typing_chainable_mechanism) :
   | Floor value ->
       let+ value = to_value value in
       Shared_ast.Floor value
+  | Abatement value ->
+      let+ value = to_value value in
+      Shared_ast.Abatement value
   | Round (rounding, value) ->
       let+ value = to_value value in
       Shared_ast.Round (rounding, value)
+  | Scale (scales, remaining_rate) ->
+      let* scales =
+        List.map scales ~f:(fun {ceiling; rate} ->
+            let* ceiling = to_value ceiling in
+            let+ rate = to_value rate in
+            {Shared_ast.ceiling; rate} )
+        |> Output.all_keep_logs
+      in
+      let+ remaining_rate = Output.map_opt remaining_rate ~f:to_value in
+      Shared_ast.Scale (scales, remaining_rate)
+  | Resolve_circular_dependency ->
+      Output.return Shared_ast.Resolve_circular_dependency
 
 and to_value (value : Ast.typing_value) : Shared_ast.typed_value Output.t =
   let {Shared_ast.value; chainable_mechanisms}, mark = value in

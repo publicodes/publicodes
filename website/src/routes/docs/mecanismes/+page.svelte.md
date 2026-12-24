@@ -91,6 +91,18 @@ lodeom applicable:
   est applicable: exonérations . lodeom
 ```
 
+## `rend la branche applicable`
+
+Propage la non-applicabilité aux rêgles enfant de cet espace de nom.
+
+```publicodes title="Exemple"
+exonérations:
+  rend la branche applicable: oui
+  valeur: oui
+
+exonérations . lodeom: oui
+```
+
 ## `une de ces conditions`
 
 Renvoie `oui` si l’une des règles listées est _applicable_.
@@ -344,48 +356,44 @@ cotisations pour un SMIC:
 
 ## `barème`
 
-TODO: pas encore implementé en version 2.0
-
 Par son utilisation dans le calcul de l’impôt sur le revenu.
 
 L’assiette est décomposée en plusieurs tranches, qui sont multipliées par un
 taux spécifique et enfin additionnées pour donner le résultat.
 
-Les tranches sont souvent exprimées sous forme de facteurs d’une variable
-que l’on appelle `multiplicateur`, par exemple une fois le plafond de la
-sécurité sociale.
+Les plafonds sont traités dans l'ordre croissant, et une seule tranche peut
+omettre cette valeur, pour calculer le palier restant.
 
 ### Exemple
 
 ```publicodes title="Sans multiplicateur"
 revenu imposable: 54126 €
 impôt sur le revenu:
+  valeur: revenu imposable
   barème:
-    assiette: revenu imposable
-    tranches:
-      - taux: 0%
-        plafond: 9807 €
-      - taux: 14%
-        plafond: 27086 €
-      - taux: 30%
-        plafond: 72617 €
-      - taux: 41%
-        plafond: 153783 €
-      - taux: 45%
+    - taux: 0%
+      plafond: 9807 €
+    - taux: 14%
+      plafond: 27086 €
+    - taux: 30%
+      plafond: 72617 €
+    - taux: 41%
+      plafond: 153783 €
+    - taux: 45%
 ```
 
 ```publicodes title="Avec multiplicateur"
 assiette retraite: 54004 €
 plafond sécurité sociale: 41136 €
 cotisation retraite:
+  valeur: assiette retraite
   barème:
-    assiette: assiette retraite
+    - taux: 17.75%
+      plafond: 1 * multiplicateur
+    - taux: 0.6%
+  avec:
     multiplicateur: plafond sécurité sociale
-    tranches:
-      - taux: 17.75%
-        plafond: 1
-      - taux: 0.6%
-  arrondi: oui
+  arrondi au supérieur: oui
 ```
 
 ## `grille`
@@ -450,8 +458,6 @@ taux réduction de cotisation:
 ```
 
 ## `abattement`
-
-TODO: pas encore implementé en version 2.0
 
 **Mécanisme chaîné** ([plus d’infos](/docs/manuel/mecanismes#mécanismes-chaînés))
 
@@ -614,8 +620,6 @@ TVA:
 
 ## `inversion numérique`
 
-TODO: pas encore implementé en version 2.0
-
 **Mécanisme chaîné** ([plus d’infos](/docs/manuel/mecanismes#mécanismes-chaînés))
 
 Il est souhaitable de rédiger les règles de calcul
@@ -641,8 +645,11 @@ soient toutes suffisamment proches des objectifs. La tolérance entre le choix e
 a: b + 10
 b:
   inversion numérique:
+    avec:
       - a
-    tolérance d'erreur: 1
+    min: 0
+    max: 100000
+    tolérance: 1
 ```
 
 <Callout type="caution" title="Améliorer les performances">
@@ -674,8 +681,6 @@ de celle-ci. Sinon, ces possibilités d’inversions seront listées comme
 manquantes.
 
 ## résoudre la référence circulaire
-
-TODO: pas encore implementé en version 2.0
 
 Active le calcul itératif pour trouver la valeur de la règle qui résout
 la référence circulaire.

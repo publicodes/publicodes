@@ -5,51 +5,39 @@ open Utils.Output.Let_syntax
 open Parser_utils
 open Parse_types
 
-let parse_variation ~pos ~(parse : parse_value_fn) yaml =
+let parse_variation ~(parse : parse_value_fn) yaml =
   match yaml with
-  | `O mapping -> (
+  | `O mapping, Mark.{pos} ->
       let* _ = check_authorized_keys ~keys:["si"; "alors"] mapping in
-      let if_ = find_value "si" mapping in
-      let then_ = find_value "alors" mapping in
-      match (if_, then_) with
-      | Some (if_, {pos= pos_if}), Some (then_, {pos= pos_then}) ->
-          let* if_ = parse ~pos:pos_if if_ in
-          let+ then_ = parse ~pos:pos_then then_ in
-          {if_; then_}
-      | _ ->
-          let code, message = Err.parsing_invalid_mechanism in
-          Output.fatal_error ~pos ~kind:`Syntax ~code
-            ~hints:["Une variation doit contenir « si: » et « alors: »"]
-            message )
-  | _ ->
+      let* if_ = map_value ~pos mapping "si" ~f:(fun if_ -> parse if_) in
+      let+ then_ =
+        map_value ~pos mapping "alors" ~f:(fun then_ -> parse then_)
+      in
+      {if_; then_}
+  | _, {pos} ->
       let code, message = Err.parsing_should_be_object in
       Output.fatal_error ~pos ~kind:`Syntax ~code message
 
 let parse_else_clause ~(parse : parse_value_fn) (yaml : yaml) =
   match yaml with
-  | `O mapping -> (
+  | `O mapping, {pos} ->
       (* let* _ = check_authorized_keys ~keys:["sinon"] mapping in *)
-      let else_ = find_value "sinon" mapping in
-      match else_ with
-      | Some (else_, {pos}) ->
-          let+ else_ = parse ~pos else_ in
-          else_
-      | None ->
-          failwith "Internal error: missing 'sinon' key" )
-  | _ ->
-      failwith "Internal error: not an object"
+      map_value ~pos mapping "sinon" ~f:(fun else_ -> parse else_)
+  | _, {pos} ->
+      let code, message = Err.parsing_should_be_object in
+      Output.fatal_error ~pos ~kind:`Syntax ~code message
 
-let parse ~pos ~(parse : parse_value_fn) (yaml : yaml) =
+let parse ~(parse : parse_value_fn) (yaml : yaml) =
   match yaml with
-  | `O _ | `Scalar _ ->
+  | `O _, {pos} | `Scalar _, {pos} ->
       let code, message = Err.parsing_should_be_array in
       Output.fatal_error ~pos ~kind:`Syntax ~code message
-  | `A sequence ->
+  | `A sequence, {pos} ->
       let last_elem = List.last_exn sequence in
       let has_else_clause =
         match last_elem with
-        | `O [(key, _)] ->
-            String.equal (get_value key) "sinon"
+        | `O [((key, _), _)], _ ->
+            String.equal key.value "sinon"
         | _ ->
             false
       in
@@ -65,7 +53,7 @@ let parse ~pos ~(parse : parse_value_fn) (yaml : yaml) =
                 [ "Il doit y avoir au moins une variation en plus de la clause \
                    « sinon »" ]
         | _ ->
-            List.map variations ~f:(parse_variation ~parse ~pos)
+            List.map variations ~f:(parse_variation ~parse)
             |> Output.all_keep_logs
       in
       let+ else_clause =

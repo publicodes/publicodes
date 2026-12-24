@@ -65,6 +65,16 @@ val parent : t -> t option
 				parent [] = None
 			]} *)
 
+val parts : t -> t list
+(** [parts rule_name] returns all the parts of a dotted name, from the last
+			child to the top-level parent.
+
+		{[
+			parts ["a"; "b"; "c"] = [["a"; "b"; "c"]; ["a"; "b"]; ["a"]]
+			parts ["a"] = ["a"]
+			parts [] = []
+		]} *)
+
 val parents : t -> t list
 (** [parents rule_name] returns all the parents of a dotted name, from the immediate
 		parent to the top-level parent.
@@ -100,8 +110,11 @@ val resolve : rule_names:Set.t -> current:t -> string list -> t option
 			resolve ~rule_names ~current:["a"; "b"] ["e"] = None
 		]} *)
 
-val make_reserved : string -> t
-(** [make_reserved name] creates a reserved rule name from [name].
+val as_reserved_reference : t -> t
+(* [as_reserved_reference name] returns a reference name *)
 
-		Reserved rule names are only used for internal representation and cannot be
-		matching any user-defined rule name. *)
+val is_reserved_reference : t -> bool
+(* [is_reserved_reference name] check if the name is a reference *)
+
+val is_reserved : t -> bool
+(* [is_reserved name] check if the name is a reserved *)

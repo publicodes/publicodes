@@ -12,8 +12,6 @@ let convert_constant expr_const =
       Bool b
   | String s ->
       String s
-  | Symbol s ->
-      Symbol s
   | Date d ->
       Date d
 
@@ -94,7 +92,7 @@ let transform_percent typ pos op left_value right_value =
           , Tree.mk_value ~meta:typ ~pos expr
           , factor_value factor )
 
-let rec transform ?(undefined = Tree.const_not_defined)
+let rec transform ?(undefined = Tree.const_not_defined) ?(is_root = false)
     (value : Shared_ast.typed_value) : Typ.t option Tree.value =
   let node, _ = value in
   let node_value, Shared_ast.{pos; typ} = node.value in
@@ -106,11 +104,14 @@ let rec transform ?(undefined = Tree.const_not_defined)
     | _ ->
         transform_mechanism_value node.value
   in
+  let value =
+    if is_root then use_context_value_if_defined ~pos ~typ value else value
+  in
   unfold_chainable_mechanism ~init:value node.chainable_mechanisms
 
 and transform_expr
     ((expr, {pos; typ}) :
-      (Shared.Rule_name.t, Shared_ast.typed_mark) Shared_ast.expr ) =
+      (Shared_ast.inlined_ref, Shared_ast.typed_mark) Shared_ast.expr ) =
   let mk_value = Tree.mk_value ~meta:typ ~pos in
   match expr with
   | Const value ->
@@ -127,12 +128,15 @@ and transform_expr
       mk_value (Binary_op (op, transform_expr left, transform_expr right))
   | Unary_op ((Neg, {pos}), expr) ->
       mk_value (Unary_op (Mark.mk_pos ~pos Tree.Neg, transform_expr expr))
-  | Ref name ->
-      mk_value (Ref name)
+  | Ref inlined ->
+      Replacements.inline_ref ~pos ~meta:typ inlined
+        (mk_value (Ref inlined.rule))
 
 and transform_mechanism_value
     ((node, {pos; typ}) :
-      ( (Shared.Rule_name.t, Shared_ast.typed_mark) Shared_ast.value_mechanism
+      ( ( Shared_ast.inlined_ref
+        , Shared_ast.typed_mark )
+        Shared_ast.value_mechanism
       , Shared_ast.typed_mark )
       Mark.ed ) =
   match node with
@@ -182,11 +186,15 @@ and transform_mechanism_value
       transform_is_defined ~pos ~typ value
   | Is_not_defined value ->
       transform_is_not_defined ~pos ~typ value
+  | Root_finding {with_; tolerance; min; max} ->
+      let with_ = List.map with_ ~f:Mark.remove in
+      Tree.mk_value ~pos ~meta:typ
+        (Tree.mk_root_finding ~with_ ~tolerance ~min ~max)
 
 and unfold_chainable_mechanism ~init mechanisms =
   mechanisms
   |> List.sort ~compare:(fun (a, _) (b, _) ->
-      Shared_ast.compare_chainable_mechanism Shared.Rule_name.compare
+      Shared_ast.compare_chainable_mechanism Shared_ast.compare_inlined_ref
         Shared_ast.compare_typed_mark a b )
   |> List.fold_right ~init
        ~f:(fun
@@ -209,7 +217,14 @@ and unfold_chainable_mechanism ~init mechanisms =
          | Default default ->
              transform_default ~pos ~typ default acc
          | Round round ->
-             transform_round ~pos ~typ round acc )
+             transform_round ~pos ~typ round acc
+         | Abatement value ->
+             transform_abatement ~pos ~typ value acc
+         | Scale (scales, remaining_rate) ->
+             transform_scale ~pos ~typ scales remaining_rate acc
+         | Resolve_circular_dependency ->
+             Tree.mk_value ~pos ~meta:typ
+               (Tree.mk_resolve_circular_dependency acc) )
 
 (** [transform_fold ~pos ~typ ?init ~f values] returns [f (... f (f (f init e1) e2) e3...) en],
     where [e1..en] are the transformed elements of [values] and [init] is the
@@ -326,6 +341,112 @@ and transform_floor ~pos ~typ floor value =
                  (p (binop_lt ~pos value floor)) ) )
          ~then_:floor ~else_:value ) )
 
+and transform_abatement ~pos ~typ abatement value =
+  (* FIXME: each node probably need it's own type, not just the condition *)
+  let p = Tree.mk_value ~pos ~meta:typ in
+  let _, {Shared_ast.typ= abatement_typ; _} = abatement in
+  let abatement = transform abatement in
+  match abatement_typ with
+  | Some (TNumber (Some unit)) | Some (Literal (LNumber (_, Some unit), _)) ->
+      let abatement =
+        if Units.is_percent unit then
+          let op = Mark.mk_pos Shared_ast.Mul ~pos in
+          p (transform_percent typ pos op value abatement)
+        else abatement
+      in
+      Tree.(
+        p
+          (binop_max ~pos
+             (p (const_number 0.))
+             (p (binop_sub ~pos value abatement)) ) )
+  | _ ->
+      failwith "unreachable"
+
+and transform_scale ~pos ~typ scales remaining_rate value =
+  let p = Tree.mk_value ~pos ~meta:typ in
+  let is_applicable_value value =
+    Tree.(p (binop_neq ~pos value (p const_not_applicable)))
+  in
+  let is_applicable_scale scale =
+    let is_ceiling_applicable =
+      is_applicable_value (Shared_ast.scale_ceiling scale |> transform)
+    in
+    let is_rate_applicable =
+      is_applicable_value (Shared_ast.scale_rate scale |> transform)
+    in
+    Tree.(p (binop_and ~pos is_ceiling_applicable is_rate_applicable))
+  in
+  let max_ceiling scales =
+    match
+      List.map scales ~f:(fun scale ->
+          let cond = is_applicable_scale scale in
+          let then_ = Shared_ast.scale_ceiling scale |> transform in
+          Tree.(p (mk_condition ~cond ~then_ ~else_:(p (const_number 0.)))) )
+    with
+    | hd :: rst ->
+        List.fold ~init:hd
+          ~f:(fun acc node -> Tree.(p (binop_max ~pos acc node)))
+          rst
+    | [] ->
+        Tree.(p (const_number 0.))
+  in
+  let compute_percent value =
+    Tree.(p (binop_div ~pos value (p (const_number 100.))))
+  in
+  let scales_slices =
+    List.fold_map ~init:[] scales ~f:(fun prev_scales scale ->
+        let amount =
+          let cur_ceiling = Shared_ast.scale_ceiling scale |> transform in
+          let max_ceiling = max_ceiling prev_scales in
+          Tree.(
+            p
+              (binop_max ~pos
+                 (p (const_number 0.))
+                 (p
+                    (binop_min ~pos
+                       (p (binop_sub ~pos cur_ceiling max_ceiling))
+                       (p (binop_sub ~pos value max_ceiling)) ) ) ) )
+        in
+        let rate =
+          let scale = Shared_ast.scale_rate scale |> transform in
+          compute_percent scale
+        in
+        let cond = is_applicable_scale scale in
+        let then_ = Tree.(p (binop_mul ~pos rate amount)) in
+        ( scale :: prev_scales
+        , Tree.(p (mk_condition ~cond ~then_ ~else_:(p (const_number 0.)))) ) )
+    |> snd
+  in
+  let remaining_slice =
+    match remaining_rate with
+    | None ->
+        []
+    | Some remaining_rate ->
+        let rate = transform remaining_rate in
+        let cond = is_applicable_value rate in
+        let then_ =
+          Tree.(
+            p
+              (binop_mul ~pos (compute_percent rate)
+                 Tree.(p (binop_sub ~pos value (max_ceiling scales))) ) )
+        in
+        [Tree.(p (mk_condition ~cond ~then_ ~else_:(p (const_number 0.))))]
+  in
+  let hd, rst =
+    match scales_slices @ remaining_slice with
+    | fst :: rest ->
+        (fst, rest)
+    | [] ->
+        failwith "unreachable"
+  in
+  let cond = is_applicable_value value in
+  let then_ =
+    List.fold ~init:hd
+      ~f:(fun acc node -> Tree.(p (binop_add ~pos acc node)))
+      rst
+  in
+  Tree.(p (mk_condition ~cond ~then_ ~else_:(p const_not_applicable)))
+
 and transform_ceiling ~pos ~typ ceil value =
   (* FIXME: each node probably need it's own type, not just the condition *)
   let p = Tree.mk_value ~pos ~meta:typ in
@@ -346,8 +467,9 @@ and transform_context ~pos ~typ context value =
   Tree.mk_value ~pos ~meta:typ
     (Set_context
        { context=
-           List.map context ~f:(fun (rule_name, value) ->
-               (rule_name, transform value) )
+           List.map context ~f:(fun (name, value) ->
+               ( Mark.map ~f:(fun (r : Shared_ast.inlined_ref) -> r.rule) name
+               , transform value ) )
        ; value } )
 
 and transform_default ~pos ~typ default value =
@@ -411,7 +533,7 @@ and transform_round ~pos ~typ round value =
     | Some (TNumber (Some unit))
     | Some (Literal (LNumber (_, Some unit), _))
     | Some (TEnum ((LNumber (_, Some unit), _) :: _))
-      when Units.equal unit (Units.parse_unit "décimales") ->
+      when Units.is_decimal unit ->
         p
           (binop_pow ~pos
              (p (Const (Tree.Number (10., None))))
@@ -420,3 +542,12 @@ and transform_round ~pos ~typ round value =
         transform precision
   in
   p (Round (rounding, precision, value))
+
+and use_context_value_if_defined ~pos ~typ node =
+  let p = Tree.mk_value ~pos ~meta:typ in
+  (* if (is_not_defined ctx_value) then node else ctx_value *)
+  Tree.(
+    p
+      (mk_condition
+         ~cond:(p (unop_is_not_defined ~pos (p const_ctx_value)))
+         ~then_:node ~else_:(p const_ctx_value) ) )

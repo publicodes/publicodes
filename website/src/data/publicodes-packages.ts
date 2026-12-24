@@ -33,7 +33,7 @@ export const publicodesPackages: readonly PublicodesPackage[] = [
 	{
 		npm: 'modele-social',
 		maintainer: 'mon-entreprise',
-		users: ['estime', 'karburan', 'troopay']
+		users: ['estime', 'karburan', 'troopay', 'publipay']
 	},
 	{
 		npm: 'futureco-data',
@@ -65,6 +65,12 @@ export const publicodesPackages: readonly PublicodesPackage[] = [
 		npm: 'mesaidesreno',
 		maintainer: 'mes-aides-reno',
 		description: "Aides et coût d'une rénovation thermique"
+	},
+	{
+		npm: 'conventions-collectives',
+		maintainer: 'publipay',
+		description:
+			'Les conventions collectives françaises (salaires minima, cotisations conventionnelles) en règles Publicodes versionnées, qui étendent modele-social'
 	},
 	{
 		npm: '@abc-transitionbascarbone/calculateur-tourisme',

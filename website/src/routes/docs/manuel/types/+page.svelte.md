@@ -1,12 +1,12 @@
 ---
-sidebar_position: 2
+sidebar_position: 1
 title: Types, opérations et énumérations
 ---
 
-Il existe cinq types de données en publicodes : [les nombres](#nombres), [les
-booléens](#booléens), [les textes](#textes), [les symboles](#symboles)
-et [les dates](#dates). Il est possible de manipuler des
-[énumérations](#%C3%A9num%C3%A9ration-de-types) pour chacun de ces types.
+Il existe quatre types de données en publicodes : [les nombres](#nombres),
+[les booléens](#booléens), [les textes](#textes) et [les dates](#dates). Il
+est possible de manipuler des [énumérations](#%C3%A9num%C3%A9ration-de-types)
+pour chacun de ces types.
 
 ## Nombres
 
@@ -16,18 +16,26 @@ Publicodes ne fait pas la différence entre les entiers et les nombres à virgul
 nombre entier: 42
 nombre décimal: 3.14
 nombre négatif: -10.5
+notation scientifique positive: 1E2
+notation scientifique negative: 3E-4
+grands nombres avec underscore: 1_234_567
 ```
 
 Les opérations arithmétiques de base sont supportées :
 
 ```publicodes
-somme: 1 + 2
-soustraction: 3 - 4
-multiplication: 5 * 6
-division: 7 / 8
-division entière: 11 // 2
-puissance: 2 ** 10
+somme: 1 + 2                # 3
+soustraction: 3 - 4         # -1
+multiplication: 5 * 6       # 30
+division euclidienne: 7 / 8 # 0.875
+division entière: 11 // 2   # 5
+modulo: 11 /% 2             # 1
+puissance: 2 ** 10          # 1024
 ```
+
+La division entière ainsi que le modulo sont
+calculés en utilisant [la troncature de la partie
+décimale](<https://fr.wikipedia.org/wiki/Modulo_(op%C3%A9ration)#D%C3%A9finition_utilisant_la_troncature_de_la_partie_d%C3%A9cimale>).
 
 **À noter** : il faut systématiquement un espace avant et après un opérateur.
 
@@ -75,32 +83,28 @@ mineur: majeur = non
 
 ## Textes
 
-Une règle peut contenir un texte (ou chaine de charactère). Les textes sont
-délimités par des guillemets doubles `"` (et **non** des guillemets simples
-`'`, voir [symboles](#symboles)) :
+Une règle peut contenir un texte (ou chaine de caractères). Les textes sont
+délimités par des guillemets :
 
 ```publicodes
 # Utiliser des guillemets imbriqués
 a: "Bonjour"
 b: |
     "Bonjour"
+c: 'Coucou'
 ```
 
-## Symboles
-
-Les symboles ont la particularité de s'énumerer deux mêmes, simplement
-en les utilisants. Contrairement aux textes, ils sont délimités par des
-guillemets simples `'`. Les symboles ne sont pas des textes, et les deux ne sont
-donc pas interchangables :
+Les textes ont la particularité de s'énumerer deux mêmes, simplement
+en les utilisants :
 
 ```publicodes
-majorité civile: # ('mineur' | 'majeur')
+majorité civile: # ("mineur" | "majeur")
 
 peut acheter de l'alcool:
   variations:
-      - si: majorité civile = 'mineur'
+      - si: majorité civile = "mineur"
         alors: oui
-      - si: majorité civile = 'majeur'
+      - si: majorité civile = "majeur"
         alors: non
 ```
 
@@ -122,7 +126,7 @@ Pour connaître la durée entre deux dates, il faut utiliser le mécanisme [`dur
 ## Énumération de types
 
 Une énumération est une restriction des valeurs possibles pour une rêgle. Chacun
-des cinq types primaires peut être énuméré, mais les [symboles](#symboles) ont
+des quatre types primaires peut être énuméré, mais les [textes](#textes) ont
 quelques particularités.
 
 Les énumérations de valeurs sont calculées avec

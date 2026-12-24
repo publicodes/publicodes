@@ -2,13 +2,19 @@
 Simple multiplication without unit :
   $ publicodes compile -o - -t debug_eval_tree simple-multiplication-without-unit
   a:
-    5. €
+    if is_not_defined ctx_value
+    then 5. €
+    else ctx_value
   
   b:
-    3. * @a
+    if is_not_defined ctx_value
+    then 3. * @a
+    else ctx_value
   
   c:
-    @b + 4. $
+    if is_not_defined ctx_value
+    then @b + 4. $
+    else ctx_value
 
 Simple addition unit with unit :
 
@@ -17,7 +23,7 @@ Simple addition unit with unit :
   E025 unités non compatibles [type error]
        ╒══  simple-addition/rules.publicodes:1:20 ══
      1 │ simple expression: 12€ + 5$
-       │                    ˘˘˘˘ unité: €
+       │                    ˘˘˘ unité: €
        ╒══  simple-addition/rules.publicodes:1:26 ══
      1 │ simple expression: 12€ + 5$
        │                          ˘˘ unité: $
@@ -40,9 +46,9 @@ Simple multiplication with unit :
   $ publicodes compile simple-multiplication
   
   E025 unités non compatibles [type error]
-       ╒══  simple-multiplication/rules.publicodes:1:25 ══
+       ╒══  simple-multiplication/rules.publicodes:1:24 ══
      1 │ simple expression ko:  (5kg * 5€/kg) = 12$
-       │                         ˘˘˘˘˘˘˘˘˘˘˘˘ unité: €
+       │                        ˘˘˘˘˘˘˘˘˘˘˘˘˘ unité: €
        ╒══  simple-multiplication/rules.publicodes:1:40 ══
      1 │ simple expression ko:  (5kg * 5€/kg) = 12$
        │                                        ˘˘˘ unité: $
@@ -60,7 +66,7 @@ Unit inference :
        ╒══  unit_inference/rules.publicodes:2:8 ══
      1 │ a: 5€
      2 │ b: a + 4kg # KO
-       │        ˘˘˘˘ unité: kg
+       │        ˘˘˘ unité: kg
   
   
   E025 unités non compatibles [type error]
@@ -71,13 +77,18 @@ Unit inference :
        ╒══  unit_inference/rules.publicodes:7:11 ══
      6 │ z:
      7 │ test: x + 9 mois # KO car z est inféré à "mois" et x à "€"
-       │           ˘˘˘˘˘˘˘ unité: mois
+       │           ˘˘˘˘˘˘ unité: mois
   
   [123]
 
 Unit with percent :
 
   $ publicodes compile -t debug_eval_tree -o - percent 
+  __simplification:
+    if is_not_defined ctx_value
+    then @simplification
+    else ctx_value
+  
   a:
     (5. % * 0.01) * 200.
   
@@ -85,7 +96,9 @@ Unit with percent :
     (10. % * 0.01) * 50. €
   
   c:
-    5. %/étoile * 5. étoile
+    if is_not_defined ctx_value
+    then 5. %/étoile * 5. étoile
+    else ctx_value
   
   d:
     4. € / (85. % * 0.01)
@@ -100,7 +113,9 @@ Unit with percent :
     100. % - 40. %
   
   simplification:
-    get_context(simplification)
+    if is_not_defined ctx_value
+    then get_context(simplification)
+    else ctx_value
   
   simplification . inline:
     (5. % * 0.01) * 4. €
@@ -116,7 +131,7 @@ Unit with percent error:
        ╒══  percent-error/rules.publicodes:3:4 ══
      2 │ # should have error
      3 │ e: 5%/an + 4€/an
-       │    ˘˘˘˘˘˘ unité: %/an
+       │    ˘˘˘˘˘ unité: %/an
        ╒══  percent-error/rules.publicodes:3:12 ══
      2 │ # should have error
      3 │ e: 5%/an + 4€/an
@@ -192,7 +207,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:6:13 ══
      5 │ 
      6 │ test a: a > 4 € # KO
-       │             ˘˘˘˘ unité: €
+       │             ˘˘˘ unité: €
   
   
   E025 unités non compatibles [type error]
@@ -203,7 +218,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:13:13 ══
     12 │ 
     13 │ test b: b + 4 € # KO
-       │             ˘˘˘˘ unité: €
+       │             ˘˘˘ unité: €
   
   
   E025 unités non compatibles [type error]
@@ -214,7 +229,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:20:10 ══
     19 │   valeur: c
     20 │   unité: kg # KO
-       │          ˘˘˘ unité: kg
+       │          ˘˘ unité: kg
   
   
   E025 unités non compatibles [type error]
@@ -225,7 +240,7 @@ Add unit information with `unité` mechanism :
        ╒══  mechanism/rules.publicodes:30:10 ══
     29 │   valeur: d
     30 │   unité: kg # KO
-       │          ˘˘˘ unité: kg
+       │          ˘˘ unité: kg
   
   [123]
 
@@ -238,10 +253,38 @@ Infer composed `unit` with contexte :
        ╒══  unit-inference-with-contexte/rules.publicodes:3:3 ══
      2 │   unité: €
      3 │   produit:
-       │   ˘˘˘˘˘˘˘˘ unité: €/jour
+       │   ˘˘˘˘˘˘˘ unité: €/jour
        ╒══  unit-inference-with-contexte/rules.publicodes:41:31 ══
     40 │   contexte:
     41 │     chiffre d'affaires . TJM: 600 € # KO : should be €/jour
-       │                               ˘˘˘˘˘˘ unité: €
+       │                               ˘˘˘˘˘ unité: €
   
   [123]
+
+Infer unit from divisions:
+
+  $ publicodes compile ./divisions/ --default-to-public -o - | ../../scripts/get_rule_types.awk
+  'a':
+    value: number
+    type: "number",
+    unit: "ratio",
+  'b':
+    value: number
+    type: "number",
+    unit: "ratio",
+  'c':
+    value: number
+    type: "number",
+    unit: "ratio",
+  'd':
+    value: number
+    type: "number",
+    unit: "kWh/m^2",
+  'e':
+    value: number
+    type: "number",
+    unit: "kWh/m^2",
+  'f':
+    value: number
+    type: "number",
+    unit: "km.t/camion",

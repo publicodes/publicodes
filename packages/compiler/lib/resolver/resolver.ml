@@ -109,6 +109,9 @@ let resolve_rule ~rule_names (rule : (string list, Mark.pos_mark) rule_def) :
       | Floor value ->
           let+ value = map_value value in
           Floor value
+      | Abatement value ->
+          let+ value = map_value value in
+          Abatement value
       | Context context ->
           let+ context =
             List.map context ~f:(fun (ref, value) ->
@@ -127,6 +130,18 @@ let resolve_rule ~rule_names (rule : (string list, Mark.pos_mark) rule_def) :
           Round (rounding, precision)
       | Type t ->
           Output.return (Type t)
+      | Scale (scales, remaining_rate) ->
+          let* scales =
+            List.map scales ~f:(fun {ceiling; rate} ->
+                let* ceiling = map_value ceiling in
+                let+ rate = map_value rate in
+                {ceiling; rate} )
+            |> Output.all_keep_logs
+          in
+          let+ remaining_rate = Output.map_opt remaining_rate ~f:map_value in
+          Scale (scales, remaining_rate)
+      | Resolve_circular_dependency ->
+          Output.return Resolve_circular_dependency
     in
     Mark.copy mechanism_mark mechanism
   and map_value_mechanism
@@ -198,6 +213,14 @@ let resolve_rule ~rule_names (rule : (string list, Mark.pos_mark) rule_def) :
                 Output.return None
           in
           Variations (variations, else_)
+      | Root_finding {with_; tolerance; min; max} ->
+          let+ with_ =
+            List.map with_ ~f:(fun (ref_name, {Mark.pos}) ->
+                let* rule = resolve_ref ~pos ref_name in
+                Output.return @@ Mark.mk_pos ~pos rule )
+            |> Output.all_keep_logs
+          in
+          Root_finding {with_; tolerance; min; max}
     in
     Mark.copy mechanism_mark mechanism
   and map_replace (replace : 'a replace) =
@@ -232,7 +255,10 @@ let resolve_rule ~rule_names (rule : (string list, Mark.pos_mark) rule_def) :
   let* make_not_applicable =
     List.map ~f:map_replace rule.make_not_applicable |> Output.all_keep_logs
   in
-  Output.return {rule with value; replace; make_not_applicable}
+  let* make_applicable =
+    List.map ~f:map_replace rule.make_applicable |> Output.all_keep_logs
+  in
+  Output.return {rule with value; replace; make_not_applicable; make_applicable}
 
 let from_parsed_ast (ast : Parser.Ast.t) : resolved Output.t =
   let rule_names =
@@ -248,4 +274,47 @@ let from_parsed_ast (ast : Parser.Ast.t) : resolved Output.t =
     |> Output.all_keep_logs
     |> Output.add_logs ~logs:(orphan_logs @ duplicate_logs)
   in
+  let ast =
+    List.map ast ~f:(fun rule ->
+        let make_applicable =
+          rule.make_applicable
+          @
+          if has_applicable_on_namespace_tag rule then
+            Mark.remove rule.name |> Shared_ast.children ast
+            |> List.map ~f:(fun child ->
+                Shared_ast.
+                  { reference= child.name
+                  ; only_in= []
+                  ; except_in= []
+                  ; exclusive= false } )
+          else []
+        in
+        {rule with make_applicable} )
+  in
   ast
+
+let is_exported_rule rule_def =
+  Shared_ast.has_public_tag rule_def && Module_id.is_root rule_def.module_id
+
+let add_export_references ast parameters =
+  let is_parameter rule_def =
+    List.exists parameters ~f:(fun param ->
+        Rule_name.equal (Mark.remove rule_def.name) param )
+  in
+  let new_reserved_rules =
+    List.filter_map ast ~f:(fun rule_def ->
+        if is_exported_rule rule_def || is_parameter rule_def then
+          let name, pos = rule_def.name in
+          let value =
+            Shared_ast.
+              {value= (Expr (Ref name, pos), pos); chainable_mechanisms= []}
+          in
+          let name = Rule_name.as_reserved_reference name in
+          Some
+            (Shared_ast.mk_rule_def
+               (Mark.copy rule_def.name name)
+               (Mark.copy rule_def.value value)
+               rule_def.module_id )
+        else None )
+  in
+  ast @ new_reserved_rules
