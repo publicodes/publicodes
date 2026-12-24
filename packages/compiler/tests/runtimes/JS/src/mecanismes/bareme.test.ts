@@ -76,10 +76,11 @@ dernier taux:
 		expect(
 			engine['impôt sur le revenu'].evaluate({
 				'impôt sur le revenu': 300,
+				// les taux passés en contexte sont des fractions (10% = 0.1)
 				'premier plafond': 50, // 50 € -> 0 €
-				'deuxieme taux': 10, // 50 € -> 5 €
+				'deuxieme taux': 0.1, // 50 € -> 5 €
 				// 100 € -> 50 €
-				'dernier taux': 45, // 100 € -> 45 €
+				'dernier taux': 0.45, // 100 € -> 45 €
 			}).value,
 		).toBe(100)
 		expect(
@@ -87,8 +88,8 @@ dernier taux:
 				engine['impôt sur le revenu'].evaluate({
 					//'impôt sur le revenu': 300,
 					'premier plafond': 50,
-					'deuxieme taux': 10,
-					'dernier taux': 45,
+					'deuxieme taux': 0.1,
+					'dernier taux': 0.45,
 				}).value,
 			),
 		).toBeTrue()
@@ -97,8 +98,8 @@ dernier taux:
 				engine['impôt sur le revenu'].evaluate({
 					'impôt sur le revenu': 300,
 					//'premier plafond': 50,
-					'deuxieme taux': 10,
-					'dernier taux': 45,
+					'deuxieme taux': 0.1,
+					'dernier taux': 0.45,
 				}).value,
 			),
 		).toBeTrue()
@@ -107,8 +108,8 @@ dernier taux:
 				engine['impôt sur le revenu'].evaluate({
 					'impôt sur le revenu': 300,
 					'premier plafond': 50,
-					//'deuxieme taux': 10,
-					'dernier taux': 45,
+					//'deuxieme taux': 0.1,
+					'dernier taux': 0.45,
 				}).value,
 			),
 		).toBeTrue()
@@ -117,8 +118,8 @@ dernier taux:
 				engine['impôt sur le revenu'].evaluate({
 					'impôt sur le revenu': 300,
 					'premier plafond': 50,
-					'deuxieme taux': 10,
-					//'dernier taux': 45,
+					'deuxieme taux': 0.1,
+					//'dernier taux': 0.45,
 				}).value,
 			),
 		).toBeTrue()

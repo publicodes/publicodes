@@ -53,6 +53,8 @@ let parse_unit (unit : string) : t =
 
 let get_pow = Map.find
 
+let remove_factor factor unit = Map.remove unit factor
+
 (** {1 Comparison} *)
 
 let equal = Map.equal Int.equal
@@ -67,12 +69,6 @@ let ratio_name = "ratio"
 let ratio = Map.singleton (module String) ratio_name 1
 
 let is_ratio (unit : t) : bool = equal unit ratio
-
-let same_class (unit1 : t) (unit2 : t) : bool =
-  (* Remove '%' unit in both and compare *)
-  let unit1 = Map.remove unit1 "%" in
-  let unit2 = Map.remove unit2 "%" in
-  equal unit1 unit2
 
 (** {1 Operations} *)
 

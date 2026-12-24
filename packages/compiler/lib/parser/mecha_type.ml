@@ -100,7 +100,24 @@ let parse_units ~parse:_ value =
       | Some expr -> (
         match Mark.remove expr with
         | Shared_ast.Const (Shared_ast.Number (_, unit)) ->
-            Output.return (Shared_ast.Type (Mark.mk_pos ~pos (TNumber unit)))
+            let logs =
+              match unit with
+              | Some u
+                when Option.value (Shared.Units.get_pow u "%") ~default:0
+                     <> 0 ->
+                  (* `unité: '%'` ne convertit pas la valeur, contrairement au
+                     littéral `x%` : la valeur reste brute, seul le marqueur
+                     d'unité '%' est conservé. *)
+                  let code, message = Err.deprecated_percent_unit in
+                  [ Log.warning ~code ~pos ~kind:`Syntax
+                      ~hints:
+                        [ "Utilisez un littéral pourcentage à la place, par exemple `valeur: 10%` (qui vaut 0.10)."
+                        ; "Ce mécanisme ne convertit pas la valeur et sera supprimé dans une prochaine version." ]
+                      message ]
+              | _ -> []
+            in
+            Output.return ~logs
+              (Shared_ast.Type (Mark.mk_pos ~pos (TNumber unit)))
         | _ ->
             let code, message = Err.invalid_value in
             Output.fatal_error ~pos ~kind:`Syntax ~code message

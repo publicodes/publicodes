@@ -80,7 +80,7 @@ Number with unit :
   
   d:
     if is_not_defined ctx_value
-    then 5. %/an
+    then 0.05 /an
     else ctx_value
   
   e:

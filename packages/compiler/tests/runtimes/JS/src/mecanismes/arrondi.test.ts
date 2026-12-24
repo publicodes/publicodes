@@ -41,7 +41,7 @@ arrondi à 0.5 près:
 			a = (
 				await yaml`
 a:
-  valeur: 12.458 %
+  valeur: 1245.8 % # 1245.8% = 12.458
   arrondi: b
 
 b:
@@ -69,7 +69,7 @@ b:
 		beforeAll(async () => {
 			rules = await yaml`
 a:
-  valeur: 13.458 %
+  valeur: 1345.8 % # 1345.8% = 13.458
   arrondi: b
 
 b:

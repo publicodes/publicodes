@@ -1,23 +1,49 @@
-# should be 'sans unité' (and equal to 10)
+# % = × 0.01 (une fraction), ce n'est pas une unité
+
+# should be ratio (and equal to 10)
 a: 5% * 200
 
-# should be €
+# should be € (and equal to 5 €)
 b: 10% * 50 €
 
-# should be %
+# should be % (and equal to 0.25 = 25%)
 c: 5 %/étoile * 5 étoile
 
-# should be €
+# should be € (and equal to ≈ 4.71 €)
 d: 4 € / 85%
 
-# should be % (and equal to 10%)
+# should be ratio (and equal to 0.1)
 e: 50% * 20%
 
-# should be % (and equal to 5%)
+# should be ratio (and equal to 0.05)
 f: 50% * 50% * 20%
 
-# should be % (and equal to 60%)
+# should be % (and equal to 0.6 = 60%)
 g: 100% - 40%
+
+# mélange avec des nombres sans unité autorisé (100% - 1 = 0)
+h: 100% - 1
+
+# (1 - 40% = 0.6)
+i: 1 - 40%
+
+# somme de 100% et 1 = 2
+j:
+  somme:
+    - 100%
+    - 1
+
+# moyenne de 40% et 1 = 0.7
+k:
+  moyenne:
+    - 40%
+    - 1
+
+# minimum de 40% et 1 = 0.4
+l:
+  le minimum de:
+    - 40%
+    - 1
 
 simplification:
   avec:

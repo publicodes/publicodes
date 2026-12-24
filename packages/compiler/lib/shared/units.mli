@@ -49,10 +49,23 @@ val get_pow : t -> string -> int option
 (** [get_pow unit factor] returns the power of [factor] in [unit], or [None] if
     it is absent. *)
 
+val remove_factor : string -> t -> t
+(** [remove_factor factor unit] returns [unit] without the given [factor]. *)
+
 (** {1 Comparison} *)
 
 val equal : t -> t -> bool
 (** [equal left right] tests whether [left] and [right] are equal. *)
+
+val ratio_name : string
+(** The name used to display a dimensionless value resulting from a
+    simplification (e.g. [10 € / 10 €]). *)
+
+val ratio : t
+(** [ratio] is the unit representing a dimensionless ratio. *)
+
+val is_ratio : t -> bool
+(** [is_ratio unit] tests whether [unit] is exactly {!ratio}. *)
 
 (** {1 Operations} *)
 

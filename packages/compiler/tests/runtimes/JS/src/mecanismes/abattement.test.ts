@@ -43,9 +43,16 @@ abattement pourcentage 4:
 			['abattement pourcentage', 9000],
 			['abattement pourcentage 2', 4000],
 			['abattement pourcentage 3', 1800],
-			['abattement pourcentage 4', 18],
 		])('%s', (name, expected) => {
 			expect(engine[name].evaluate().value).toBe(expected)
+		})
+
+		test('abattement pourcentage 4', () => {
+			// 20% = 0.2 et 10% = 0.1, donc 0.2 - (0.2 * 0.1) = 0.18
+			expect(engine['abattement pourcentage 4'].evaluate().value).toBeCloseTo(
+				0.18,
+				10,
+			)
 		})
 	})
 

@@ -56,6 +56,7 @@ module Code = struct
     | Invalid_root_finding
     | Invalid_scale
     | Forbidden_context
+    | Deprecated_percent_unit
   [@@deriving equal, enum, show]
 
   let show = fun code -> Stdlib.Format.sprintf "E%03d" (to_enum code)
@@ -212,3 +213,7 @@ let no_rules =
 let pow_exponent_with_unit =
   ( Code.Type_exponent_with_unit
   , "l'exposant d'une puissance ne devrait pas avoir d'unité" )
+
+let deprecated_percent_unit =
+  ( Code.Deprecated_percent_unit
+  , "l'unité '%' via le mécanisme `unité` est dépréciée" )

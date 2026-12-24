@@ -1,9 +1,13 @@
 Cycle analysis should  be context-sensitive:
   $ publicodes compile ./ok/ -t debug_eval_tree -o -
   cotisation:
-    if (@plafond != not_applicable) && (((10. % * 0.01) * @salaire brut) > @plafond)
+    if (@plafond != not_applicable) && (if is_not_defined ctx_value
+      then 0.1 * @salaire brut
+      else ctx_value > @plafond)
     then @plafond
-    else (10. % * 0.01) * @salaire brut
+    else if is_not_defined ctx_value
+      then 0.1 * @salaire brut
+      else ctx_value
   
   plafond:
     with: {

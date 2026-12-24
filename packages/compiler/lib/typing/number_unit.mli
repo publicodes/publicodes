@@ -61,3 +61,15 @@ val is_any : t -> bool
 val is_none : t -> bool
 (** [is_none unit] is true when [unit] is exactly the empty, dimensionless unit
     expression. *)
+
+val is_empty : t -> bool
+(** [is_empty unit] is true when [unit] normalizes to the empty concrete unit
+    with no unresolved variables. *)
+
+val is_unconstrained : t -> bool
+(** [is_unconstrained unit] is true when [unit] has an empty concrete part and
+    at least one unresolved variable, but no inverse variables. *)
+
+val is_percent_only : t -> bool
+(** [is_percent_only unit] is true when [unit] normalizes to exactly the [%]
+    unit with no unresolved variables. *)

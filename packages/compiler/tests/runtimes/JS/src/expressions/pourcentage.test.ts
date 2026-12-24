@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'bun:test'
+import { describe, it, expect, spyOn } from 'bun:test'
 import { yaml } from '../compile'
 
 describe('Expressions > pourcentage', () => {
@@ -8,24 +8,45 @@ describe('Expressions > pourcentage', () => {
 constante:
   valeur: 38.1%
     `
-		expect(constante.evaluate().value).toEqual(38.1)
+		expect(constante.evaluate().value).toEqual(0.381)
 		expect(constante.unit).toBe('%')
 	})
 
 	it('soustraction', async () => {
 		const { soustraction } = await yaml`
-taux:
-  unité: '%'
+taux: 75%
 
 soustraction:
   valeur: 100% - taux
     `
-		expect(
-			soustraction.evaluate({
-				taux: 89,
-			}).value,
-		).toEqual(11)
+		expect(soustraction.evaluate().value).toEqual(0.25)
 		expect(soustraction.unit).toBe('%')
+	})
+
+	it("unité: '%' est dépréciée", async () => {
+		// Déprécié : un avertissement E045 est émis à la compilation. Contrairement
+		// au littéral `89%` (qui vaut 0.89), `unité: '%'` ne convertit pas la
+		// valeur : elle reste brute, seul le marqueur d'unité '%' est conservé.
+		const warn = spyOn(console, 'warn').mockImplementation(() => {})
+		try {
+			const { taux, literal } = await yaml`
+taux:
+  unité: '%'
+  valeur: 89
+
+literal: 89%
+`
+			expect(warn).toHaveBeenCalled()
+			const warning = String(warn.mock.calls[0]?.[0] ?? '')
+			expect(warning).toContain('E045')
+			expect(warning).toContain('dépréciée')
+			expect(taux.evaluate().value).toEqual(89)
+			expect(taux.unit).toBe('%')
+			expect(literal.evaluate().value).toEqual(0.89)
+			expect(literal.unit).toBe('%')
+		} finally {
+			warn.mockRestore()
+		}
 	})
 
 	it('addition et soustraction de pourcentages', async () => {
@@ -33,62 +54,67 @@ soustraction:
     a: 100% - 40%
     c: 40% + 5%
     `
-		expect(a.evaluate().value).toEqual(60)
+		expect(a.evaluate().value).toEqual(0.6)
 		expect(a.unit).toBe('%')
-		expect(c.evaluate().value).toEqual(45)
+		expect(c.evaluate().value).toEqual(0.45)
 		expect(c.unit).toBe('%')
 	})
 
-	it('pourcentage et valeur sans unité sont incompatibles', () => {
-		expect(yaml`
+	it('pourcentage et valeur sans unité sont compatibles', async () => {
+		const { a, b, c } = await yaml`
 a: 100% - 1
-`).rejects.toThrowError('unités non compatibles')
-		expect(yaml`
 b: 1 - 40%
-`).rejects.toThrowError('unités non compatibles')
-		expect(yaml`
 c: 50% + 1
-`).rejects.toThrowError('unités non compatibles')
+`
+		expect(a.evaluate().value).toEqual(0)
+		expect(b.evaluate().value).toEqual(0.6)
+		expect(c.evaluate().value).toEqual(1.5)
 	})
 
-	it('pourcentage et expression sans unité sont incompatibles', async () => {
-		expect(yaml`
-a: 3 + 3%/an
-`).rejects.toThrowError('unités non compatibles')
-		expect(yaml`
-a: 3€/10€ + 10%
-`).rejects.toThrowError('unités non compatibles')
+	it('multiplication et division', async () => {
+		const { a, b, c, d, e } = await yaml`
+a: 10% * 50€
+b: 2000€ * 10%
+c: 4€ / 85%
+d: 50% * 20%
+e: 100% / 4%
+`
+		expect(a.evaluate().value).toEqual(5)
+		expect(a.unit).toBe('€')
+		expect(b.evaluate().value).toEqual(200)
+		expect(b.unit).toBe('€')
+		expect(c.evaluate().value).toBeCloseTo(4.70588235294118, 10)
+		expect(c.unit).toBe('€')
+		expect(d.evaluate().value).toEqual(0.1)
+		expect(d.unit).toBe('ratio')
+		expect(e.evaluate().value).toEqual(25)
+		expect(e.unit).toBe('ratio')
+	})
 
+	it('pourcentage et autre unité sont incompatibles', async () => {
+		await Promise.all([
+			expect(yaml`
+a: 3€ + 3%
+`).rejects.toThrowError('unités non compatibles'),
+			expect(yaml`
+a: 3€ + 3%/an
+`).rejects.toThrowError('unités non compatibles'),
+			// Un ratio ne peut pas être mélangé à un pourcentage (issue #931)
+			expect(yaml`
+a: 3€/10€ + 10%
+`).rejects.toThrowError('unités non compatibles'),
+		])
+	})
+
+	it('addition de nombres sans unité reste valide', async () => {
 		const { b } = await yaml`
-a:
-  valeur: 4
-  unité: aucune
+a: 4
 b: 3 + a
 `
 		expect(b.evaluate().value).toEqual(7)
-		expect(b.unit).toBe('aucune')
-
-		expect(yaml`
-a:
-  valeur: 4
-  unité: aucune
-b: 3% + a
-`).rejects.toThrowError('unités non compatibles')
-		expect(yaml`
-a:
-  valeur: 4
-  unité: aucune
-b: 3% + (4 + a)
-`).rejects.toThrowError('unités non compatibles')
-		expect(yaml`
-a:
-  valeur: 4
-  unité: aucune
-b: (3% + 4) + a
-`).rejects.toThrowError('unités non compatibles')
 	})
 
-	it('mélange de pourcentages et de valeurs sans unité dans une liste', async () => {
+	it('pourcentages dans une liste', async () => {
 		const { somme, moyenne, minimum, maximum } = await yaml`
     somme:
       somme:
@@ -110,35 +136,39 @@ b: (3% + 4) + a
         - 40%
         - 5%
     `
-		expect(somme.evaluate().value).toEqual(45)
+		expect(somme.evaluate().value).toEqual(0.45)
 		expect(somme.unit).toBe('%')
-		expect(moyenne.evaluate().value).toEqual(22.5)
+		expect(moyenne.evaluate().value).toEqual(0.225)
 		expect(moyenne.unit).toBe('%')
-		expect(minimum.evaluate().value).toEqual(5)
+		expect(minimum.evaluate().value).toEqual(0.05)
 		expect(minimum.unit).toBe('%')
-		expect(maximum.evaluate().value).toEqual(40)
+		expect(maximum.evaluate().value).toEqual(0.4)
 		expect(maximum.unit).toBe('%')
 	})
 
-	it('mélange de pourcentages et de valeurs sans unité dans une liste (erreur)', () => {
-		expect(yaml`
+	it('mélange de pourcentages et de nombres dans une liste', async () => {
+		const { a, b, c, d } = await yaml`
 a:
   somme:
     - 100%
     - 1
-`).rejects.toThrowError('unités non compatibles')
-		expect(yaml`
 b:
   moyenne:
     - 40%
     - 1
-`).rejects.toThrowError('unités non compatibles')
-		expect(yaml`
 c:
   le minimum de:
     - 40%
     - 1
-`).rejects.toThrowError('unités non compatibles')
+d:
+  le maximum de:
+    - 40%
+    - 1
+`
+		expect(a.evaluate().value).toEqual(2)
+		expect(b.evaluate().value).toBeCloseTo(0.7, 10)
+		expect(c.evaluate().value).toEqual(0.4)
+		expect(d.evaluate().value).toEqual(1)
 	})
 
 	it('simplification dans les multiplications', async () => {
@@ -169,35 +199,35 @@ multiplication:
 	it('simplification dans les multiplications - 2', async () => {
 		const { a, b, c, d } = await yaml`
     a: 50W / 200% #25W
-    b: 10 %/étoiles * 5 étoiles #50%
+    b: 10 %/étoiles * 5 étoiles #0.5 = 50%
     c: 40 kg * 50% #20kg
     d: 20 * 5% #1
     `
 		expect(a.evaluate().value).toEqual(25)
 		expect(a.unit).toBe('W')
-		expect(b.evaluate().value).toEqual(50)
+		expect(b.evaluate().value).toEqual(0.5)
 		expect(b.unit).toBe('%')
 		expect(c.evaluate().value).toEqual(20)
 		expect(c.unit).toBe('kg')
 		expect(d.evaluate().value).toEqual(1)
-		expect(d.unit).toBe('aucune')
+		expect(d.unit).toBe('ratio')
 	})
 
 	it('simplification dans les multiplications - 3', async () => {
 		const { a, e, f, h } = await yaml`
     a: 5% * 200 # 10
-    e: 50% * 20% # 10%
-    f: 50% * 50% * 20% # 5%
+    e: 50% * 20% # 0.1
+    f: 50% * 50% * 20% # 0.05
     h: 50% * 20% * 10 # 1
     `
 		expect(a.evaluate().value).toEqual(10)
-		expect(a.unit).toBe('aucune')
-		expect(e.evaluate().value).toEqual(10)
-		expect(e.unit).toBe('%')
-		expect(f.evaluate().value).toEqual(5)
-		expect(f.unit).toBe('%')
+		expect(a.unit).toBe('ratio')
+		expect(e.evaluate().value).toEqual(0.1)
+		expect(e.unit).toBe('ratio')
+		expect(f.evaluate().value).toEqual(0.05)
+		expect(f.unit).toBe('ratio')
 		expect(h.evaluate().value).toEqual(1)
-		expect(h.unit).toBe('aucune')
+		expect(h.unit).toBe('ratio')
 	})
 
 	it('simplify over exception', async () => {
@@ -245,12 +275,12 @@ multiplication:
         - 20%
     `
 		expect(a.evaluate().value).toEqual(10)
-		expect(a.unit).toBe('aucune')
+		expect(a.unit).toBe('ratio')
 		expect(b.evaluate().value).toEqual(1)
-		expect(b.unit).toBe('aucune')
-		expect(c.evaluate().value).toEqual(10)
-		expect(c.unit).toBe('%')
-		expect(d.evaluate().value).toEqual(5)
-		expect(d.unit).toBe('%')
+		expect(b.unit).toBe('ratio')
+		expect(c.evaluate().value).toEqual(0.1)
+		expect(c.unit).toBe('ratio')
+		expect(d.evaluate().value).toEqual(0.05)
+		expect(d.unit).toBe('ratio')
 	})
 })
